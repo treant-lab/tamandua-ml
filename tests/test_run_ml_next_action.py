@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from ml_execution_plan import build_plan, write_handoff
+from ml_execution_status import build_status
+from run_ml_next_action import build_report, command_for_action, env_snapshot, launchable_actions, select_action
+
+
+def status_with_external_root(tmp_path: Path) -> dict:
+    handoff_dir = tmp_path / "handoff"
+    write_handoff(build_plan(environ={}), handoff_dir)
+    return build_status(
+        handoff_dir=handoff_dir,
+        environ={"TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data")},
+    )
+
+
+def test_select_action_defaults_to_first_launchable_package(tmp_path: Path) -> None:
+    status = status_with_external_root(tmp_path)
+
+    action = select_action(status)
+
+    assert action["priority"] == 1
+    assert action["package_id"] == "ml_data_governed_acquisition"
+
+
+def test_launchable_actions_excludes_env_and_dependency_actions(tmp_path: Path) -> None:
+    status = status_with_external_root(tmp_path)
+
+    actions = launchable_actions(status)
+
+    assert [action["action_type"] for action in actions] == ["launch_package"]
+
+
+def test_command_for_action_uses_validation_command_by_default(tmp_path: Path) -> None:
+    action = select_action(status_with_external_root(tmp_path))
+
+    command = command_for_action(action, execute=False, environ={})
+
+    assert "wave_1_real_acquisition_launcher.ps1" in command
+    assert "-Execute" not in command
+
+
+def test_command_for_action_blocks_execute_without_guard(tmp_path: Path) -> None:
+    action = select_action(status_with_external_root(tmp_path))
+
+    try:
+        command_for_action(action, execute=True, environ={})
+    except PermissionError as exc:
+        assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION" in str(exc)
+    else:
+        raise AssertionError("expected execute mode without guard env to fail")
+
+
+def test_command_for_action_allows_execute_with_guard(tmp_path: Path) -> None:
+    action = select_action(status_with_external_root(tmp_path))
+
+    command = command_for_action(action, execute=True, environ={"TAMANDUA_ALLOW_ML_REAL_ACQUISITION": "1"})
+
+    assert "wave_1_real_acquisition_launcher.ps1" in command
+    assert "-Execute" in command
+
+
+def test_runner_selects_manifest_publish_action_when_it_is_next(tmp_path: Path) -> None:
+    action = {
+        "priority": 1,
+        "action_type": "publish_dataset_manifest",
+        "package_id": "ml_data_governed_acquisition",
+        "wave": 1,
+        "validation_command": "Write-Host 'Validation-only mode. Sanitized dataset manifest was not published.'",
+        "execute_command": "& 'docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_manifest_publish_launcher.ps1' -Execute",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
+    }
+
+    assert select_action({"next_actions": [action]}) == action
+    assert command_for_action(action, execute=False, environ={}).startswith("Write-Host")
+
+    try:
+        command_for_action(action, execute=True, environ={})
+    except PermissionError as exc:
+        assert "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH" in str(exc)
+    else:
+        raise AssertionError("expected manifest publish execute without guard env to fail")
+
+    execute_command = command_for_action(
+        action,
+        execute=True,
+        environ={"TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH": "1"},
+    )
+    assert "wave_1_manifest_publish_launcher.ps1" in execute_command
+    assert " -Execute" in execute_command
+    assert "publish_dataset_manifest.py" not in execute_command
+
+
+def test_manifest_publish_validation_report_records_no_publish_evidence() -> None:
+    action = {
+        "priority": 1,
+        "action_type": "publish_dataset_manifest",
+        "package_id": "ml_data_governed_acquisition",
+        "wave": 1,
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
+    }
+    snapshot = {
+        "status_required_env": [
+            {
+                "name": "TAMANDUA_ML_DATA_ROOT",
+                "present": True,
+                "placeholder": False,
+                "value_redacted": "present",
+                "outside_repo": True,
+            }
+        ],
+        "execute_guard_env": {
+            "name": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
+            "present": False,
+            "value_redacted": "missing_or_placeholder",
+        },
+    }
+
+    report = build_report(
+        status_path=Path("docs/benchmarks/runs/20260604T-ml-execution-status.json"),
+        action=action,
+        command="Write-Host 'Validation-only mode. Sanitized dataset manifest was not published.'",
+        env_snapshot_data=snapshot,
+        execute=False,
+        returncode=0,
+        stdout=(
+            "Validation-only mode. Sanitized dataset manifest was not published.\n"
+            "Guard set command for the isolated publish shell:\n"
+            "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'\n"
+            "Guard cleanup command after the run:\n"
+            "Remove-Item Env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH -ErrorAction SilentlyContinue\n"
+            "Command that would run after -Execute with the guard set:\n"
+            ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_manifest_publish_launcher.ps1\n"
+        ),
+        stderr="",
+    )
+
+    assert report["safety_assertions"]["command_validation_only"] is True
+    assert report["safety_assertions"]["execute_guard_absent"] is True
+    assert report["safety_assertions"]["no_real_operation_evidence"] is True
+    assert report["safety_assertions"]["guarded_command_printed"] is True
+    assert report["safety_assertions"]["no_real_acquisition_evidence"] is False
+    assert report["safety_assertions"]["guarded_would_run_command_printed"] is False
+    assert "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'" in report["stdout"]
+
+
+def test_runner_selects_post_acquisition_refresh_validation_only() -> None:
+    action = {
+        "priority": 1,
+        "action_type": "refresh_post_acquisition_receipts",
+        "package_id": "ml_data_governed_acquisition",
+        "wave": 1,
+        "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_post_acquisition_refresh_launcher.ps1",
+        "execute_guard_env": None,
+    }
+
+    assert select_action({"next_actions": [action]}) == action
+    assert "wave_1_post_acquisition_refresh_launcher.ps1" in command_for_action(action, execute=False, environ={})
+
+    try:
+        command_for_action(action, execute=True, environ={})
+    except ValueError as exc:
+        assert "invalid execute guard" in str(exc)
+    else:
+        raise AssertionError("expected refresh execute mode to fail")
+
+
+def test_env_snapshot_redacts_required_env_and_records_data_root_safety(tmp_path: Path) -> None:
+    status = status_with_external_root(tmp_path)
+    action = select_action(status)
+
+    snapshot = env_snapshot(
+        status,
+        action,
+        {
+            "TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data"),
+            "TAMANDUA_ALLOW_ML_REAL_ACQUISITION": "1",
+        },
+    )
+
+    data_root = next(item for item in snapshot["status_required_env"] if item["name"] == "TAMANDUA_ML_DATA_ROOT")
+    assert data_root["present"] is True
+    assert data_root["outside_repo"] is True
+    assert "external-ml-data" not in data_root.values()
+    assert snapshot["execute_guard_env"] == {
+        "name": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+        "present": True,
+        "value_redacted": "present",
+    }

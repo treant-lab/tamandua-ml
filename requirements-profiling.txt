@@ -1,0 +1,25 @@
+# Profiling dependencies for Tamandua ML Service
+
+# CPU profiling
+py-spy>=0.3.14
+
+# Memory profiling
+memory-profiler>=0.61.0
+tracemalloc2>=1.0.0
+
+# Line profiling
+line-profiler>=4.0.0
+
+# TensorBoard
+tensorboard>=2.14.0
+torch-tb-profiler>=0.4.0
+
+# GPU profiling
+pynvml>=11.5.0  # NVIDIA Management Library
+
+# System monitoring
+psutil>=5.9.0
+
+# HTTP client for Pyroscope
+httpx>=0.25.0
+requests>=2.31.0

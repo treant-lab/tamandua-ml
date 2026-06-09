@@ -1,0 +1,57 @@
+# Shadow Mode and Caching Configuration
+
+# Prediction Caching
+caching:
+  enabled: true
+  ttl: 86400  # 24 hours
+  backend: redis
+  key_prefix: "tamandua:prediction"
+  redis_url: "redis://localhost:6379/0"
+
+# Shadow Mode
+shadow_mode:
+  enabled: false  # Enable after testing
+  shadow_model_path: "models/malware_smell_v2.pt"
+  log_differences: true
+  async_shadow: true  # Non-blocking shadow predictions
+  max_comparison_records: 10000
+
+# Gradual Rollout
+gradual_rollout:
+  enabled: false  # Enable after shadow mode testing
+  initial_percentage: 5
+  increase_step: 20
+  increase_interval_seconds: 3600  # 1 hour
+  rollback_threshold: 0.05  # 5% accuracy drop
+  min_samples_per_step: 100
+  max_error_rate: 0.10  # 10% error rate
+  automatic_increase: true
+  target_percentage: 100
+
+# A/B Testing
+ab_testing:
+  enabled: false
+  model_a_path: "models/malware_smell_v1.pt"
+  model_b_path: "models/malware_smell_v2.pt"
+  traffic_split_percent: 10  # 10% to model A, 90% to model B
+
+# Model Selection Strategy
+model_selection:
+  strategy: "hash_based"  # round_robin, random, weighted_random, hash_based, performance_based
+  default_model: "production"
+
+# Cache Warming
+cache_warming:
+  enabled: false
+  schedule: "0 2 * * *"  # Daily at 2 AM (cron format)
+  top_samples: 1000  # Pre-compute predictions for top N samples
+  source: "database"  # database, file, api
+
+# Metrics and Monitoring
+metrics:
+  track_cache_hits: true
+  track_shadow_differences: true
+  track_rollout_progress: true
+  export_comparison_data: true
+  export_interval_seconds: 3600  # Export every hour
+  export_path: "data/comparisons"

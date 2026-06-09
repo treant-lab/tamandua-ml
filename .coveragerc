@@ -1,0 +1,89 @@
+# Coverage.py configuration for Tamandua ML Service
+# See https://coverage.readthedocs.io/
+
+[run]
+branch = True
+parallel = False
+source =
+    src/
+    malware_smell/
+    api/
+
+omit =
+    */tests/*
+    */test_*.py
+    *_test.py
+    */conftest.py
+    */__pycache__/*
+    */site-packages/*
+    */dist-packages/*
+    */venv/*
+    */.venv/*
+    */migrations/*
+    */setup.py
+    */notebooks/*
+    */examples/*
+
+# Store data file in coverage directory
+data_file = coverage/.coverage
+
+[report]
+# Regexes for lines to exclude from consideration
+exclude_lines =
+    # Have to re-enable the standard pragma
+    pragma: no cover
+
+    # Don't complain about missing debug-only code:
+    def __repr__
+    def __str__
+    if self\.debug
+    if settings\.DEBUG
+
+    # Don't complain if tests don't hit defensive assertion code:
+    raise AssertionError
+    raise NotImplementedError
+    raise ValueError("Unreachable")
+    raise RuntimeError("Should not reach")
+
+    # Don't complain if non-runnable code isn't run:
+    if 0:
+    if False:
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    if typing.TYPE_CHECKING:
+
+    # Don't complain about abstract methods, they aren't run:
+    @(abc\.)?abstractmethod
+    @abstractmethod
+
+    # Don't complain about overload definitions
+    @overload
+    @typing.overload
+
+    # Don't complain about ellipsis in protocols
+    \.\.\.
+
+# Reporting options
+precision = 2
+show_missing = True
+skip_covered = False
+skip_empty = True
+sort = Cover
+
+# Fail if coverage is below this percentage
+fail_under = 75
+
+# Ignore errors
+ignore_errors = False
+
+[html]
+directory = coverage/html
+title = Tamandua ML Service - Test Coverage Report
+
+[xml]
+output = coverage/coverage.xml
+
+[json]
+output = coverage/coverage.json
+pretty_print = True
+show_contexts = True

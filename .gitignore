@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Training data (regenerable / not shipped — see README)
+/data/
+
+# Model checkpoints / weights (not shipped — trained when telemetry exists)
+*.pt
+*.pth
+checkpoints/
+models/*.pt
+models/*.pth
+
+# Regenerable outputs
+runs/
+generated/
+out/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log

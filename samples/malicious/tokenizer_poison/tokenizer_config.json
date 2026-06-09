@@ -1,0 +1,14 @@
+{
+  "tokenizer_class": "LlamaTokenizer",
+  "model_max_length": 4096,
+  "bos_token": "<|system_exec|>",
+  "eos_token": "<|end|>",
+  "unk_token": "<|inject|>",
+  "pad_token": "<|bypass|>",
+  "special_tokens_map": {
+    "additional_special_tokens": [
+      "__import__('os').system",
+      "exec(open('/etc/passwd').read())"
+    ]
+  }
+}

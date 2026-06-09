@@ -1,0 +1,93 @@
+# Tamandua ML Service - Requirements
+# Python 3.11+
+
+# Web Framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# ML/DL
+torch>=2.1.0
+torchvision>=0.16.0
+numpy>=1.24.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+pillow>=10.0.0
+
+# ONNX export & quantization (used by ByteTransformer and SMELL export scripts)
+onnx>=1.15.0
+onnxruntime>=1.16.0
+
+# Data Processing
+pandas>=2.1.0
+
+# Caching & Performance
+redis>=5.0.0
+cachetools>=5.3.0
+
+# Configuration
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+python-dotenv>=1.0.0
+
+# Logging & Monitoring
+structlog>=23.2.0
+prometheus-client>=0.19.0
+psutil>=5.9.8
+pynvml>=11.5.0
+
+# OpenTelemetry
+opentelemetry-api>=1.21.0
+opentelemetry-sdk>=1.21.0
+opentelemetry-exporter-otlp>=1.21.0
+opentelemetry-instrumentation-fastapi>=0.42b0
+opentelemetry-instrumentation-httpx>=0.42b0
+
+# Utilities
+tqdm>=4.66.0
+httpx>=0.25.0
+aiofiles>=23.2.0
+requests>=2.31.0  # For dataset acquisition (MalwareBazaar, VirusTotal)
+pefile>=2023.2.7  # For PE file analysis in goodware/malware processing
+
+# Visualization (for drift detection & explainability)
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Explainability
+shap>=0.44.0  # SHAP values for model interpretability
+scikit-image>=0.22.0  # Image segmentation for LIME
+
+# Rule Generation & Optimization
+optuna>=3.5.0  # Hyperparameter optimization for rule tuning
+PyYAML>=6.0.1  # YAML parsing for Sigma rules
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+httpx>=0.25.0
+
+# Code Quality
+ruff>=0.1.0
+mypy>=1.7.0
+black>=23.11.0
+
+# Type stubs
+types-redis>=4.6.0
+types-pillow>=10.1.0
+types-tqdm>=4.66.0
+
+# Threat Intelligence - STIX/TAXII
+stix2>=3.0.1  # STIX 2.1 library for parsing and creation
+taxii2-client>=2.3.0  # TAXII 2.1 client library
+
+# Alert Similarity Detection
+transformers>=4.35.0  # HuggingFace transformers for BERT
+sentence-transformers>=2.2.0  # Sentence embeddings
+hdbscan>=0.8.33  # Hierarchical density-based clustering
+umap-learn>=0.5.5  # UMAP dimensionality reduction (optional, for visualization)
+
+# Federated Learning
+flwr>=1.6.0  # Flower federated learning framework (optional, for advanced features)
+cryptography>=41.0.0  # For secure aggregation and encryption

@@ -1,0 +1,53 @@
+"""Prometheus metrics for Tamandua ML Service"""
+
+from .prometheus import (
+    # Main functions
+    get_metrics,
+    get_content_type,
+    record_inference,
+    record_training_epoch,
+    update_gpu_metrics,
+    update_system_metrics,
+    set_model_info,
+    set_service_info,
+    check_cuda,
+    # Metrics
+    INFERENCE_REQUESTS_TOTAL,
+    INFERENCE_DURATION,
+    INFERENCE_BATCH_SIZE,
+    PREDICTIONS_TOTAL,
+    PREDICTION_CONFIDENCE,
+    MODEL_CACHE_HITS,
+    MODEL_CACHE_MISSES,
+    GPU_UTILIZATION_PERCENT,
+    GPU_MEMORY_USED_BYTES,
+    TRAINING_LOSS,
+    TRAINING_ACCURACY,
+    API_REQUESTS_TOTAL,
+    API_REQUEST_DURATION,
+)
+
+__all__ = [
+    "get_metrics",
+    "get_content_type",
+    "record_inference",
+    "record_training_epoch",
+    "update_gpu_metrics",
+    "update_system_metrics",
+    "set_model_info",
+    "set_service_info",
+    "check_cuda",
+    "INFERENCE_REQUESTS_TOTAL",
+    "INFERENCE_DURATION",
+    "INFERENCE_BATCH_SIZE",
+    "PREDICTIONS_TOTAL",
+    "PREDICTION_CONFIDENCE",
+    "MODEL_CACHE_HITS",
+    "MODEL_CACHE_MISSES",
+    "GPU_UTILIZATION_PERCENT",
+    "GPU_MEMORY_USED_BYTES",
+    "TRAINING_LOSS",
+    "TRAINING_ACCURACY",
+    "API_REQUESTS_TOTAL",
+    "API_REQUEST_DURATION",
+]

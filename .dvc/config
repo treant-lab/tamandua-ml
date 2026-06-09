@@ -1,0 +1,12 @@
+[core]
+    remote = storage
+    autostage = true
+[remote "storage"]
+    url = s3://tamandua-ml-datasets
+# Configure actual S3 credentials via environment variables:
+#   AWS_ACCESS_KEY_ID
+#   AWS_SECRET_ACCESS_KEY
+#   AWS_DEFAULT_REGION
+# Or use AWS CLI profile:
+#   [remote "storage"]
+#   profile = tamandua-ml

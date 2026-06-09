@@ -1,0 +1,159 @@
+{
+  "dataset": {
+    "name": "tamandua_production",
+    "version": "1.0.0",
+    "description": "Production malware detection dataset",
+    "output_dir": "data/production",
+    "samples_per_class": 10000,
+    "seed": 42
+  },
+
+  "acquisition": {
+    "malware": {
+      "source": "malwarebazaar",
+      "target_families": [
+        "emotet",
+        "cobalt_strike",
+        "ransomware",
+        "trojan",
+        "backdoor",
+        "miner",
+        "loader",
+        "stealer",
+        "downloader",
+        "botnet"
+      ],
+      "min_samples_per_family": 500,
+      "file_types": ["pe", "elf", "macho"],
+      "max_workers": 4,
+      "timeout": 120,
+      "retry_attempts": 3
+    },
+
+    "goodware": {
+      "sources": {
+        "system_binaries": {
+          "enabled": true,
+          "ratio": 0.7,
+          "verify_signatures": true,
+          "platforms": ["windows", "linux", "macos"]
+        },
+        "office_binaries": {
+          "enabled": true,
+          "ratio": 0.2,
+          "verify_signatures": true
+        },
+        "developer_tools": {
+          "enabled": true,
+          "ratio": 0.1,
+          "custom_directories": [
+            "/opt/python",
+            "/opt/node",
+            "/opt/git"
+          ]
+        }
+      },
+      "file_size_limits": {
+        "min_bytes": 1024,
+        "max_bytes": 52428800
+      }
+    }
+  },
+
+  "validation": {
+    "virustotal": {
+      "enabled": true,
+      "api_key": "${VT_API_KEY}",
+      "malware_detection_threshold": 0.5,
+      "goodware_detection_threshold": 0.1,
+      "rate_limit_delay": 15,
+      "max_samples_to_validate": 1000
+    },
+
+    "integrity": {
+      "verify_sha256": true,
+      "check_file_types": true,
+      "detect_duplicates": true,
+      "max_duplicate_ratio": 0.05
+    },
+
+    "quality_gates": {
+      "min_samples_per_class": 5000,
+      "min_unique_families": 10,
+      "max_family_dominance": 0.3,
+      "min_file_type_diversity": 0.6
+    }
+  },
+
+  "splitting": {
+    "ratios": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+
+    "stratification": {
+      "enabled": true,
+      "strategy": "family",
+      "balance_classes": true,
+      "min_samples_per_stratum": 3
+    },
+
+    "file_handling": {
+      "mode": "copy",
+      "preserve_metadata": true,
+      "create_symlinks": false
+    }
+  },
+
+  "manifest": {
+    "include_fields": [
+      "sha256",
+      "sha1",
+      "md5",
+      "file_size",
+      "file_type",
+      "label",
+      "family",
+      "tags",
+      "detection_rate",
+      "is_signed",
+      "signer",
+      "collection_time"
+    ],
+
+    "generate_summary": true,
+    "generate_checksums": true
+  },
+
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s - %(levelname)s - %(name)s - %(message)s",
+    "file": "dataset_acquisition.log",
+    "console": true
+  },
+
+  "performance": {
+    "parallel_downloads": true,
+    "max_workers": 8,
+    "chunk_size": 100,
+    "memory_limit_gb": 16,
+    "disk_check_interval": 600
+  },
+
+  "resume": {
+    "enabled": true,
+    "checkpoint_interval": 100,
+    "progress_file": "progress.json",
+    "keep_failed_samples": false
+  },
+
+  "notifications": {
+    "enabled": false,
+    "webhook_url": "",
+    "notify_on_complete": true,
+    "notify_on_error": true,
+    "notify_on_milestone": true,
+    "milestones": [1000, 5000, 10000]
+  }
+}

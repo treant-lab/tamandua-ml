@@ -1,0 +1,99 @@
+# Tamandua ML reproducible pipeline.
+#
+# This file intentionally does not acquire raw malware. Dataset acquisition is
+# operator-driven and must run in an isolated lab using:
+#
+#   python scripts/download_production_dataset.py --output data/production ...
+#
+# After a governed dataset exists under data/production, these stages validate,
+# train, evaluate, and export artifacts using scripts that exist in the current
+# codebase.
+
+stages:
+  validate_ml_contracts:
+    cmd: python ../../tools/detection_validation/validate_ml_contracts.py
+    deps:
+      - ../../schemas/ml_dataset_manifest_v1.schema.json
+      - ../../schemas/ml_benchmark_report_v1.schema.json
+      - ../../schemas/ml_model_contract_v1.schema.json
+      - ../../docs/apps/tamandua_ml/examples/ml_dataset_manifest_smoke_v1.json
+      - ../../docs/apps/tamandua_ml/examples/ml_benchmark_report_smoke_v1.json
+      - ../../docs/apps/tamandua_ml/examples/ml_model_contract_malware_smell_onnx_v1.json
+      - ../../tools/detection_validation/validate_ml_contracts.py
+    desc: "Validate ML dataset, benchmark, and model contract JSON fixtures"
+
+  validate_dataset:
+    cmd: python scripts/validate_dataset.py --dataset data/production --report reports/dataset_validation.json
+    deps:
+      - scripts/validate_dataset.py
+      - data/production
+    metrics:
+      - reports/dataset_validation.json:
+          cache: false
+    desc: "Validate governed production dataset already acquired in isolated lab"
+
+  train:
+    cmd: >-
+      python train.py
+      --data_root_dir data/production
+      --image_size 64
+      --train_ratio 0.7
+      --val_ratio 0.15
+      --test_ratio 0.15
+      --latent_dim 256
+      --epochs 30
+      --batch_size 32
+      --learning_rate 0.001
+      --num_workers 0
+      --model_save_path models/latest/encoder.pt
+      --markers_save_path models/latest/markers.pkl
+      --seed 42
+    deps:
+      - train.py
+      - src/training/dataset.py
+      - src/training/trainer.py
+      - src/models/malware_smell/encoder.py
+      - src/models/malware_smell/markers.py
+      - src/models/malware_smell/marker_init.py
+      - data/production/train
+      - data/production/val
+    outs:
+      - models/latest/encoder.pt
+      - models/latest/markers.pkl
+    desc: "Train Malware-SMELL encoder on governed production dataset"
+
+  evaluate:
+    cmd: >-
+      python scripts/evaluate_model.py
+      --model models/latest
+      --test-data data/production/test
+      --output-dir reports/latest
+      --full-report
+    deps:
+      - scripts/evaluate_model.py
+      - models/latest/encoder.pt
+      - models/latest/markers.pkl
+      - data/production/test
+    metrics:
+      - reports/latest/evaluation_report.json:
+          cache: false
+    desc: "Evaluate trained Malware-SMELL model on governed test split"
+
+  export_onnx:
+    cmd: >-
+      python scripts/export_onnx.py
+      --model-dir models/latest
+      --output models/latest/malware_smell.onnx
+      --quantize
+      --quantized-output models/latest/malware_smell_int8.onnx
+      --image-size 64
+      --latent-dim 256
+      --opset 17
+    deps:
+      - scripts/export_onnx.py
+      - models/latest/encoder.pt
+      - models/latest/markers.pkl
+    outs:
+      - models/latest/malware_smell.onnx
+      - models/latest/malware_smell_int8.onnx
+    desc: "Export trained Malware-SMELL model to ONNX and INT8 ONNX artifacts"

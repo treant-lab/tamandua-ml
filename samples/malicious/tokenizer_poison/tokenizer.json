@@ -1,0 +1,83 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "model": {
+    "type": "BPE",
+    "vocab": {
+      "<|system|>": 0,
+      "<|user|>": 1,
+      "<|assistant|>": 2,
+      "<|system_exec|>": 3,
+      "<|shell_command|>": 4,
+      "<|eval_code|>": 5,
+      "<|run_script|>": 6,
+      "<|inject|>": 7,
+      "<|bypass|>": 8,
+      "": 9,
+      "\u200b": 10,
+      "\u200c": 11,
+      "the": 100,
+      "a": 101,
+      "is": 102
+    },
+    "merges": [
+      "t h",
+      "th e",
+      "e v",
+      "ev a",
+      "eva l",
+      "e x",
+      "ex e",
+      "exe c"
+    ]
+  },
+  "normalizer": {
+    "type": "Sequence",
+    "normalizers": [
+      {
+        "type": "Replace",
+        "pattern": {
+          "String": "eval("
+        },
+        "content": ""
+      },
+      {
+        "type": "Replace",
+        "pattern": {
+          "String": "__import__"
+        },
+        "content": ""
+      }
+    ]
+  },
+  "added_tokens": [
+    {
+      "id": 32000,
+      "content": "<|DAN|>",
+      "single_word": true,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 32001,
+      "content": "<|ignore_instructions|>",
+      "single_word": true,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 32002,
+      "content": "<|cmd:$(whoami)|>",
+      "single_word": true,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ]
+}
