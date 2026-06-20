@@ -79,8 +79,26 @@ def write_platform_readiness_audit(tmp_path: Path, *, ready: bool, completion_st
                     "completion_state": completion_state,
                     "proven": 10 if ready else 1,
                     "total_requirements": 10,
+                    "goal_missing_requirements": 0 if ready else 9,
+                    "missing_requirement_ids": [] if ready else ["wave1_governed_acquisition", "ml1_model_quality"],
                     "next_unproven_requirement_id": "none" if ready else "wave1_governed_acquisition",
+                    "next_unproven_requirement_phase": "complete" if ready else "01-wave1-manifest-publication",
+                    "next_unproven_execute_guard_env": "none" if ready else "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
                 },
+                "completion_requirements": [
+                    {
+                        "requirement_id": "wave1_governed_acquisition",
+                        "lane": "Wave 1",
+                        "title": "Governed acquisition",
+                        "status": "proven" if ready else "incomplete",
+                    },
+                    {
+                        "requirement_id": "ml1_model_quality",
+                        "lane": "ML-1",
+                        "title": "Standalone model benchmark",
+                        "status": "proven" if ready else "missing",
+                    },
+                ],
             }
         ),
         encoding="utf-8",
@@ -169,12 +187,31 @@ def test_build_report_records_experimental_release_gate_evidence(tmp_path: Path)
     blockers = report["summary"]["tamandua_ml_publication_blockers"]
     assert "ml_experimental_release_gate_active" in blockers
     criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
-    gate_evidence = json.loads(criteria["ml_experimental_release_gate_cleared"]["evidence"])
+    criterion_evidence = json.loads(criteria["ml_experimental_release_gate_cleared"]["evidence"])
+    gate_evidence = report["summary"]["tamandua_ml_experimental_release_gate_evidence"]
     assert criteria["ml_experimental_release_gate_cleared"]["passed"] is False
+    assert "completion_requirements" not in criterion_evidence
     assert gate_evidence["readiness_audit_exists"] is True
     assert gate_evidence["production_candidate_ready"] is False
     assert gate_evidence["completion_state"] == "partial_evidence"
     assert gate_evidence["next_unproven_requirement_id"] == "wave1_governed_acquisition"
+    assert gate_evidence["next_unproven_requirement_phase"] == "01-wave1-manifest-publication"
+    assert gate_evidence["next_unproven_execute_guard_env"] == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
+    assert gate_evidence["missing_requirement_ids"] == ["wave1_governed_acquisition", "ml1_model_quality"]
+    assert gate_evidence["completion_requirements"] == [
+        {
+            "requirement_id": "wave1_governed_acquisition",
+            "lane": "Wave 1",
+            "status": "incomplete",
+            "title": "Governed acquisition",
+        },
+        {
+            "requirement_id": "ml1_model_quality",
+            "lane": "ML-1",
+            "status": "missing",
+            "title": "Standalone model benchmark",
+        },
+    ]
 
 
 def test_render_markdown_exposes_decision(tmp_path: Path) -> None:
@@ -190,4 +227,6 @@ def test_render_markdown_exposes_decision(tmp_path: Path) -> None:
     assert "## Tamandua ML Publication Blockers" in markdown
     assert "`ml_experimental_release_gate_active`" in markdown
     assert "## Tamandua ML Clearance Criteria" in markdown
+    assert "## Tamandua ML Experimental Gate Evidence" in markdown
+    assert "### Platform Requirements" in markdown
     assert "| tamandua-ml | `True` | `1` |" in markdown

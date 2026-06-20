@@ -108,19 +108,46 @@ def experimental_release_gate_state(component: dict[str, Any]) -> dict[str, Any]
         "completion_state": "missing",
         "proven": 0,
         "total_requirements": 0,
+        "goal_missing_requirements": 0,
+        "missing_requirement_ids": [],
         "next_unproven_requirement_id": "unknown",
+        "next_unproven_requirement_phase": "unknown",
+        "next_unproven_execute_guard_env": "unknown",
+        "completion_requirements": [],
     }
     if readiness_path and readiness_path.exists():
         try:
             report = load_json(readiness_path)
             summary = report.get("completion_summary", {}) if isinstance(report.get("completion_summary"), dict) else {}
+            requirements = [
+                {
+                    "requirement_id": str(requirement.get("requirement_id", "")),
+                    "lane": str(requirement.get("lane", "")),
+                    "status": str(requirement.get("status", "")),
+                    "title": str(requirement.get("title", "")),
+                }
+                for requirement in report.get("completion_requirements", [])
+                if isinstance(requirement, dict)
+            ]
             evidence.update(
                 {
                     "production_candidate_ready": bool(report.get("production_candidate_ready")),
                     "completion_state": str(summary.get("completion_state", "unknown")),
                     "proven": int(summary.get("proven") or 0),
                     "total_requirements": int(summary.get("total_requirements") or 0),
+                    "goal_missing_requirements": int(summary.get("goal_missing_requirements") or 0),
+                    "missing_requirement_ids": [
+                        str(requirement_id)
+                        for requirement_id in summary.get("missing_requirement_ids", [])
+                    ],
                     "next_unproven_requirement_id": str(summary.get("next_unproven_requirement_id", "unknown")),
+                    "next_unproven_requirement_phase": str(
+                        summary.get("next_unproven_requirement_phase", "unknown")
+                    ),
+                    "next_unproven_execute_guard_env": str(
+                        summary.get("next_unproven_execute_guard_env", "unknown")
+                    ),
+                    "completion_requirements": requirements,
                 }
             )
         except (OSError, ValueError, json.JSONDecodeError):
@@ -186,6 +213,8 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
             blockers.append("ml_artifact_policy_unresolved")
         if not standalone_validation_defined:
             blockers.append("ml_standalone_validation_deferred")
+        experimental_gate_criterion_evidence = dict(experimental_gate)
+        experimental_gate_criterion_evidence.pop("completion_requirements", None)
         clearance_criteria = [
             {
                 "id": "ml_manifest_hold_removed",
@@ -195,7 +224,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
             {
                 "id": "ml_experimental_release_gate_cleared",
                 "passed": bool(experimental_gate["cleared"]),
-                "evidence": json.dumps(experimental_gate, sort_keys=True),
+                "evidence": json.dumps(experimental_gate_criterion_evidence, sort_keys=True),
             },
             {
                 "id": "ml_staging_clean",
@@ -248,6 +277,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
         "artifact_policy": component.get("artifact_policy", {}),
         "initial_publication_decision": component.get("initial_publication_decision", {}),
         "experimental_release_gate": component.get("experimental_release_gate", {}),
+        "experimental_release_gate_evidence": experimental_gate if name == "tamandua-ml" else {},
         "publication_blockers": sorted(set(blockers)),
         "clearance_criteria": clearance_criteria,
         "push_ready": push_ready,
@@ -266,6 +296,7 @@ def build_report(*, report_id: str, manifest_path: Path, staging_root: Path | No
     remote_empty = [component["name"] for component in components if component["remote"]["state"] == "empty"]
     ml_blockers = list(ml["publication_blockers"]) if ml else ["tamandua_ml_component_missing"]
     ml_clearance = list(ml["clearance_criteria"]) if ml else []
+    ml_experimental_gate = ml.get("experimental_release_gate_evidence", {}) if ml else {}
     return {
         "api_version": "tamandua.io/ml-mirror-publication-audit/v1",
         "kind": "MLMirrorPublicationAudit",
@@ -299,6 +330,7 @@ def build_report(*, report_id: str, manifest_path: Path, staging_root: Path | No
             "tamandua_ml_publication_decision": str(ml["publication_decision"]) if ml else "missing",
             "tamandua_ml_publication_blockers": ml_blockers,
             "tamandua_ml_clearance_criteria": ml_clearance,
+            "tamandua_ml_experimental_release_gate_evidence": ml_experimental_gate,
             "recommended_next_action": (
                 "keep_tamandua_ml_mirror_on_hold_until_experimental_release_gate_clears"
                 if ml and ml["hold"]
@@ -349,6 +381,36 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append(
             f"- `{criterion['id']}`: `{criterion['passed']}` - {criterion['evidence']}"
         )
+    gate = summary.get("tamandua_ml_experimental_release_gate_evidence", {})
+    if gate:
+        lines.extend(
+            [
+                "",
+                "## Tamandua ML Experimental Gate Evidence",
+                "",
+                f"- Readiness audit: `{gate.get('latest_platform_readiness_audit', '')}`",
+                f"- Production candidate ready: `{gate.get('production_candidate_ready')}`",
+                f"- Completion state: `{gate.get('completion_state')}`",
+                f"- Proven requirements: `{gate.get('proven')}/{gate.get('total_requirements')}`",
+                f"- Missing goal requirements: `{gate.get('goal_missing_requirements')}`",
+                f"- Next unproven requirement: `{gate.get('next_unproven_requirement_id')}`",
+                f"- Next phase: `{gate.get('next_unproven_requirement_phase')}`",
+                f"- Execute guard env: `{gate.get('next_unproven_execute_guard_env')}`",
+                f"- Missing requirement ids: `{', '.join(gate.get('missing_requirement_ids', [])) or 'none'}`",
+                "",
+                "### Platform Requirements",
+                "",
+            ]
+        )
+        for requirement in gate.get("completion_requirements", []):
+            lines.append(
+                "- `{requirement_id}` ({lane}): `{status}` - {title}".format(
+                    requirement_id=requirement.get("requirement_id", ""),
+                    lane=requirement.get("lane", ""),
+                    status=requirement.get("status", ""),
+                    title=requirement.get("title", ""),
+                )
+            )
     return "\n".join(lines).rstrip() + "\n"
 
 
