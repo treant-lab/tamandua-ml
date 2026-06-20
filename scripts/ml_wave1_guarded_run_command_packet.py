@@ -80,6 +80,24 @@ def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: str
     checks.append({"name": name, "passed": passed, "detail": detail})
 
 
+def blocker_action(check_name: str) -> str:
+    actions = {
+        "authorizations_green": (
+            "Regenerate and validate the authorization packet, pre-execution checklist, preflight, and operator "
+            "go/no-go summary until all pre-run authorization checks are green."
+        ),
+        "transcript_contract_missing_before_run": (
+            "Keep the real acquisition transcript absent before execution; if a stale transcript exists, move it "
+            "out of docs/benchmarks/runs before requesting a guarded run packet."
+        ),
+        "malware_bazaar_auth_key_present": (
+            "Set the selected source credential in the isolated lab secret store, then rerun readiness and "
+            "preflight without exposing the secret value."
+        ),
+    }
+    return actions.get(check_name, "Resolve the failed check, regenerate this command packet, and revalidate contracts.")
+
+
 def build_report(
     *,
     report_id: str,
@@ -413,6 +431,23 @@ def build_report(
     passed_checks = sum(1 for check in checks if check["passed"])
     failed_checks = len(checks) - passed_checks
     ready = failed_checks == 0
+    execution_blockers = [
+        {
+            "check": str(check["name"]),
+            "detail": str(check["detail"]),
+            "operator_action": blocker_action(str(check["name"])),
+        }
+        for check in checks
+        if check["passed"] is not True
+    ]
+    next_unblock_actions = [
+        {
+            "order": index + 1,
+            "check": blocker["check"],
+            "action": blocker["operator_action"],
+        }
+        for index, blocker in enumerate(execution_blockers)
+    ]
     source_status_summary = {
         "ready_for_guarded_wave1_acquisition": ready,
         "check_count": len(checks),
@@ -569,6 +604,8 @@ def build_report(
         "source_artifact_hashes": source_artifact_hashes,
         "source_status_summary": source_status_summary,
         "ready_for_guarded_wave1_acquisition": ready,
+        "execution_blockers": execution_blockers,
+        "next_unblock_actions": next_unblock_actions,
         "checks": checks,
     }
 
@@ -590,25 +627,49 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"Next unproven requirement: `{summary['next_unproven_requirement_id']}`",
         f"Transcript capture commands: `{report['transcript_capture_contract']['capture_helper_command_count']}`",
         "",
-        "## Commands",
-        "",
-        f"- Data root set: `{commands['data_root_set_command']}`",
-        f"- Guard set: `{commands['guard_set_command']}`",
-        f"- Validation: `{commands['validation_command']}`",
-        f"- Execute: `{commands['execute_command']}`",
-        f"- Guard cleanup: `{commands['guard_cleanup_command']}`",
-        "",
-        "## Post-Execution Commands",
-        "",
-        f"- Post-acquisition refresh: `{report['post_execution_commands']['post_acquisition_refresh_command']}`",
-        f"- Manifest publish guard set: `{report['post_execution_commands']['manifest_publish_guard_set_command']}`",
-        f"- Manifest publish: `{report['post_execution_commands']['manifest_publish_command']}`",
-        f"- Manifest publish guard cleanup: `{report['post_execution_commands']['manifest_publish_guard_cleanup_command']}`",
-        f"- Post-manifest refresh: `{report['post_execution_commands']['post_manifest_refresh_command']}`",
-        "",
-        "## Source Fingerprints",
+        "## Execution Blockers",
         "",
     ]
+    if report["execution_blockers"]:
+        for blocker in report["execution_blockers"]:
+            lines.append(f"- `{blocker['check']}`: {blocker['operator_action']}")
+    else:
+        lines.append("- `none`")
+    lines.extend(
+        [
+            "",
+            "## Next Unblock Actions",
+            "",
+        ]
+    )
+    if report["next_unblock_actions"]:
+        for action in report["next_unblock_actions"]:
+            lines.append(f"- `{action['order']}` `{action['check']}`: {action['action']}")
+    else:
+        lines.append("- `none`")
+    lines.extend(
+        [
+            "",
+            "## Commands",
+            "",
+            f"- Data root set: `{commands['data_root_set_command']}`",
+            f"- Guard set: `{commands['guard_set_command']}`",
+            f"- Validation: `{commands['validation_command']}`",
+            f"- Execute: `{commands['execute_command']}`",
+            f"- Guard cleanup: `{commands['guard_cleanup_command']}`",
+            "",
+            "## Post-Execution Commands",
+            "",
+            f"- Post-acquisition refresh: `{report['post_execution_commands']['post_acquisition_refresh_command']}`",
+            f"- Manifest publish guard set: `{report['post_execution_commands']['manifest_publish_guard_set_command']}`",
+            f"- Manifest publish: `{report['post_execution_commands']['manifest_publish_command']}`",
+            f"- Manifest publish guard cleanup: `{report['post_execution_commands']['manifest_publish_guard_cleanup_command']}`",
+            f"- Post-manifest refresh: `{report['post_execution_commands']['post_manifest_refresh_command']}`",
+            "",
+            "## Source Fingerprints",
+            "",
+        ]
+    )
     for name, source_hash in report["source_artifact_hashes"].items():
         lines.append(f"- `{name}`: `{source_hash['sha256']}` (`{source_hash['path']}`)")
     lines.extend(

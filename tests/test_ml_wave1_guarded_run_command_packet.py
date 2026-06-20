@@ -249,6 +249,8 @@ def test_build_report_marks_guarded_run_ready(monkeypatch, tmp_path: Path) -> No
     )
 
     assert report["ready_for_guarded_wave1_acquisition"] is True
+    assert report["execution_blockers"] == []
+    assert report["next_unblock_actions"] == []
     assert report["operator_commands"]["data_root_set_command"].startswith("$env:TAMANDUA_ML_DATA_ROOT = ")
     assert report["operator_commands"]["guard_set_separate"] is True
     assert report["operator_commands"]["execute_command_has_execute"] is True
