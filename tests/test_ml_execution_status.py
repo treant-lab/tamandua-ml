@@ -101,7 +101,6 @@ def test_status_applies_virusshare_source_decision_to_wave1_next_action(tmp_path
         handoff_dir=tmp_path,
         environ={
             "TAMANDUA_ML_DATA_ROOT": str(external_root),
-            "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key",
         },
         source_decision_path=source_decision,
     )
@@ -110,6 +109,7 @@ def test_status_applies_virusshare_source_decision_to_wave1_next_action(tmp_path
     virusshare_env = next(item for item in status["required_env"] if item["name"] == "VIRUSSHARE_API_KEY")
 
     assert status["source_plan"]["source_decision_route"] == "virusshare_fallback"
+    assert all(item["name"] != "TAMANDUA_MALWAREBAZAAR_AUTH_KEY" for item in status["required_env"])
     assert launch_action["package_id"] == "ml_data_virusshare_fallback"
     assert launch_action["source_decision_status"] == "waiting_for_usable_virusshare_secret"
     assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in launch_action["validation_command"]
@@ -140,7 +140,6 @@ def test_status_uses_virusshare_acquisition_validation_when_source_decision_read
         handoff_dir=tmp_path,
         environ={
             "TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data"),
-            "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key",
         },
         source_decision_path=source_decision,
     )

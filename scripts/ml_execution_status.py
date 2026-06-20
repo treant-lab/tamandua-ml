@@ -234,6 +234,40 @@ def source_decision_selects_virusshare(source_decision: dict[str, Any] | None) -
     return summary.get("selected_route") == "virusshare_fallback"
 
 
+def apply_source_decision_to_blockers(
+    package_id: str,
+    blockers: list[str],
+    source_decision: dict[str, Any] | None,
+) -> list[str]:
+    if package_id != "ml_data_governed_acquisition" or not source_decision_selects_virusshare(source_decision):
+        return blockers
+    return [blocker for blocker in blockers if blocker != "missing_env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY"]
+
+
+def effective_package_status(package: dict[str, Any], blockers: list[str], source_decision: dict[str, Any] | None) -> str:
+    if (
+        package["package_id"] == "ml_data_governed_acquisition"
+        and source_decision_selects_virusshare(source_decision)
+        and not blockers
+    ):
+        return "ready"
+    return str(package["status"])
+
+
+def apply_source_decision_to_dependency_blockers(
+    blockers: list[str],
+    source_decision: dict[str, Any] | None,
+) -> list[str]:
+    if not source_decision_selects_virusshare(source_decision):
+        return blockers
+    return [
+        "dependency_not_evidence:ml_data_governed_acquisition:ready"
+        if blocker == "dependency_not_evidence:ml_data_governed_acquisition:blocked_missing_env"
+        else blocker
+        for blocker in blockers
+    ]
+
+
 def apply_source_decision_to_launch_action(action: dict[str, Any], source_decision: dict[str, Any] | None) -> dict[str, Any]:
     if not source_decision_selects_virusshare(source_decision):
         return action
@@ -441,14 +475,20 @@ def build_status(
     packages_by_id = {package["package_id"]: package for package in plan["packages"]}
     package_statuses = []
     for package in plan["packages"]:
-        blockers = package_blockers(package, packages_by_id, env)
+        blockers = apply_source_decision_to_blockers(
+            package["package_id"],
+            package_blockers(package, packages_by_id, env),
+            source_decision,
+        )
+        blockers = apply_source_decision_to_dependency_blockers(blockers, source_decision)
+        status = effective_package_status(package, blockers, source_decision)
         package_statuses.append(
             {
                 "package_id": package["package_id"],
                 "wave": package["wave"],
-                "status": package["status"],
-                "evidence_state": evidence_state_from_status(package["status"]),
-                "launch_ready": package["status"] in {"ready", "evidence_exists"} and not blockers,
+                "status": status,
+                "evidence_state": evidence_state_from_status(status),
+                "launch_ready": status in {"ready", "evidence_exists"} and not blockers,
                 "blockers": blockers,
                 "claim_boundary": package["claim_boundary"],
                 "next_action": package["next_action"],
@@ -485,6 +525,7 @@ def build_status(
 
     required_env_names = {name for package in plan["packages"] for name in package["required_env"]}
     if source_decision_selects_virusshare(source_decision):
+        required_env_names.discard("TAMANDUA_MALWAREBAZAAR_AUTH_KEY")
         required_env_names.add("VIRUSSHARE_API_KEY")
     required_env = sorted(required_env_names)
     return {
@@ -497,7 +538,10 @@ def build_status(
             "claim_boundary": "No-execution readiness status only. Does not download malware, train models, run inference, contact live services, or prove production readiness.",
         },
         "source_plan": {
-            "status_counts": plan["status_counts"],
+            "status_counts": {
+                status: sum(1 for package in package_statuses if package["status"] == status)
+                for status in ["evidence_exists", "ready", "blocked_missing_artifact", "blocked_missing_env", "blocked_dependency"]
+            },
             "handoff_dir": str(handoff_dir),
             "source_decision_ref": str(source_decision_path) if source_decision else None,
             "source_decision_route": (
