@@ -3,8 +3,13 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[3]
+if not (ROOT / "tools" / "detection_validation" / "validate_ml_contracts.py").exists():
+    pytest.skip("monorepo detection-validation contracts are not present in the standalone ML mirror", allow_module_level=True)
+
 SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
@@ -38,6 +43,8 @@ def test_build_report_marks_ml2_ml3_parity_go(monkeypatch, tmp_path: Path) -> No
     acceptance_path.write_text("{}", encoding="utf-8")
     readiness_path = tmp_path / "20260604T-ml-wave2-ml2-ml3-readiness-probe.json"
     readiness_path.write_text("{}", encoding="utf-8")
+    agent_smoke_path = tmp_path / "20260620T-ml3-agent-parity-with-win-template.json"
+    agent_smoke_path.write_text("{}", encoding="utf-8")
 
     validation_command = r"powershell -NoProfile -File docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_2_ml2_ml3_parity_launcher.ps1"
     execute_command = validation_command + " -Execute"
@@ -81,20 +88,49 @@ def test_build_report_marks_ml2_ml3_parity_go(monkeypatch, tmp_path: Path) -> No
             },
         ],
     }
+    agent_smoke = {
+        "lane": "ML-3",
+        "subject": {"version": "ml-smoke-fixture-v1"},
+        "dataset": {
+            "dataset_id": "ml-smoke-fixture-v1-ml3-agent-parity-fixture",
+            "sample_counts": {"total": 6},
+        },
+        "metrics": {"verdict_agreement": 1.0, "confidence_delta_p95": 0.000027},
+        "quality_gate": {"status": "pass"},
+        "artifacts": [{"name": "win_template_ml_probe", "path": "docs/benchmarks/runs/20260619T-win-template-ml-probe.json"}],
+        "claim_boundary": (
+            "ML-3 smoke agent-side evidence with WIN-TEMPLATE context. This proves Rust ONNX parity only "
+            "against the frozen synthetic fixture."
+        ),
+    }
+
     monkeypatch.setattr(summary, "validate_contract", lambda *args: "built-in")
-    monkeypatch.setattr(summary, "load_json", lambda path: _acceptance() if "acceptance" in str(path) else readiness)
+
+    def fake_load_json(path: Path) -> dict:
+        if path == acceptance_path:
+            return _acceptance()
+        if path == agent_smoke_path:
+            return agent_smoke
+        return readiness
+
+    monkeypatch.setattr(summary, "load_json", fake_load_json)
 
     report = summary.build_report(
         report_id="test",
         acceptance_checklist_path=acceptance_path,
         ml2_ml3_readiness_path=readiness_path,
+        agent_smoke_report_path=agent_smoke_path,
     )
 
     assert report["operator_decision"]["ready_for_ml2_ml3_parity_go_no_go"] is True
     assert report["operator_decision"]["decision"] == "go_for_guarded_ml2_ml3_parity"
     assert report["operator_decision"]["execute_guard_env"] == "TAMANDUA_ALLOW_ML_PARITY"
     assert report["operator_decision"]["authorization_inputs_sha256"]
-    assert set(report["source_artifact_hashes"]) == {"wave1_acceptance_checklist", "wave2_ml2_ml3_readiness"}
+    assert set(report["source_artifact_hashes"]) == {
+        "wave1_acceptance_checklist",
+        "wave2_ml2_ml3_readiness",
+        "ml3_agent_smoke_report",
+    }
     assert report["source_artifact_hashes"]["wave1_acceptance_checklist"]["path"] == str(acceptance_path)
     assert report["source_artifact_hashes"]["wave1_acceptance_checklist"]["sha256"]
     assert report["source_artifact_hashes"]["wave2_ml2_ml3_readiness"]["path"] == str(readiness_path)
@@ -117,6 +153,19 @@ def test_build_report_marks_ml2_ml3_parity_go(monkeypatch, tmp_path: Path) -> No
     assert report["source_status_summary"]["next_unproven_requirement_id"] == "wave1_governed_acquisition"
     assert report["source_status_summary"]["rustc_meets_minimum_for_agent_onnx_parity"] is True
     assert report["source_status_summary"]["operator_sequence_steps"] == 2
+    assert report["source_status_summary"]["agent_smoke_evidence_present"] is True
+    assert report["source_status_summary"]["agent_smoke_evidence_valid"] is True
+    assert report["source_status_summary"]["agent_smoke_evidence_quality_gate_passed"] is True
+    assert report["source_status_summary"]["agent_smoke_evidence_win_template_attached"] is True
+    assert report["source_status_summary"]["agent_smoke_evidence_unblocks_production"] is False
+    assert report["agent_smoke_context"]["sample_count"] == 6
+    assert report["agent_smoke_context"]["production_boundary_reason"].startswith("Smoke/WIN-TEMPLATE")
     assert next(check for check in report["checks"] if check["name"] == "agent_onnx_toolchain_ready")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_sequence_ready")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_guard_commands_preserved")["passed"] is True
+    assert next(check for check in report["checks"] if check["name"] == "agent_smoke_evidence_context_valid")["passed"] is True
+
+    markdown = summary.render_markdown(report)
+    assert "Agent smoke evidence present: `True`" in markdown
+    assert "Agent smoke evidence unblocks production: `False`" in markdown
+    assert "WIN-TEMPLATE attached: `True`" in markdown

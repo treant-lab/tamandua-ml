@@ -17,11 +17,13 @@ TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
 from validate_ml_contracts import (  # noqa: E402
+    BENCHMARK_SCHEMA,
     WAVE1_ACCEPTANCE_CHECKLIST_SCHEMA,
     WAVE2_ML2_ML3_READINESS_SCHEMA,
     ContractError,
     load_json,
     validate_contract,
+    validate_benchmark_report,
     validate_wave1_acceptance_checklist,
     validate_wave2_ml2_ml3_readiness,
 )
@@ -30,6 +32,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
 DEFAULT_READINESS = DEFAULT_RUNS / "20260604T-ml-wave2-ml2-ml3-readiness-probe.json"
+DEFAULT_AGENT_SMOKE_REPORT = DEFAULT_RUNS / "20260620T-ml3-agent-parity-with-win-template.json"
 
 
 def stable_sha256(value: Any) -> str:
@@ -52,7 +55,72 @@ def _sequence_step(readiness: dict[str, Any], mode: str) -> dict[str, Any]:
     return {}
 
 
-def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_readiness_path: Path) -> dict[str, Any]:
+def _agent_smoke_context(path: Path) -> tuple[dict[str, Any], str, dict[str, Any]]:
+    if not path.exists():
+        return (
+            {
+                "present": False,
+                "validation": "missing",
+                "path": str(path),
+                "smoke_agent_side_evidence_present": False,
+                "smoke_agent_side_evidence_valid": False,
+                "smoke_agent_side_evidence_quality_gate_passed": False,
+                "smoke_agent_side_evidence_win_template_attached": False,
+                "smoke_agent_side_evidence_unblocks_production": False,
+                "claim_boundary": "No ML-3 smoke agent-side evidence report was provided.",
+            },
+            "missing",
+            {},
+        )
+    mode = validate_contract(path, BENCHMARK_SCHEMA, validate_benchmark_report)
+    report = load_json(path)
+    quality_gate = report.get("quality_gate", {})
+    artifacts = report.get("artifacts", [])
+    artifact_names = {
+        str(item.get("name", ""))
+        for item in artifacts
+        if isinstance(item, dict)
+    }
+    model_version = str(report.get("subject", {}).get("version", ""))
+    dataset_id = str(report.get("dataset", {}).get("dataset_id", ""))
+    claim_boundary = str(report.get("claim_boundary", ""))
+    is_smoke = "smoke" in model_version or "smoke" in dataset_id or "smoke" in claim_boundary.lower()
+    quality_gate_passed = quality_gate.get("status") == "pass"
+    win_template_attached = "win_template_ml_probe" in artifact_names or "WIN-TEMPLATE" in json.dumps(report, sort_keys=True)
+    context = {
+        "present": True,
+        "validation": mode,
+        "path": str(path),
+        "lane": str(report.get("lane", "")),
+        "model_version": model_version,
+        "dataset_id": dataset_id,
+        "sample_count": int(report.get("dataset", {}).get("sample_counts", {}).get("total", 0)),
+        "verdict_agreement": report.get("metrics", {}).get("verdict_agreement"),
+        "confidence_delta_p95": report.get("metrics", {}).get("confidence_delta_p95"),
+        "quality_gate_status": str(quality_gate.get("status", "")),
+        "smoke_agent_side_evidence_present": True,
+        "smoke_agent_side_evidence_valid": mode in {"jsonschema+built-in", "built-in"},
+        "smoke_agent_side_evidence_quality_gate_passed": quality_gate_passed,
+        "smoke_agent_side_evidence_win_template_attached": win_template_attached,
+        "smoke_agent_side_evidence_unblocks_production": False,
+        "claim_boundary": claim_boundary,
+        "production_boundary_reason": (
+            "Smoke/WIN-TEMPLATE ML-3 evidence proves the agent ONNX path only on a frozen synthetic fixture; "
+            "it cannot satisfy the canonical ml-prod-candidate-v1 ML-3 gate."
+        )
+        if is_smoke
+        else "Report was attached as context only; production unblock still follows ML-1 candidate artifacts.",
+    }
+    return context, mode, report
+
+
+def build_report(
+    *,
+    report_id: str,
+    acceptance_checklist_path: Path,
+    ml2_ml3_readiness_path: Path,
+    agent_smoke_report_path: Path = DEFAULT_AGENT_SMOKE_REPORT,
+) -> dict[str, Any]:
     acceptance_mode = validate_contract(
         acceptance_checklist_path,
         WAVE1_ACCEPTANCE_CHECKLIST_SCHEMA,
@@ -73,6 +141,12 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_rea
             "sha256": file_sha256(ml2_ml3_readiness_path),
         },
     }
+    agent_smoke_context, agent_smoke_mode, _agent_smoke_report = _agent_smoke_context(agent_smoke_report_path)
+    if agent_smoke_report_path.exists():
+        source_artifact_hashes["ml3_agent_smoke_report"] = {
+            "path": str(agent_smoke_report_path),
+            "sha256": file_sha256(agent_smoke_report_path),
+        }
     acceptance = load_json(acceptance_checklist_path)
     readiness = load_json(ml2_ml3_readiness_path)
     acceptance_summary = acceptance["source"]["source_status_summary"]
@@ -232,6 +306,19 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_rea
             sort_keys=True,
         ),
     )
+    add_check(
+        checks,
+        "agent_smoke_evidence_context_valid",
+        agent_smoke_context["present"] is False
+        or (
+            agent_smoke_context["lane"] == "ML-3"
+            and agent_smoke_context["smoke_agent_side_evidence_valid"] is True
+            and agent_smoke_context["smoke_agent_side_evidence_quality_gate_passed"] is True
+            and agent_smoke_context["smoke_agent_side_evidence_win_template_attached"] is True
+            and agent_smoke_context["smoke_agent_side_evidence_unblocks_production"] is False
+        ),
+        json.dumps(agent_smoke_context, sort_keys=True),
+    )
 
     ready = all(bool(check["passed"]) for check in checks)
     return {
@@ -252,6 +339,8 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_rea
             "wave1_acceptance_checklist_validation": acceptance_mode,
             "wave2_ml2_ml3_readiness": str(ml2_ml3_readiness_path),
             "wave2_ml2_ml3_readiness_validation": readiness_mode,
+            "ml3_agent_smoke_report": str(agent_smoke_report_path),
+            "ml3_agent_smoke_report_validation": agent_smoke_mode,
         },
         "source_artifact_hashes": source_artifact_hashes,
         "operator_decision": {
@@ -269,6 +358,7 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_rea
                 "after the isolated lab sets TAMANDUA_ALLOW_ML_PARITY=1 and runs the guarded parity launcher with -Execute."
             ),
         },
+        "agent_smoke_context": agent_smoke_context,
         "source_status_summary": {
             "ready_for_ml2_ml3_parity_go_no_go": ready,
             "check_count": len(checks),
@@ -296,6 +386,17 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_rea
             "operator_sequence_steps": len(operator_sequence),
             "blocker_count": len(blockers),
             "blockers": blockers,
+            "agent_smoke_evidence_present": bool(agent_smoke_context["smoke_agent_side_evidence_present"]),
+            "agent_smoke_evidence_valid": bool(agent_smoke_context["smoke_agent_side_evidence_valid"]),
+            "agent_smoke_evidence_quality_gate_passed": bool(
+                agent_smoke_context["smoke_agent_side_evidence_quality_gate_passed"]
+            ),
+            "agent_smoke_evidence_win_template_attached": bool(
+                agent_smoke_context["smoke_agent_side_evidence_win_template_attached"]
+            ),
+            "agent_smoke_evidence_unblocks_production": bool(
+                agent_smoke_context["smoke_agent_side_evidence_unblocks_production"]
+            ),
             "goal_complete": bool(acceptance_summary["goal_complete"]),
             "completion_state": str(acceptance_summary["completion_state"]),
             "goal_missing_requirements": int(acceptance_summary["goal_missing_requirements"]),
@@ -318,6 +419,7 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml2_ml3_rea
 def render_markdown(report: dict[str, Any]) -> str:
     decision = report["operator_decision"]
     summary = report["source_status_summary"]
+    agent_smoke = report["agent_smoke_context"]
     lines = [
         "# ML Wave 2 ML-2/ML-3 Operator Go/No-Go Summary",
         "",
@@ -330,10 +432,24 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"Goal complete: `{summary['goal_complete']}`",
         f"Usable required evidence: `{summary['goal_usable_required_evidence']}` / `{summary['goal_required_evidence_total']}`",
         f"Next unproven requirement: `{summary['next_unproven_requirement_id']}`",
+        f"Agent smoke evidence present: `{summary['agent_smoke_evidence_present']}`",
+        f"Agent smoke evidence unblocks production: `{summary['agent_smoke_evidence_unblocks_production']}`",
         "",
         "## Boundary",
         "",
         decision["no_execution_claim_boundary"],
+        "",
+        "## Agent Smoke Context",
+        "",
+        f"Report: `{agent_smoke['path']}`",
+        f"Validation: `{agent_smoke['validation']}`",
+        f"Model version: `{agent_smoke.get('model_version', '')}`",
+        f"Dataset: `{agent_smoke.get('dataset_id', '')}`",
+        f"WIN-TEMPLATE attached: `{agent_smoke['smoke_agent_side_evidence_win_template_attached']}`",
+        f"Quality gate passed: `{agent_smoke['smoke_agent_side_evidence_quality_gate_passed']}`",
+        f"Production unblock: `{agent_smoke['smoke_agent_side_evidence_unblocks_production']}`",
+        "",
+        agent_smoke["production_boundary_reason"],
         "",
         "## Operator Sequence",
         "",
@@ -365,6 +481,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wave1-acceptance-checklist", type=Path, default=DEFAULT_ACCEPTANCE)
     parser.add_argument("--wave2-ml2-ml3-readiness", type=Path, default=DEFAULT_READINESS)
+    parser.add_argument("--agent-smoke-report", type=Path, default=DEFAULT_AGENT_SMOKE_REPORT)
     parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave2-ml2-ml3-operator-go-no-go-summary.json")
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave2-ml2-ml3-operator-go-no-go-summary.md")
     parser.add_argument("--report-id", default="20260604T_ml_wave2_ml2_ml3_operator_go_no_go_summary")
@@ -378,6 +495,7 @@ def main() -> int:
             report_id=args.report_id,
             acceptance_checklist_path=args.wave1_acceptance_checklist,
             ml2_ml3_readiness_path=args.wave2_ml2_ml3_readiness,
+            agent_smoke_report_path=args.agent_smoke_report,
         )
     except ContractError as exc:
         print(f"ml_wave2_ml2_ml3_operator_go_no_go_summary=blocked error={exc}", file=sys.stderr)
