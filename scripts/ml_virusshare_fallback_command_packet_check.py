@@ -45,6 +45,11 @@ def _contains_real_secret(value: Any) -> bool:
     return bool(secret_assignment.search(text))
 
 
+def _contains_api_key_argument(command: str) -> bool:
+    lowered = command.lower()
+    return "--api-key" in lowered or "apikey=" in lowered or "virusshare_api_key=" in lowered
+
+
 def _archive_capacity(policy: dict[str, Any]) -> int:
     archive_range = policy.get("virusshare_archive_range")
     count_per_archive = policy.get("virusshare_count_per_archive")
@@ -204,6 +209,10 @@ def build_report(
         commands.get("guard_set_command") == "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'"
         and commands.get("guard_cleanup_command")
         == "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue"
+        and commands.get("vx_guard_cleanup_command")
+        == "Remove-Item Env:TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD -ErrorAction SilentlyContinue"
+        and commands.get("metadata_guard_cleanup_command")
+        == "Remove-Item Env:TAMANDUA_ALLOW_ML_METADATA_PROBE -ErrorAction SilentlyContinue"
         and policy.get("requires_real_acquisition_guard") == REAL_ACQUISITION_GUARD_ENV
         and policy.get("requires_vx_download_guard_unset") == VX_ARCHIVE_DOWNLOAD_GUARD_ENV
         and policy.get("requires_metadata_probe_guard_unset") == METADATA_PROBE_GUARD_ENV,
@@ -216,6 +225,28 @@ def build_report(
         and "<from isolated lab secret store>" in str(commands.get("virusshare_key_set_command", ""))
         and not _contains_real_secret(packet),
         str(commands.get("virusshare_key_set_command", "")),
+    )
+    execute_command = str(commands.get("execute_command", ""))
+    readiness_command = str(commands.get("readiness_command", ""))
+    add_check(
+        checks,
+        "secret_lifecycle_policy_is_explicit",
+        policy.get("requires_virusshare_api_key") is True
+        and commands.get("virusshare_key_cleanup_command")
+        == "Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue"
+        and VIRUSSHARE_API_KEY_ENV not in execute_command
+        and not _contains_api_key_argument(execute_command)
+        and VIRUSSHARE_API_KEY_ENV not in readiness_command,
+        json.dumps(
+            {
+                "requires_virusshare_api_key": policy.get("requires_virusshare_api_key"),
+                "virusshare_key_cleanup_command": commands.get("virusshare_key_cleanup_command"),
+                "execute_command_contains_api_key_env": VIRUSSHARE_API_KEY_ENV in execute_command,
+                "execute_command_contains_api_key_argument": _contains_api_key_argument(execute_command),
+                "readiness_command_contains_api_key_env": VIRUSSHARE_API_KEY_ENV in readiness_command,
+            },
+            sort_keys=True,
+        ),
     )
     add_check(
         checks,

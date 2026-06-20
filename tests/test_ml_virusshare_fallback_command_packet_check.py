@@ -64,6 +64,12 @@ def _fixtures() -> tuple[dict, dict, dict, dict]:
             "virusshare_key_set_command": "$env:VIRUSSHARE_API_KEY = '<from isolated lab secret store>'",
             "guard_set_command": "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'",
             "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue",
+            "vx_guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD -ErrorAction SilentlyContinue",
+            "metadata_guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_METADATA_PROBE -ErrorAction SilentlyContinue",
+            "readiness_command": (
+                "python apps\\tamandua_ml\\scripts\\ml_virusshare_fallback_readiness_probe.py "
+                "--data-root D:\\treant\\tamandua_ml_lab"
+            ),
             "execute_command": (
                 "python apps\\tamandua_ml\\scripts\\download_production_dataset.py "
                 "--output $env:TAMANDUA_ML_DATA_ROOT\\production --samples-per-class 10000 "
@@ -71,9 +77,11 @@ def _fixtures() -> tuple[dict, dict, dict, dict]:
                 "--use-virusshare-fallback --virusshare-archive-range 00400 00410 "
                 "--virusshare-count-per-archive 1000 --resume --yes"
             ),
+            "virusshare_key_cleanup_command": "Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue",
         },
         "execution_policy": {
             "requires_isolated_lab": True,
+            "requires_virusshare_api_key": True,
             "requires_real_acquisition_guard": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
             "requires_data_root_outside_repo": True,
             "requires_vx_download_guard_unset": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
@@ -187,3 +195,54 @@ def test_build_report_fails_when_real_secret_is_embedded(tmp_path: Path) -> None
 
     assert report["source_status_summary"]["passed"] is False
     assert "secret_is_placeholder_only" in report["source_status_summary"]["blockers"]
+
+
+def test_build_report_fails_when_secret_cleanup_is_missing(tmp_path: Path) -> None:
+    packet, readiness, dry_run, hashlist = _fixtures()
+    missing_cleanup = copy.deepcopy(packet)
+    missing_cleanup["operator_commands"]["virusshare_key_cleanup_command"] = ""
+
+    report = build_report(
+        packet_path=_write_json(tmp_path / "packet.json", missing_cleanup),
+        readiness_path=_write_json(tmp_path / "readiness.json", readiness),
+        dry_run_path=_write_json(tmp_path / "dry-run.json", dry_run),
+        hashlist_probe_path=_write_json(tmp_path / "hashlist.json", hashlist),
+        report_id="test",
+    )
+
+    assert report["source_status_summary"]["passed"] is False
+    assert "secret_lifecycle_policy_is_explicit" in report["source_status_summary"]["blockers"]
+
+
+def test_build_report_fails_when_execute_command_embeds_api_key_argument(tmp_path: Path) -> None:
+    packet, readiness, dry_run, hashlist = _fixtures()
+    leaked_command = copy.deepcopy(packet)
+    leaked_command["operator_commands"]["execute_command"] += " --api-key SHOULD_NOT_BE_HERE"
+
+    report = build_report(
+        packet_path=_write_json(tmp_path / "packet.json", leaked_command),
+        readiness_path=_write_json(tmp_path / "readiness.json", readiness),
+        dry_run_path=_write_json(tmp_path / "dry-run.json", dry_run),
+        hashlist_probe_path=_write_json(tmp_path / "hashlist.json", hashlist),
+        report_id="test",
+    )
+
+    assert report["source_status_summary"]["passed"] is False
+    assert "secret_lifecycle_policy_is_explicit" in report["source_status_summary"]["blockers"]
+
+
+def test_build_report_fails_when_guard_cleanup_is_incomplete(tmp_path: Path) -> None:
+    packet, readiness, dry_run, hashlist = _fixtures()
+    missing_guard_cleanup = copy.deepcopy(packet)
+    missing_guard_cleanup["operator_commands"]["metadata_guard_cleanup_command"] = ""
+
+    report = build_report(
+        packet_path=_write_json(tmp_path / "packet.json", missing_guard_cleanup),
+        readiness_path=_write_json(tmp_path / "readiness.json", readiness),
+        dry_run_path=_write_json(tmp_path / "dry-run.json", dry_run),
+        hashlist_probe_path=_write_json(tmp_path / "hashlist.json", hashlist),
+        report_id="test",
+    )
+
+    assert report["source_status_summary"]["passed"] is False
+    assert "guard_policy_is_explicit" in report["source_status_summary"]["blockers"]
