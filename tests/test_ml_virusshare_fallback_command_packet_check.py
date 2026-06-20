@@ -23,8 +23,8 @@ def _fixtures() -> tuple[dict, dict, dict, dict]:
         "source_status_summary": {
             "ready_for_guarded_virusshare_fallback": False,
             "passed_checks": 16,
-            "failed_checks": 1,
-            "blockers": ["virusshare_api_key_present"],
+            "failed_checks": 2,
+            "blockers": ["virusshare_api_key_present", "virusshare_api_key_not_placeholder"],
             "prior_transcript_returncode": 1,
             "virusshare_hashlist_ready": True,
         }
@@ -54,8 +54,8 @@ def _fixtures() -> tuple[dict, dict, dict, dict]:
         "readiness_snapshot": {
             "ready_for_guarded_virusshare_fallback": False,
             "passed_checks": 16,
-            "failed_checks": 1,
-            "blockers": ["virusshare_api_key_present"],
+            "failed_checks": 2,
+            "blockers": ["virusshare_api_key_present", "virusshare_api_key_not_placeholder"],
             "prior_transcript_returncode": 1,
             "virusshare_hashlist_ready": True,
             "virusshare_hash_count": 65536,

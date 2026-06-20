@@ -282,7 +282,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--min-free-gib", type=int, default=MIN_FREE_GIB)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--markdown-output", type=Path, default=None)
-    parser.add_argument("--report-id", default="20260618T_ml_virusshare_fallback_readiness")
+    parser.add_argument("--report-id", default="20260620T_ml_virusshare_fallback_readiness_secret_hardened")
     return parser.parse_args()
 
 

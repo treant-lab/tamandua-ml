@@ -18,7 +18,12 @@ def _write(path: Path, value: dict) -> Path:
 
 
 def test_build_report_blocks_until_secret_and_transcript_contract_are_ready(tmp_path: Path) -> None:
-    readiness = {"source_status_summary": {"ready_for_guarded_virusshare_fallback": False, "blockers": ["virusshare_api_key_present"]}}
+    readiness = {
+        "source_status_summary": {
+            "ready_for_guarded_virusshare_fallback": False,
+            "blockers": ["virusshare_api_key_present", "virusshare_api_key_not_placeholder"],
+        }
+    }
     packet_check = {"source_status_summary": {"passed": True}}
     fallback_packet = {
         "operator_commands": {
@@ -50,6 +55,7 @@ def test_build_report_blocks_until_secret_and_transcript_contract_are_ready(tmp_
     assert report["source_status_summary"]["ready_for_manifest_publish_after_fallback"] is False
     assert report["source_status_summary"]["transcript_contract_ready_for_fallback"] is True
     assert "virusshare_api_key_present" in report["source_status_summary"]["transition_blockers"]
+    assert "virusshare_api_key_not_placeholder" in report["source_status_summary"]["transition_blockers"]
     assert "missing_real_fallback_transcript_and_refreshed_receipts" in report["source_status_summary"]["transition_blockers"]
 
 

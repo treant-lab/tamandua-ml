@@ -14,7 +14,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_PACKET = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-readiness.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260620T-ml-virusshare-fallback-readiness-secret-hardened.json"
 DEFAULT_DRY_RUN = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-dry-run.json"
 DEFAULT_HASHLIST_PROBE = DEFAULT_RUNS / "20260618T-ml-virusshare-metadata-probe.json"
 
@@ -22,6 +22,7 @@ REAL_ACQUISITION_GUARD_ENV = "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
 VX_ARCHIVE_DOWNLOAD_GUARD_ENV = "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD"
 METADATA_PROBE_GUARD_ENV = "TAMANDUA_ALLOW_ML_METADATA_PROBE"
 VIRUSSHARE_API_KEY_ENV = "VIRUSSHARE_API_KEY"
+SECRET_READINESS_BLOCKERS = ["virusshare_api_key_present", "virusshare_api_key_not_placeholder"]
 
 
 def load_json(path: Path) -> dict[str, Any] | None:
@@ -91,13 +92,15 @@ def build_report(
     policy = packet.get("execution_policy", {})
     virusshare_capacity = _archive_capacity(policy)
     expected_samples_per_class = int(policy.get("expected_samples_per_class") or 0)
+    packet_blockers = [str(blocker) for blocker in packet_summary.get("blockers", [])]
+    readiness_blockers = [str(blocker) for blocker in readiness_summary.get("blockers", [])]
     packet_waits_for_secret = (
         packet_summary.get("ready_for_guarded_virusshare_fallback") is False
-        and packet_summary.get("blockers") == ["virusshare_api_key_present"]
+        and packet_blockers == SECRET_READINESS_BLOCKERS
     )
     readiness_still_waits_for_secret = (
         readiness_summary.get("ready_for_guarded_virusshare_fallback") is False
-        and readiness_summary.get("blockers") == ["virusshare_api_key_present"]
+        and readiness_blockers == SECRET_READINESS_BLOCKERS
     )
     readiness_secret_ready = (
         readiness_summary.get("ready_for_guarded_virusshare_fallback") is True

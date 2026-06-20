@@ -13,7 +13,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MALWAREBAZAAR_PROBE = DEFAULT_RUNS / "20260618T-ml-malwarebazaar-metadata-probe.json"
-DEFAULT_VIRUSSHARE_READINESS = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-readiness.json"
+DEFAULT_VIRUSSHARE_READINESS = DEFAULT_RUNS / "20260620T-ml-virusshare-fallback-readiness-secret-hardened.json"
 DEFAULT_VIRUSSHARE_PACKET = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet.json"
 DEFAULT_VX_INVENTORY = DEFAULT_RUNS / "ml-vx-inthewild-inventory.json"
 

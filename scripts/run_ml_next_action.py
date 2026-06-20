@@ -26,10 +26,13 @@ from validate_ml_contracts import ContractError, load_json, validate_execution_s
 
 EXECUTABLE_ACTION_TYPES = {"launch_package", "refresh_post_acquisition_receipts", "publish_dataset_manifest"}
 NON_EXECUTABLE_ACTION_TYPES = {"set_required_env", "fix_required_env"}
+DEFAULT_SOURCE_DECISION = Path("docs/benchmarks/runs/20260620T-ml-wave1-source-decision-secret-hardened.json")
 
 NO_REAL_OPERATION_MARKERS = {
     "launch_package": (
         "Real acquisition was not executed",
+        "Real VirusShare fallback acquisition was not executed",
+        "VirusShare fallback readiness refreshed without acquisition",
         "ML-1 candidate training/export/benchmark was not executed",
         "ML-2 ONNX parity and ML-3 agent fixture checks were not executed",
         "ML-4 live service benchmark was not executed",
@@ -43,6 +46,8 @@ NO_REAL_OPERATION_MARKERS = {
         "Acquisition receipt is ready",
     ),
 }
+
+PLACEHOLDER_SECRET_TOKENS = ("<", ">", "placeholder", "changeme", "your_key", "from isolated lab secret store")
 
 
 def launchable_actions(status: dict[str, Any]) -> list[dict[str, Any]]:
@@ -73,6 +78,66 @@ def select_action(status: dict[str, Any], priority: int | None = None) -> dict[s
     return actions[0]
 
 
+def usable_env_value(name: str, environ: dict[str, str]) -> bool:
+    value = environ.get(name, "").strip()
+    if not value:
+        return False
+    lowered = value.lower()
+    return not any(token in lowered for token in PLACEHOLDER_SECRET_TOKENS)
+
+
+def load_source_decision(path: Path | None) -> dict[str, Any] | None:
+    if path is None or not path.exists():
+        return None
+    try:
+        value = load_json(path)
+    except (ContractError, OSError, ValueError, json.JSONDecodeError):
+        return None
+    if value.get("api_version") != "tamandua.io/ml-wave1-source-decision/v1":
+        return None
+    if value.get("kind") != "MLWave1SourceDecision":
+        return None
+    return value
+
+
+def apply_source_decision(action: dict[str, Any], source_decision: dict[str, Any] | None) -> dict[str, Any]:
+    if source_decision is None:
+        return action
+    if action.get("package_id") != "ml_data_governed_acquisition" or int(action.get("wave", -1)) != 1:
+        return action
+
+    summary = source_decision.get("source_status_summary", {})
+    if summary.get("selected_route") != "virusshare_fallback":
+        return action
+
+    decision_status = str(summary.get("decision_status", ""))
+    if decision_status == "ready_for_guarded_virusshare_fallback":
+        validation_command = ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_virusshare_fallback_acquisition_launcher.ps1"
+    else:
+        validation_command = ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_virusshare_fallback_readiness_launcher.ps1"
+
+    overridden = dict(action)
+    overridden.update(
+        {
+            "package_id": "ml_data_virusshare_fallback",
+            "source_decision_ref": source_decision.get("source", {}).get("virusshare_fallback_readiness", ""),
+            "source_decision_status": decision_status,
+            "validation_command": validation_command,
+            "execute_command": (
+                ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\"
+                "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute"
+            ),
+            "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+            "required_env": ["TAMANDUA_ML_DATA_ROOT", "VIRUSSHARE_API_KEY"],
+            "claim_boundary": (
+                "Source-decision override: MalwareBazaar metadata remains blocked, so Wave 1 uses the "
+                "VirusShare fallback readiness/acquisition launchers. Secrets stay in process env only."
+            ),
+        }
+    )
+    return overridden
+
+
 def command_for_action(action: dict[str, Any], *, execute: bool, environ: dict[str, str]) -> str:
     if not execute:
         if action.get("action_type") in NON_EXECUTABLE_ACTION_TYPES:
@@ -88,6 +153,9 @@ def command_for_action(action: dict[str, Any], *, execute: bool, environ: dict[s
         raise ValueError(f"launch action {action['package_id']} has invalid execute guard: {guard!r}")
     if environ.get(guard) != "1":
         raise PermissionError(f"set {guard}=1 before running --execute for {action['package_id']}")
+    for name in action.get("required_env", []):
+        if not usable_env_value(str(name), environ):
+            raise PermissionError(f"set a real {name} before running --execute for {action['package_id']}")
     command = action.get("execute_command")
     if not command:
         raise ValueError(f"launch action {action['package_id']} has no execute_command")
@@ -96,7 +164,7 @@ def command_for_action(action: dict[str, Any], *, execute: bool, environ: dict[s
 
 def env_item(name: str, environ: dict[str, str]) -> dict[str, Any]:
     value = environ.get(name, "")
-    placeholder = value.startswith("<") and value.endswith(">")
+    placeholder = bool(value.strip()) and not usable_env_value(name, environ)
     present = bool(value.strip()) and not placeholder
     item: dict[str, Any] = {
         "name": name,
@@ -117,7 +185,12 @@ def env_item(name: str, environ: dict[str, str]) -> dict[str, Any]:
 
 
 def env_snapshot(status: dict[str, Any], action: dict[str, Any], environ: dict[str, str]) -> dict[str, Any]:
-    names = sorted({str(item["name"]) for item in status.get("required_env", []) if item.get("name")})
+    names = sorted(
+        {
+            *{str(item["name"]) for item in status.get("required_env", []) if item.get("name")},
+            *{str(name) for name in action.get("required_env", [])},
+        }
+    )
     guard = action.get("execute_guard_env")
     return {
         "status_required_env": [env_item(name, environ) for name in names],
@@ -166,6 +239,7 @@ def safety_assertions(
         and (
             "Command that would run after -Execute" in stdout
             or "Commands that would run after -Execute" in stdout
+            or "Operator commands from packet:" in stdout
         )
     )
     return {
@@ -175,11 +249,25 @@ def safety_assertions(
         "no_success_stderr": returncode != 0 or not stderr.strip(),
         "no_real_operation_evidence": no_real_operation_evidence,
         "guarded_command_printed": guarded_command_printed,
-        "no_real_acquisition_evidence": "Real acquisition was not executed" in stdout,
+        "no_real_acquisition_evidence": (
+            "Real acquisition was not executed" in stdout
+            or "Real VirusShare fallback acquisition was not executed" in stdout
+            or "VirusShare fallback readiness refreshed without acquisition" in stdout
+        ),
         "guarded_would_run_command_printed": (
             "Command that would run after -Execute with the guard set:" in stdout
             and "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" in stdout
             and "download_production_dataset.py" in stdout
+        )
+        or (
+            "Command that would run after -Execute with the guard and VIRUSSHARE_API_KEY set:" in stdout
+            and "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" in stdout
+            and "--use-virusshare-fallback" in stdout
+        )
+        or (
+            "Operator commands from packet:" in stdout
+            and "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" in stdout
+            and "--use-virusshare-fallback" in stdout
         )
         or (
             "Command that would run after -Execute and TAMANDUA_ALLOW_ML_REAL_ACQUISITION=1:" in stdout
@@ -211,6 +299,9 @@ def build_report(
             "package_id": action["package_id"],
             "wave": action["wave"],
             "execute_guard_env": action.get("execute_guard_env"),
+            "source_decision_status": action.get("source_decision_status"),
+            "source_decision_ref": action.get("source_decision_ref"),
+            "required_env": list(action.get("required_env", [])),
         },
         "command": command,
         "returncode": returncode,
@@ -267,6 +358,12 @@ def parse_args() -> argparse.Namespace:
         help="ML execution status JSON to validate and consume.",
     )
     parser.add_argument("--priority", type=int, default=None, help="Specific next_actions priority to run.")
+    parser.add_argument(
+        "--source-decision",
+        type=Path,
+        default=DEFAULT_SOURCE_DECISION,
+        help="Optional Wave 1 source decision artifact used to override acquisition launchers.",
+    )
     parser.add_argument("--execute", action="store_true", help="Run execute_command instead of validation_command.")
     parser.add_argument("--print-only", action="store_true", help="Print the selected command and do not run it.")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON report output path.")
@@ -279,6 +376,7 @@ def main() -> int:
         status = load_json(args.status)
         validate_execution_status(status, args.status)
         action = select_action(status, args.priority)
+        action = apply_source_decision(action, load_source_decision(args.source_decision))
         environ = dict(os.environ)
         command = command_for_action(action, execute=args.execute, environ=environ)
         snapshot = env_snapshot(status, action, environ)

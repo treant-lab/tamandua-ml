@@ -12,12 +12,13 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-readiness.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260620T-ml-virusshare-fallback-readiness-secret-hardened.json"
 DEFAULT_PACKET_CHECK = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet-check.json"
 DEFAULT_FALLBACK_PACKET = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet.json"
 DEFAULT_CANONICAL_GUARDED_PACKET = DEFAULT_RUNS / "20260604T-ml-wave1-guarded-run-command-packet.json"
 
 CANONICAL_GUARDED_PACKET_REF = "docs/benchmarks/runs/20260604T-ml-wave1-guarded-run-command-packet.json"
+SECRET_READINESS_BLOCKERS = ["virusshare_api_key_present", "virusshare_api_key_not_placeholder"]
 
 
 def load_json(path: Path) -> dict[str, Any] | None:
@@ -71,7 +72,7 @@ def build_report(
         checks,
         "fallback_readiness_currently_blocked_only_by_secret",
         readiness_summary.get("ready_for_guarded_virusshare_fallback") is False
-        and readiness_summary.get("blockers") == ["virusshare_api_key_present"],
+        and readiness_summary.get("blockers") == SECRET_READINESS_BLOCKERS,
         json.dumps(readiness_summary, sort_keys=True),
     )
     add_check(
@@ -121,7 +122,7 @@ def build_report(
     )
     blockers: list[str] = []
     if not secret_ready:
-        blockers.append("virusshare_api_key_present")
+        blockers.extend(SECRET_READINESS_BLOCKERS)
     if not packet_ready:
         blockers.append("virusshare_fallback_command_packet_check")
     if not transcript_contract_ready:
