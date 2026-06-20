@@ -27,6 +27,7 @@ from validate_ml_contracts import ContractError, load_json, validate_execution_s
 EXECUTABLE_ACTION_TYPES = {"launch_package", "refresh_post_acquisition_receipts", "publish_dataset_manifest"}
 NON_EXECUTABLE_ACTION_TYPES = {"set_required_env", "fix_required_env"}
 DEFAULT_SOURCE_DECISION = Path("docs/benchmarks/runs/20260620T-ml-wave1-source-decision-secret-hardened.json")
+DEFAULT_STATUS = Path("docs/benchmarks/runs/20260620T-ml-execution-status-virusshare-source-aware.json")
 
 NO_REAL_OPERATION_MARKERS = {
     "launch_package": (
@@ -354,7 +355,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--status",
         type=Path,
-        default=Path("docs/benchmarks/runs/20260604T-ml-execution-status.json"),
+        default=DEFAULT_STATUS,
         help="ML execution status JSON to validate and consume.",
     )
     parser.add_argument("--priority", type=int, default=None, help="Specific next_actions priority to run.")

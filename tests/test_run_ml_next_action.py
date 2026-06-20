@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -39,6 +41,33 @@ def test_select_action_defaults_to_first_launchable_package(tmp_path: Path) -> N
 
     assert action["priority"] == 1
     assert action["package_id"] == "ml_data_governed_acquisition"
+
+
+def test_cli_default_status_uses_source_aware_virusshare_artifact(tmp_path: Path) -> None:
+    output = tmp_path / "next-action.json"
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "run_ml_next_action.py"),
+            "--print-only",
+            "--output",
+            str(output),
+        ],
+        cwd=ROOT,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["status_ref"].replace("\\", "/") == (
+        "docs/benchmarks/runs/20260620T-ml-execution-status-virusshare-source-aware.json"
+    )
+    assert report["action"]["package_id"] == "ml_data_virusshare_fallback"
+    assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in report["command"]
+    assert "wave_1_real_acquisition_launcher.ps1" not in report["command"]
 
 
 def test_launchable_actions_excludes_env_and_dependency_actions(tmp_path: Path) -> None:
