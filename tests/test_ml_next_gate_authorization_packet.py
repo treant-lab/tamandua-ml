@@ -361,3 +361,45 @@ def test_build_report_authorizes_only_guarded_next_gate(monkeypatch, tmp_path: P
     assert "wave_1_post_acquisition_refresh_launcher.ps1" in markdown
     assert "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'" in markdown
     assert "wave_1_manifest_publish_launcher.ps1 -Execute" in markdown
+
+
+def test_render_markdown_for_env_remediation_hides_guarded_commands() -> None:
+    report = {
+        "metadata": {"report_id": "test-env-remediation"},
+        "authorized_for_guarded_execution": False,
+        "authorization": {
+            "package_id": "ml_data_governed_acquisition",
+            "action_type": "set_required_env",
+            "validation_command": None,
+            "execute_command": None,
+            "execute_guard_env": None,
+        },
+        "vx_policy": {
+            "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
+            "vx_download_authorized_by_this_packet": False,
+        },
+        "source": {
+            "transcript_template": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json",
+            "goal_snapshot": "docs/benchmarks/runs/20260604T-ml-goal-snapshot.json",
+            "operator_roadmap": "docs/benchmarks/ML_TRAINING_PIPELINE_ROADMAP.md",
+            "next_action_validation_run": "docs/benchmarks/runs/20260620T2320Z-ml-next-action-secret-readiness.json",
+            "next_action_validation_run_validation": "jsonschema+built-in",
+            "transcript_template_validation": "jsonschema+built-in",
+        },
+        "transcript_capture_contract": {"capture_helper_command_count": 28},
+        "source_status_summary": {
+            "next_action_validation_run_ready": True,
+            "next_action_validation_run_returncode": 0,
+            "next_action_validation_run_guard_absent": True,
+            "next_action_validation_run_no_real_operation_evidence": True,
+        },
+        "source_artifact_hashes": {},
+        "checks": [],
+    }
+
+    markdown = packet.render_markdown(report)
+
+    assert "No guarded execution is authorized by this packet." in markdown
+    assert "Set `VIRUSSHARE_API_KEY` from the isolated lab secret store." in markdown
+    assert "-Execute" not in markdown
+    assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" not in markdown

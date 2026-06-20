@@ -37,7 +37,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.json"
 DEFAULT_OPERATOR_BRIEF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-launch-brief.json"
-DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260620T-ml-next-action-virusshare-source-aware.json"
+DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260620T2320Z-ml-next-action-secret-readiness.json"
 DEFAULT_TRANSCRIPT_TEMPLATE = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.json"
 DEFAULT_GOAL_SNAPSHOT = DEFAULT_RUNS / "20260604T-ml-goal-snapshot.json"
 DEFAULT_OPERATOR_ROADMAP = ROOT / "docs/benchmarks/ML_TRAINING_PIPELINE_ROADMAP.md"
@@ -129,9 +129,31 @@ def build_report(
     data_root = str(brief_summary["configuration_paths"]["data_root"])
 
     selected_action = next_action_run.get("action", {})
+    selected_action_type = str(selected_action.get("action_type", next_gate["action_type"]))
     selected_package_id = str(selected_action.get("package_id", next_gate["package_id"]))
+    env_remediation_selected = selected_action_type in {"set_required_env", "fix_required_env"}
     source_aware_virusshare_fallback = selected_package_id == "ml_data_virusshare_fallback"
-    if source_aware_virusshare_fallback:
+    if env_remediation_selected:
+        validation_command = None
+        execute_command = None
+        execute_guard_env = None
+        next_gate_effective = {
+            "package_id": selected_package_id,
+            "action_type": selected_action_type,
+            "wave": int(selected_action.get("wave", 1)),
+            "priority": int(selected_action.get("priority", 1)),
+            "validation_command": None,
+            "execute_command": None,
+            "execute_guard_env": None,
+            "claim_boundary": (
+                "No-execution environment remediation only. Set the required external lab env/secret, rerun "
+                "execution status and readiness, and do not launch acquisition from this packet."
+            ),
+        }
+        fallback_guard_set_command = ""
+        fallback_guard_cleanup_command = ""
+        virusshare_key_cleanup_command = ""
+    elif source_aware_virusshare_fallback:
         fallback_commands = virusshare_fallback_packet.get("operator_commands", {})
         data_root = _parse_packet_data_root(virusshare_fallback_packet, data_root)
         validation_command = str(next_action_run.get("command") or VIRUSSHARE_FALLBACK_VALIDATION_COMMAND)
@@ -166,6 +188,7 @@ def build_report(
         fallback_guard_cleanup_command = ""
         virusshare_key_cleanup_command = ""
     launch_gate_selected = next_gate_effective["action_type"] == "launch_package"
+    env_remediation_gate_selected = next_gate_effective["action_type"] in {"set_required_env", "fix_required_env"}
     canonical_validation_command = (
         ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1"
     )
@@ -252,23 +275,35 @@ def build_report(
     validation_scope = next_action_run["validation_scope"]
     guard_snapshot = next_action_run["env_snapshot"]["execute_guard_env"]
     validation_run_ready = (
-        launch_gate_selected
-        and
         next_action_validation_mode in {"jsonschema+built-in", "built-in"}
         and next_action_run["mode"] == "validation_only"
         and next_action_run["returncode"] == 0
-        and next_action_run["command"] == validation_command
+        and (next_action_run["command"] == validation_command if launch_gate_selected else str(next_action_run["command"]).startswith("blocked:"))
         and next_action_run["action"]["package_id"] == next_gate_effective["package_id"]
         and next_action_run["action"]["action_type"] == next_gate_effective["action_type"]
         and int(next_action_run["action"]["wave"]) == int(next_gate_effective["wave"])
-        and next_action_run["action"]["execute_guard_env"] == execute_guard_env
-        and isinstance(guard_snapshot, dict)
-        and guard_snapshot["name"] == execute_guard_env
-        and guard_snapshot["present"] is False
+        and next_action_run["action"].get("execute_guard_env") == execute_guard_env
+        and (
+            (
+                isinstance(guard_snapshot, dict)
+                and guard_snapshot["name"] == execute_guard_env
+                and guard_snapshot["present"] is False
+            )
+            if launch_gate_selected
+            else guard_snapshot is None
+        )
         and validation_scope["selected_package_id"] == next_gate_effective["package_id"]
         and int(validation_scope["selected_wave"]) == int(next_gate_effective["wave"])
         and validation_scope["full_platform_sweep"] is False
-        and all(bool(value) for value in safety.values())
+        and (
+            all(bool(value) for value in safety.values())
+            if launch_gate_selected
+            else bool(safety["command_validation_only"])
+            and bool(safety["execute_guard_absent"])
+            and bool(safety["selected_action_only"])
+            and bool(safety["no_success_stderr"])
+            and bool(safety["no_real_operation_evidence"])
+        )
     )
     operator_sequence = [
         {
@@ -786,6 +821,31 @@ def render_markdown(report: dict[str, Any]) -> str:
     ]
     for name, source_hash in report["source_artifact_hashes"].items():
         lines.append(f"- `{name}`: `{source_hash['sha256']}` (`{source_hash['path']}`)")
+    if auth["action_type"] in {"set_required_env", "fix_required_env"}:
+        lines.extend(
+            [
+                "",
+                "## Operator Sequence",
+                "",
+                "No guarded execution is authorized by this packet.",
+                "",
+                "Required remediation:",
+                "",
+                "- Set `TAMANDUA_ML_DATA_ROOT` to an external isolated-lab data root.",
+                "- Set `VIRUSSHARE_API_KEY` from the isolated lab secret store.",
+                "- Rerun execution status, VirusShare readiness, and next-gate authorization before setting any acquisition guard.",
+                "",
+                "Do not run acquisition, manifest publication, training, inference, benchmarks, or live service checks from this packet.",
+                "",
+                "VX Underground remains metadata-only for this Wave 1 acquisition packet. Do not set the VX archive download guard in this run; VX samples may only enter training splits after a separate governed VX authorization and post-acquisition policy receipt.",
+                "",
+                "## Checks",
+                "",
+            ]
+        )
+        for check in report["checks"]:
+            lines.append(f"- `{check['name']}`: `{check['passed']}`")
+        return "\n".join(lines) + "\n"
     guarded_required_env = report["operator_sequence"][1]["required_env"]
     guarded_env_lines = [
         f"$env:{name} = '{value}'"
