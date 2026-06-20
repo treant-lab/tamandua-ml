@@ -46,11 +46,66 @@ def write_fixture(path: Path) -> None:
     )
 
 
+def write_win_template_probe(path: Path, *, inference_status: str = "not_run") -> None:
+    predictions = (
+        [
+            {
+                "sample_id": "win_template_pe_minimal_benign",
+                "sha256": "a" * 64,
+                "prediction": "benign",
+                "confidence": 0.91,
+            }
+        ]
+        if inference_status == "completed"
+        else []
+    )
+    path.write_text(
+        json.dumps(
+            {
+                "api_version": "tamandua.io/ml-win-template-probe/v1",
+                "kind": "MLWinTemplateProbe",
+                "metadata": {
+                    "generated_at": "2026-06-20T00:00:00+00:00",
+                    "created_by": "test",
+                    "claim_boundary": "Safe WIN-TEMPLATE probe fixture.",
+                },
+                "win_template_target": {
+                    "hostname": "WIN-TEMPLATE",
+                    "agent_id": "agent-123",
+                    "server_host": "192.0.2.10",
+                    "transport": "local_fixture_probe",
+                    "endpoint_contacted": False,
+                    "requires_live_backend_for_agent_bound_run": True,
+                },
+                "model": {"checkpoint_present": False},
+                "fixtures": [
+                    {
+                        "sample_id": "win_template_pe_minimal_benign",
+                        "label": "goodware_fixture",
+                        "fixture_type": "minimal_pe_like",
+                        "file_type": "pe",
+                        "source": "synthetic://tamandua/win-template/ml-probe/minimal-pe",
+                        "size_bytes": 256,
+                        "sha256": "a" * 64,
+                    }
+                ],
+                "inference": {
+                    "status": inference_status,
+                    "reason": "test",
+                    "predictions": predictions,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def args(**overrides) -> argparse.Namespace:
     defaults = {
         "fixture": "",
         "cargo_output": None,
         "agent_results": None,
+        "win_template_probe": None,
         "report_id": "ml_prod_candidate_v1_ml3",
         "model_version": "ml-prod-candidate-v1",
         "git_commit": "workspace",
@@ -84,6 +139,36 @@ def test_build_report_marks_fixture_only_ml3_as_partial(tmp_path: Path) -> None:
     assert next(check for check in report["quality_gate"]["checks"] if check["name"] == "rust_agent_onnx_parity")[
         "status"
     ] == "not_run"
+    assert next(check for check in report["quality_gate"]["checks"] if check["name"] == "win_template_ml_probe")[
+        "status"
+    ] == "not_run"
+
+
+def test_build_report_attaches_safe_win_template_probe_without_promoting_to_pass(tmp_path: Path) -> None:
+    fixture = tmp_path / "fixture.json"
+    cargo_output = tmp_path / "cargo.log"
+    win_template_probe = tmp_path / "win-template-probe.json"
+    write_fixture(fixture)
+    cargo_output.write_text(
+        "validated ML-3 agent parity fixture\nfixture_id=test_fixture\nsample_count=1\n",
+        encoding="utf-8",
+    )
+    write_win_template_probe(win_template_probe, inference_status="completed")
+
+    report = build_report(
+        args(
+            fixture=str(fixture),
+            cargo_output=str(cargo_output),
+            win_template_probe=str(win_template_probe),
+        )
+    )
+    probe_check = next(check for check in report["quality_gate"]["checks"] if check["name"] == "win_template_ml_probe")
+    probe_artifact = next(artifact for artifact in report["artifacts"] if artifact["name"] == "win_template_ml_probe")
+
+    assert report["quality_gate"]["status"] == "partial"
+    assert probe_check["status"] == "pass"
+    assert '"inference_status": "completed"' in probe_check["details"]
+    assert probe_artifact["sha256"] is not None
 
 
 def test_build_report_fails_when_required_cargo_fixture_validation_is_missing(tmp_path: Path) -> None:

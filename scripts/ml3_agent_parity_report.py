@@ -80,6 +80,34 @@ def parse_agent_results(path: Path | None) -> dict[str, Any]:
     }
 
 
+def parse_win_template_probe(path: Path | None) -> dict[str, Any]:
+    if path is None or not path.exists():
+        return {"present": False, "status": "not_run"}
+    data = read_json(path)
+    if data.get("api_version") != "tamandua.io/ml-win-template-probe/v1":
+        raise ValueError(f"{path}: invalid WIN-TEMPLATE probe api_version")
+    if data.get("kind") != "MLWinTemplateProbe":
+        raise ValueError(f"{path}: invalid WIN-TEMPLATE probe kind")
+    target = data.get("win_template_target") if isinstance(data.get("win_template_target"), dict) else {}
+    inference = data.get("inference") if isinstance(data.get("inference"), dict) else {}
+    fixtures = data.get("fixtures") if isinstance(data.get("fixtures"), list) else []
+    predictions = inference.get("predictions") if isinstance(inference.get("predictions"), list) else []
+    status = str(inference.get("status") or "unknown")
+    safe_status = status in {"not_run", "completed"}
+    endpoint_contacted = bool(target.get("endpoint_contacted"))
+    return {
+        "present": True,
+        "status": "pass" if safe_status and not endpoint_contacted and fixtures else "fail",
+        "inference_status": status,
+        "fixture_count": len(fixtures),
+        "prediction_count": len(predictions),
+        "endpoint_contacted": endpoint_contacted,
+        "hostname": target.get("hostname"),
+        "agent_id": target.get("agent_id"),
+        "path": path.as_posix(),
+    }
+
+
 def build_report(args: argparse.Namespace) -> dict[str, Any]:
     fixture_path = Path(args.fixture)
     fixture = read_json(fixture_path)
@@ -89,6 +117,7 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
 
     cargo_output = parse_cargo_output(Path(args.cargo_output) if args.cargo_output else None)
     agent_results = parse_agent_results(Path(args.agent_results) if args.agent_results else None)
+    win_template_probe = parse_win_template_probe(Path(args.win_template_probe) if args.win_template_probe else None)
     onnx_model = fixture.get("onnx_model") if isinstance(fixture.get("onnx_model"), dict) else {}
     input_contract = fixture.get("input") if isinstance(fixture.get("input"), dict) else {}
     tolerance = fixture.get("agent_tolerance") if isinstance(fixture.get("agent_tolerance"), dict) else {}
@@ -165,6 +194,13 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
             )
             if agent_results["present"]
             else args.parity_details,
+        },
+        {
+            "name": "win_template_ml_probe",
+            "status": win_template_probe["status"] if win_template_probe["present"] else "not_run",
+            "details": json.dumps(win_template_probe, sort_keys=True)
+            if win_template_probe["present"]
+            else "No WIN-TEMPLATE ML probe report was attached to this ML-3 report.",
         },
         {
             "name": "production_claim_boundary",
@@ -255,6 +291,13 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
                 "path": Path(args.agent_results).as_posix() if args.agent_results else "",
                 "sha256": sha256_file(Path(args.agent_results)) if args.agent_results and Path(args.agent_results).exists() else None,
             },
+            {
+                "name": "win_template_ml_probe",
+                "path": Path(args.win_template_probe).as_posix() if args.win_template_probe else "",
+                "sha256": sha256_file(Path(args.win_template_probe))
+                if args.win_template_probe and Path(args.win_template_probe).exists()
+                else None,
+            },
         ],
     }
 
@@ -284,6 +327,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--fixture", required=True)
     parser.add_argument("--cargo-output")
     parser.add_argument("--agent-results")
+    parser.add_argument("--win-template-probe")
     parser.add_argument("--output", required=True)
     parser.add_argument("--markdown-output")
     parser.add_argument("--report-id", default="ml_prod_candidate_v1_ml3")
