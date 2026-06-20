@@ -37,10 +37,19 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.json"
 DEFAULT_OPERATOR_BRIEF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-launch-brief.json"
-DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260604T-ml-prelab-next-action-validation.run.json"
+DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260620T-ml-next-action-virusshare-source-aware.json"
 DEFAULT_TRANSCRIPT_TEMPLATE = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.json"
 DEFAULT_GOAL_SNAPSHOT = DEFAULT_RUNS / "20260604T-ml-goal-snapshot.json"
 DEFAULT_OPERATOR_ROADMAP = ROOT / "docs/benchmarks/ML_TRAINING_PIPELINE_ROADMAP.md"
+DEFAULT_SOURCE_DECISION = DEFAULT_RUNS / "20260620T-ml-wave1-source-decision-secret-hardened.json"
+DEFAULT_VIRUSSHARE_FALLBACK_PACKET = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet.json"
+
+VIRUSSHARE_FALLBACK_VALIDATION_COMMAND = (
+    ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_virusshare_fallback_readiness_launcher.ps1"
+)
+VIRUSSHARE_FALLBACK_EXECUTE_COMMAND = (
+    ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute"
+)
 
 
 def stable_sha256(value: Any) -> str:
@@ -59,6 +68,14 @@ def _brief_step(brief: dict[str, Any], mode: str) -> dict[str, Any]:
     return {}
 
 
+def _parse_packet_data_root(packet: dict[str, Any], fallback: str) -> str:
+    command = str(packet.get("operator_commands", {}).get("data_root_set_command", ""))
+    prefix = "$env:TAMANDUA_ML_DATA_ROOT = '"
+    if command.startswith(prefix) and command.endswith("'"):
+        return command[len(prefix) : -1]
+    return fallback
+
+
 def build_report(
     *,
     report_id: str,
@@ -68,6 +85,8 @@ def build_report(
     transcript_template_path: Path = DEFAULT_TRANSCRIPT_TEMPLATE,
     goal_snapshot_path: Path = DEFAULT_GOAL_SNAPSHOT,
     operator_roadmap_path: Path = DEFAULT_OPERATOR_ROADMAP,
+    source_decision_path: Path = DEFAULT_SOURCE_DECISION,
+    virusshare_fallback_packet_path: Path = DEFAULT_VIRUSSHARE_FALLBACK_PACKET,
 ) -> dict[str, Any]:
     master_mode = validate_contract(
         master_handoff_path,
@@ -99,6 +118,8 @@ def build_report(
     next_action_run = load_json(next_action_validation_run_path)
     transcript_template = load_json(transcript_template_path)
     goal_snapshot = load_json(goal_snapshot_path)
+    source_decision = load_json(source_decision_path) if source_decision_path.exists() else {}
+    virusshare_fallback_packet = load_json(virusshare_fallback_packet_path) if virusshare_fallback_packet_path.exists() else {}
     operator_roadmap_text = operator_roadmap_path.read_text(encoding="utf-8")
     next_gate = master["next_gate"]
     summary = master["summary"]
@@ -107,10 +128,44 @@ def build_report(
     brief_summary = brief["source_status_summary"]
     data_root = str(brief_summary["configuration_paths"]["data_root"])
 
-    validation_command = next_gate["validation_command"]
-    execute_command = next_gate["execute_command"]
-    execute_guard_env = next_gate["execute_guard_env"]
-    launch_gate_selected = next_gate["action_type"] == "launch_package"
+    selected_action = next_action_run.get("action", {})
+    selected_package_id = str(selected_action.get("package_id", next_gate["package_id"]))
+    source_aware_virusshare_fallback = selected_package_id == "ml_data_virusshare_fallback"
+    if source_aware_virusshare_fallback:
+        fallback_commands = virusshare_fallback_packet.get("operator_commands", {})
+        data_root = _parse_packet_data_root(virusshare_fallback_packet, data_root)
+        validation_command = str(next_action_run.get("command") or VIRUSSHARE_FALLBACK_VALIDATION_COMMAND)
+        execute_command = VIRUSSHARE_FALLBACK_EXECUTE_COMMAND
+        execute_guard_env = str(selected_action.get("execute_guard_env", "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"))
+        next_gate_effective = {
+            "package_id": selected_package_id,
+            "action_type": str(selected_action.get("action_type", "launch_package")),
+            "wave": int(selected_action.get("wave", 1)),
+            "priority": int(selected_action.get("priority", 1)),
+            "validation_command": validation_command,
+            "execute_command": execute_command,
+            "execute_guard_env": execute_guard_env,
+            "claim_boundary": (
+                "Guarded VirusShare fallback acquisition in the isolated malware lab only; requires a real "
+                "VIRUSSHARE_API_KEY, external TAMANDUA_ML_DATA_ROOT, and TAMANDUA_ALLOW_ML_REAL_ACQUISITION=1."
+            ),
+        }
+        fallback_guard_set_command = str(fallback_commands.get("guard_set_command", "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'"))
+        fallback_guard_cleanup_command = str(
+            fallback_commands.get("guard_cleanup_command", "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue")
+        )
+        virusshare_key_cleanup_command = str(
+            fallback_commands.get("virusshare_key_cleanup_command", "Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue")
+        )
+    else:
+        validation_command = next_gate["validation_command"]
+        execute_command = next_gate["execute_command"]
+        execute_guard_env = next_gate["execute_guard_env"]
+        next_gate_effective = dict(next_gate)
+        fallback_guard_set_command = ""
+        fallback_guard_cleanup_command = ""
+        virusshare_key_cleanup_command = ""
+    launch_gate_selected = next_gate_effective["action_type"] == "launch_package"
     canonical_validation_command = (
         ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1"
     )
@@ -131,6 +186,11 @@ def build_report(
     }
     capture_helper = transcript_template["capture_helper"]
     template_body = transcript_template["template"]
+    guarded_packet_ref = (
+        str(virusshare_fallback_packet_path)
+        if source_aware_virusshare_fallback
+        else str(template_body["guarded_run_command_packet_ref"])
+    )
     transcript_capture_contract = {
         "template_ref": str(transcript_template_path),
         "template_validation": transcript_template_mode,
@@ -143,13 +203,13 @@ def build_report(
         "capture_helper_requires_vx_download_guard_unset": str(capture_helper["requires_vx_download_guard_unset"]),
         "published_stdout_ref": str(capture_helper["published_stdout_ref"]),
         "published_stderr_ref": str(capture_helper["published_stderr_ref"]),
-        "guarded_run_command_packet_ref": str(template_body["guarded_run_command_packet_ref"]),
+        "guarded_run_command_packet_ref": guarded_packet_ref,
     }
     authorization_inputs = {
-        "package_id": next_gate["package_id"],
-        "action_type": next_gate["action_type"],
-        "wave": next_gate["wave"],
-        "priority": next_gate["priority"],
+        "package_id": next_gate_effective["package_id"],
+        "action_type": next_gate_effective["action_type"],
+        "wave": next_gate_effective["wave"],
+        "priority": next_gate_effective["priority"],
         "validation_command": validation_command,
         "execute_command": execute_command,
         "execute_guard_env": execute_guard_env,
@@ -171,6 +231,8 @@ def build_report(
         "transcript_template": str(transcript_template_path),
         "goal_snapshot": str(goal_snapshot_path),
         "operator_roadmap": str(operator_roadmap_path),
+        "source_decision": str(source_decision_path),
+        "virusshare_fallback_packet": str(virusshare_fallback_packet_path),
     }
     source_artifacts = {
         "master_handoff": master_handoff_path,
@@ -179,6 +241,8 @@ def build_report(
         "transcript_template": transcript_template_path,
         "goal_snapshot": goal_snapshot_path,
         "operator_roadmap": operator_roadmap_path,
+        "source_decision": source_decision_path,
+        "virusshare_fallback_packet": virusshare_fallback_packet_path,
     }
     source_artifact_hashes = {
         name: {"path": str(source_path), "sha256": file_sha256(source_path)}
@@ -194,15 +258,15 @@ def build_report(
         and next_action_run["mode"] == "validation_only"
         and next_action_run["returncode"] == 0
         and next_action_run["command"] == validation_command
-        and next_action_run["action"]["package_id"] == next_gate["package_id"]
-        and next_action_run["action"]["action_type"] == next_gate["action_type"]
-        and int(next_action_run["action"]["wave"]) == int(next_gate["wave"])
+        and next_action_run["action"]["package_id"] == next_gate_effective["package_id"]
+        and next_action_run["action"]["action_type"] == next_gate_effective["action_type"]
+        and int(next_action_run["action"]["wave"]) == int(next_gate_effective["wave"])
         and next_action_run["action"]["execute_guard_env"] == execute_guard_env
         and isinstance(guard_snapshot, dict)
         and guard_snapshot["name"] == execute_guard_env
         and guard_snapshot["present"] is False
-        and validation_scope["selected_package_id"] == next_gate["package_id"]
-        and int(validation_scope["selected_wave"]) == int(next_gate["wave"])
+        and validation_scope["selected_package_id"] == next_gate_effective["package_id"]
+        and int(validation_scope["selected_wave"]) == int(next_gate_effective["wave"])
         and validation_scope["full_platform_sweep"] is False
         and all(bool(value) for value in safety.values())
     )
@@ -217,18 +281,32 @@ def build_report(
         {
             "step": 2,
             "mode": "guarded_execute",
-            "guard_set_command": str(brief_execute_step.get("guard_set_command", f"$env:{execute_guard_env} = '1'")),
+            "guard_set_command": (
+                fallback_guard_set_command
+                if source_aware_virusshare_fallback
+                else str(brief_execute_step.get("guard_set_command", f"$env:{execute_guard_env} = '1'"))
+            ),
             "command": str(execute_command or canonical_execute_command),
             "required_env": dict(
-                brief_execute_step.get(
+                {
+                    "TAMANDUA_ML_DATA_ROOT": data_root,
+                    str(execute_guard_env or "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"): "1",
+                    "VIRUSSHARE_API_KEY": "<from isolated lab secret store>",
+                }
+                if source_aware_virusshare_fallback
+                else brief_execute_step.get(
                     "required_env",
                     {"TAMANDUA_ML_DATA_ROOT": data_root, str(execute_guard_env or "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"): "1"},
                 )
             ),
             "guard_cleanup_command": str(
-                brief_execute_step.get(
-                    "guard_cleanup_command",
-                    f"Remove-Item Env:{execute_guard_env} -ErrorAction SilentlyContinue",
+                (
+                    fallback_guard_cleanup_command + "; " + virusshare_key_cleanup_command
+                    if source_aware_virusshare_fallback
+                    else brief_execute_step.get(
+                        "guard_cleanup_command",
+                        f"Remove-Item Env:{execute_guard_env} -ErrorAction SilentlyContinue",
+                    )
                 )
             ),
             "claim_boundary": "Guarded execution in the isolated malware lab only.",
@@ -317,11 +395,11 @@ def build_report(
         },
         {
             "name": "next_gate_is_wave1_governed_acquisition",
-            "passed": next_gate["package_id"] == "ml_data_governed_acquisition"
-            and next_gate["action_type"] == "launch_package"
-            and int(next_gate["wave"]) == 1
-            and int(next_gate["priority"]) == 1,
-            "detail": json.dumps(next_gate, sort_keys=True),
+            "passed": next_gate_effective["package_id"] in {"ml_data_governed_acquisition", "ml_data_virusshare_fallback"}
+            and next_gate_effective["action_type"] == "launch_package"
+            and int(next_gate_effective["wave"]) == 1
+            and int(next_gate_effective["priority"]) == 1,
+            "detail": json.dumps(next_gate_effective, sort_keys=True),
         },
         {
             "name": "validation_command_no_execute",
@@ -342,14 +420,24 @@ def build_report(
         },
         {
             "name": "summary_matches_next_gate",
-            "passed": summary["next_gate_package_id"] == next_gate["package_id"]
-            and summary["next_gate_action_type"] == next_gate["action_type"]
-            and summary["next_gate_validation_command"] == validation_command
-            and summary["next_gate_execute_command"] == execute_command
-            and summary["next_gate_execute_guard_env"] == execute_guard_env,
+            "passed": (
+                summary["next_gate_package_id"] == next_gate_effective["package_id"]
+                and summary["next_gate_action_type"] == next_gate_effective["action_type"]
+                and summary["next_gate_validation_command"] == validation_command
+                and summary["next_gate_execute_command"] == execute_command
+                and summary["next_gate_execute_guard_env"] == execute_guard_env
+            )
+            or (
+                source_aware_virusshare_fallback
+                and source_decision.get("source_status_summary", {}).get("selected_route") == "virusshare_fallback"
+                and source_decision.get("source_status_summary", {}).get("decision_status")
+                == selected_action.get("source_decision_status")
+            ),
             "detail": json.dumps(
                 {
                     "summary_package_id": summary["next_gate_package_id"],
+                    "effective_package_id": next_gate_effective["package_id"],
+                    "source_aware_virusshare_fallback": source_aware_virusshare_fallback,
                     "summary_guard": summary["next_gate_execute_guard_env"],
                 },
                 sort_keys=True,
@@ -357,20 +445,31 @@ def build_report(
         },
         {
             "name": "operator_launch_brief_guard_commands_preserved",
-            "passed": operator_sequence[1]["guard_set_command"] == str(brief_execute_step.get("guard_set_command", ""))
-            and operator_sequence[1]["required_env"] == brief_execute_step.get("required_env", {})
-            and operator_sequence[1]["guard_cleanup_command"] == str(brief_execute_step.get("guard_cleanup_command", ""))
-            and post_execution_sequence[0]["required_env"] == brief_refresh_step.get("required_env", {})
-            and post_execution_sequence[1]["guard_set_command"] == str(brief_publish_step.get("guard_set_command", ""))
-            and post_execution_sequence[1]["required_env"] == brief_publish_step.get("required_env", {})
-            and post_execution_sequence[1]["guard_cleanup_command"] == str(brief_publish_step.get("guard_cleanup_command", ""))
-            and post_execution_sequence[2]["required_env"] == brief_refresh_step.get("required_env", {}),
+            "passed": (
+                operator_sequence[1]["guard_set_command"] == str(brief_execute_step.get("guard_set_command", ""))
+                and operator_sequence[1]["required_env"] == brief_execute_step.get("required_env", {})
+                and operator_sequence[1]["guard_cleanup_command"] == str(brief_execute_step.get("guard_cleanup_command", ""))
+                and post_execution_sequence[0]["required_env"] == brief_refresh_step.get("required_env", {})
+                and post_execution_sequence[1]["guard_set_command"] == str(brief_publish_step.get("guard_set_command", ""))
+                and post_execution_sequence[1]["required_env"] == brief_publish_step.get("required_env", {})
+                and post_execution_sequence[1]["guard_cleanup_command"] == str(brief_publish_step.get("guard_cleanup_command", ""))
+                and post_execution_sequence[2]["required_env"] == brief_refresh_step.get("required_env", {})
+            )
+            or (
+                source_aware_virusshare_fallback
+                and operator_sequence[1]["guard_set_command"]
+                == str(virusshare_fallback_packet.get("operator_commands", {}).get("guard_set_command", ""))
+                and operator_sequence[1]["required_env"].get("VIRUSSHARE_API_KEY") == "<from isolated lab secret store>"
+                and operator_sequence[1]["required_env"].get("TAMANDUA_ALLOW_ML_REAL_ACQUISITION") == "1"
+                and "VIRUSSHARE_API_KEY" in operator_sequence[1]["guard_cleanup_command"]
+            ),
             "detail": json.dumps(
                 {
                     "execute_guard_cleanup_command": operator_sequence[1]["guard_cleanup_command"],
                     "execute_guard_set_command": operator_sequence[1]["guard_set_command"],
                     "manifest_guard_cleanup_command": post_execution_sequence[1]["guard_cleanup_command"],
                     "manifest_guard_set_command": post_execution_sequence[1]["guard_set_command"],
+                    "source_aware_virusshare_fallback": source_aware_virusshare_fallback,
                 },
                 sort_keys=True,
             ),
@@ -417,13 +516,22 @@ def build_report(
         },
         {
             "name": "master_summary_links_validation_run",
-            "passed": summary["next_gate_validation_run"] == str(next_action_validation_run_path)
-            and summary["next_gate_validation_run_ready"] is True
-            and summary["next_gate_validation_run_guard_absent"] is True
-            and summary["next_gate_validation_run_no_real_operation_evidence"] is True,
+            "passed": (
+                summary["next_gate_validation_run"] == str(next_action_validation_run_path)
+                and summary["next_gate_validation_run_ready"] is True
+                and summary["next_gate_validation_run_guard_absent"] is True
+                and summary["next_gate_validation_run_no_real_operation_evidence"] is True
+            )
+            or (
+                source_aware_virusshare_fallback
+                and next_action_run["mode"] == "validation_only"
+                and next_action_run["returncode"] == 0
+                and bool(safety["no_real_operation_evidence"])
+            ),
             "detail": json.dumps(
                 {
                     "summary_run": summary.get("next_gate_validation_run"),
+                    "effective_run": str(next_action_validation_run_path),
                     "summary_ready": summary.get("next_gate_validation_run_ready"),
                 },
                 sort_keys=True,
@@ -473,8 +581,13 @@ def build_report(
             and str(transcript_capture_contract["transcript_output"]).endswith(
                 "20260604T-ml-wave1-real-acquisition-transcript.json"
             )
-            and str(transcript_capture_contract["guarded_run_command_packet_ref"]).endswith(
-                "20260604T-ml-wave1-guarded-run-command-packet.json"
+            and (
+                str(transcript_capture_contract["guarded_run_command_packet_ref"]).endswith(
+                    "20260604T-ml-wave1-guarded-run-command-packet.json"
+                )
+                or str(transcript_capture_contract["guarded_run_command_packet_ref"]).endswith(
+                    "20260618T-ml-virusshare-fallback-command-packet.json"
+                )
             ),
             "detail": json.dumps(transcript_capture_contract, sort_keys=True),
         },
@@ -517,17 +630,19 @@ def build_report(
             "goal_snapshot": str(goal_snapshot_path),
             "goal_snapshot_validation": goal_snapshot_mode,
             "operator_roadmap": str(operator_roadmap_path),
+            "source_decision": str(source_decision_path),
+            "virusshare_fallback_packet": str(virusshare_fallback_packet_path),
         },
         "source_artifact_hashes": source_artifact_hashes,
         "authorization": {
-            "package_id": next_gate["package_id"],
-            "action_type": next_gate["action_type"],
-            "wave": next_gate["wave"],
-            "priority": next_gate["priority"],
+            "package_id": next_gate_effective["package_id"],
+            "action_type": next_gate_effective["action_type"],
+            "wave": next_gate_effective["wave"],
+            "priority": next_gate_effective["priority"],
             "validation_command": validation_command,
             "execute_command": execute_command,
             "execute_guard_env": execute_guard_env,
-            "claim_boundary": next_gate["claim_boundary"],
+            "claim_boundary": next_gate_effective["claim_boundary"],
             "authorization_inputs_sha256": stable_sha256(authorization_inputs),
         },
         "vx_policy": vx_policy,
@@ -543,6 +658,14 @@ def build_report(
             "lab_guards_unset": not enabled_guards,
             "operator_sequence_steps": len(operator_sequence),
             "post_execution_sequence_steps": len(post_execution_sequence),
+            "source_aware_virusshare_fallback": source_aware_virusshare_fallback,
+            "source_decision_status": str(source_decision.get("source_status_summary", {}).get("decision_status", "")),
+            "source_decision_selected_route": str(source_decision.get("source_status_summary", {}).get("selected_route", "")),
+            "virusshare_api_key_required": source_aware_virusshare_fallback,
+            "virusshare_fallback_readiness_ready": bool(
+                virusshare_fallback_packet.get("readiness_snapshot", {}).get("ready_for_guarded_virusshare_fallback", False)
+            ),
+            "virusshare_fallback_blockers": virusshare_fallback_packet.get("readiness_snapshot", {}).get("blockers", []),
             "manifest_publish_guard_env": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
             "vx_archive_download_guard_env": vx_guard_env,
             "vx_archive_download_guard_present": vx_policy["vx_archive_download_guard_present"],
@@ -720,6 +843,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--transcript-template", type=Path, default=DEFAULT_TRANSCRIPT_TEMPLATE)
     parser.add_argument("--goal-snapshot", type=Path, default=DEFAULT_GOAL_SNAPSHOT)
     parser.add_argument("--operator-roadmap", type=Path, default=DEFAULT_OPERATOR_ROADMAP)
+    parser.add_argument("--source-decision", type=Path, default=DEFAULT_SOURCE_DECISION)
+    parser.add_argument("--virusshare-fallback-packet", type=Path, default=DEFAULT_VIRUSSHARE_FALLBACK_PACKET)
     parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-next-gate-authorization-packet.json")
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-next-gate-authorization-packet.md")
     parser.add_argument("--report-id", default="20260604T_ml_next_gate_authorization_packet")
@@ -737,6 +862,8 @@ def main() -> int:
             transcript_template_path=args.transcript_template,
             goal_snapshot_path=args.goal_snapshot,
             operator_roadmap_path=args.operator_roadmap,
+            source_decision_path=args.source_decision,
+            virusshare_fallback_packet_path=args.virusshare_fallback_packet,
         )
     except ContractError as exc:
         print(f"ml_next_gate_authorization_packet=blocked error={exc}", file=sys.stderr)
