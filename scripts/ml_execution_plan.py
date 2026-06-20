@@ -1862,7 +1862,7 @@ def render_wave_1_virusshare_fallback_acquisition_launcher() -> str:
             "Write-SanitizedLog -Source $rawStderrPath -Destination $stderrPath",
             "$sha256 = [System.Security.Cryptography.SHA256]::Create()",
             "$acquisitionCommandSha256 = [System.BitConverter]::ToString($sha256.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($command))).Replace('-', '').ToLowerInvariant()",
-            "$sanitizationRulesJson = '[\"replace_resolved_data_root_with_placeholder\",\"replace_raw_data_root_with_placeholder\",\"redact_infected_password_assignment\",\"redact_7z_infected_password_flag\"]'",
+            "$sanitizationRulesJson = '[\"replace_resolved_data_root_with_placeholder\",\"replace_raw_data_root_with_placeholder\",\"redact_infected_password_assignment\",\"redact_7z_infected_password_flag\",\"redact_virusshare_api_key\"]'",
             "$sanitizationRulesSha256 = [System.BitConverter]::ToString($sha256.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($sanitizationRulesJson))).Replace('-', '').ToLowerInvariant()",
             "$launcherSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $launcherPath).Hash.ToLowerInvariant()",
             "$fallbackPacketSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $fallbackPacketPath).Hash.ToLowerInvariant()",

@@ -48,6 +48,7 @@ SANITIZATION_RULES = [
     "replace_raw_data_root_with_placeholder",
     "redact_infected_password_assignment",
     "redact_7z_infected_password_flag",
+    "redact_virusshare_api_key",
 ]
 
 REQUIRED_TRANSCRIPT_FIELDS = [

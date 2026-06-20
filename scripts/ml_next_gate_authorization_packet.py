@@ -187,12 +187,12 @@ def build_report(
     capture_helper = transcript_template["capture_helper"]
     template_body = transcript_template["template"]
     guarded_packet_ref = (
-        str(virusshare_fallback_packet_path)
+        str(virusshare_fallback_packet_path.resolve())
         if source_aware_virusshare_fallback
         else str(template_body["guarded_run_command_packet_ref"])
     )
     transcript_capture_contract = {
-        "template_ref": str(transcript_template_path),
+        "template_ref": str(transcript_template_path.resolve()),
         "template_validation": transcript_template_mode,
         "transcript_output": str(transcript_template["output_path"]),
         "required_fields_sha256": str(transcript_template["required_fields_sha256"]),
