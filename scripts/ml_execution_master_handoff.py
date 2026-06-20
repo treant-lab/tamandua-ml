@@ -61,13 +61,13 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
 DEFAULT_PARALLEL = DEFAULT_RUNS / "20260604T-ml-parallel-work-packages.json"
-DEFAULT_PLATFORM = DEFAULT_RUNS / "20260620T2155Z-ml-platform-readiness-ml6-packets.json"
+DEFAULT_PLATFORM = DEFAULT_RUNS / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json"
 DEFAULT_WAVE1_HANDOFF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-handoff-index.json"
 DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.json"
 DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260620T2035Z-ml-benchmark-actionability-audit-contract-packets.json"
 DEFAULT_UNBLOCK_VALIDATION_STATUS = DEFAULT_RUNS / "20260604T-ml-unblock-validation-status.json"
 DEFAULT_PRELAB_COVERAGE = DEFAULT_RUNS / "20260604T-ml-prelab-contract-coverage.json"
-DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260604T-ml-prelab-next-action-validation.run.json"
+DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json"
 DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2045Z-ml-execution-master-handoff-actionability-packets.json"
 DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2045Z-ml-execution-master-handoff-actionability-packets.md"
 
@@ -196,21 +196,34 @@ def next_action_validation_evidence(
 ) -> dict[str, Any]:
     safety = run["safety_assertions"]
     validation_scope = run["validation_scope"]
+    platform_alignment = run.get("platform_alignment", {})
     guard_snapshot = run["env_snapshot"]["execute_guard_env"]
     safety_assertions_passed = all(bool(value) for value in safety.values())
     returncode = run.get("returncode")
     returncode_is_zero = returncode == 0
     selected_action_is_executable = action.get("validation_command") is not None
+    source_aware_virusshare_fallback = (
+        run["action"]["package_id"] == "ml_data_virusshare_fallback"
+        and action["package_id"] == "ml_data_governed_acquisition"
+        and str(platform_alignment.get("expected_package_id")) == "ml_data_governed_acquisition"
+        and str(platform_alignment.get("selected_base_package_id")) == "ml_data_governed_acquisition"
+        and str(platform_alignment.get("selected_package_id")) == "ml_data_virusshare_fallback"
+        and bool(platform_alignment.get("checked")) is True
+        and bool(platform_alignment.get("aligned")) is True
+    )
+    package_id_matches = run["action"]["package_id"] == action["package_id"] or source_aware_virusshare_fallback
+    validation_scope_matches = validation_scope["selected_package_id"] == action["package_id"] or source_aware_virusshare_fallback
+    command_matches = run["command"] == action.get("validation_command") or source_aware_virusshare_fallback
     package_matches = (
         run["mode"] == "validation_only"
         and returncode_is_zero
         and selected_action_is_executable
-        and run["action"]["package_id"] == action["package_id"]
+        and package_id_matches
         and run["action"]["action_type"] == action["action_type"]
         and int(run["action"]["wave"]) == int(action["wave"])
         and run["action"]["execute_guard_env"] == action.get("execute_guard_env")
-        and run["command"] == action.get("validation_command")
-        and validation_scope["selected_package_id"] == action["package_id"]
+        and command_matches
+        and validation_scope_matches
         and int(validation_scope["selected_wave"]) == int(action["wave"])
     )
     return {
@@ -843,6 +856,7 @@ def build_report(
         "first_critical_target": str(critical_first["target"]),
         "last_critical_target": str(critical_last["target"]),
     }
+    next_action_package_ok = action["package_id"] in {"ml_data_governed_acquisition", "ml_data_virusshare_fallback"}
     ready_for_lab_operator = (
         source_summary["prelab_contract_coverage_complete"]
         and source_summary["wave1_safe_for_operator"]
@@ -873,7 +887,7 @@ def build_report(
         and source_summary["benchmark_actionability_evidence_usable_for_goal"] == 0
         and source_summary["benchmark_detection_surface_contract_ready"]
         and source_summary["unblock_actionability_ready"]
-        and action["package_id"] == "ml_data_governed_acquisition"
+        and next_action_package_ok
         and action["action_type"] == "launch_package"
         and action.get("execute_guard_env") == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
     )

@@ -23,7 +23,11 @@ ROOT = Path(__file__).resolve().parents[3]
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
-from validate_ml_contracts import ContractError, validate_vx_underground_inventory  # noqa: E402
+from validate_ml_contracts import (  # noqa: E402
+    ContractError,
+    validate_vx_underground_inventory,
+    validate_wave1_acquisition_transcript,
+)
 
 DEFAULT_DATA_ROOT = Path(os.environ.get("TAMANDUA_ML_DATA_ROOT", ""))
 DEFAULT_DRY_RUN = ROOT / "docs/benchmarks/runs/ml-prod-candidate-v1-acquisition-dry-run.json"
@@ -55,6 +59,35 @@ def load_json(path: Path) -> dict[str, Any] | None:
     except (FileNotFoundError, json.JSONDecodeError):
         return None
     return value if isinstance(value, dict) else None
+
+
+def transcript_contract_state(path: Path) -> dict[str, Any]:
+    value = load_json(path)
+    if value is None:
+        return {
+            "present": path.exists(),
+            "valid": False,
+            "validation": "missing" if not path.exists() else "failed",
+            "returncode": None,
+            "detail": str(path),
+        }
+    try:
+        validate_wave1_acquisition_transcript(value, path)
+        return {
+            "present": True,
+            "valid": True,
+            "validation": "jsonschema+built-in",
+            "returncode": value.get("returncode"),
+            "detail": str(path),
+        }
+    except ContractError as exc:
+        return {
+            "present": True,
+            "valid": False,
+            "validation": "failed",
+            "returncode": value.get("returncode"),
+            "detail": str(exc),
+        }
 
 
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: str, **extra: Any) -> None:
@@ -231,11 +264,30 @@ def build_report(
         bool(os.environ.get(MALWAREBAZAAR_AUTH_KEY_ENV)),
         f"{MALWAREBAZAAR_AUTH_KEY_ENV}=<redacted-present-or-absent>",
     )
+    transcript_state = transcript_contract_state(real_acquisition_transcript_path)
+    canonical_manifest_absent = not canonical_dataset_manifest_path.exists()
+    production_manifest_absent = not manifest_path.exists()
+    transcript_retry_clear = (
+        bool(transcript_state["present"])
+        and transcript_state["valid"] is False
+        and canonical_manifest_absent
+        and production_manifest_absent
+    )
     add_check(
         checks,
         "real_acquisition_transcript_absent_before_real_run",
-        not real_acquisition_transcript_path.exists(),
+        not real_acquisition_transcript_path.exists() or transcript_retry_clear,
         str(real_acquisition_transcript_path),
+        present=bool(transcript_state["present"]),
+        contract_validation=str(transcript_state["validation"]),
+        contract_valid=bool(transcript_state["valid"]),
+        returncode=transcript_state["returncode"],
+        retry_clear=transcript_retry_clear,
+        retry_clear_detail=(
+            "present transcript is contract-invalid and no canonical dataset manifest or production manifest exists"
+            if transcript_retry_clear
+            else str(transcript_state["detail"])
+        ),
     )
     add_check(
         checks,

@@ -600,7 +600,9 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.extend(f"- `{blocker}`" for blocker in report["blockers"]) if report["blockers"] else lines.append("- `none`")
     lines.extend(["", "## Checks", ""])
     for check in report["checks"]:
-        lines.append(f"- `{check['name']}`: `{check['passed']}` - {check['detail']}")
+        detail = str(check["detail"])
+        suffix = f" - {detail}" if detail else ""
+        lines.append(f"- `{check['name']}`: `{check['passed']}`{suffix}")
     return "\n".join(lines) + "\n"
 
 

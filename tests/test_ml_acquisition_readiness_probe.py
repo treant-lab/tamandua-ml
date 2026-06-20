@@ -243,3 +243,34 @@ def test_acquisition_readiness_rejects_existing_real_artifacts(tmp_path: Path) -
     assert report["passed"] is False
     assert report["source_status_summary"]["real_acquisition_transcript_absent_before_real_run"] is False
     assert report["source_status_summary"]["canonical_dataset_manifest_absent_before_real_run"] is False
+
+
+def test_acquisition_readiness_allows_retry_after_invalid_transcript_without_manifest(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("TAMANDUA_MALWAREBAZAAR_AUTH_KEY", "test-redacted")
+    data_root = tmp_path / "external-data"
+    dry_run, vx_inventory, status = write_inputs(tmp_path, data_root)
+    transcript = tmp_path / "20260604T-ml-wave1-real-acquisition-transcript.json"
+    transcript.write_text('{"returncode": 1}', encoding="utf-8")
+
+    report = build_report(
+        data_root=data_root,
+        dry_run_path=dry_run,
+        vx_inventory_path=vx_inventory,
+        status_path=status,
+        real_acquisition_transcript_path=transcript,
+        canonical_dataset_manifest_path=tmp_path / "absent-canonical-dataset-manifest.json",
+        min_free_gib=0,
+        report_id="test_readiness",
+    )
+
+    transcript_check = next(
+        check for check in report["checks"] if check["name"] == "real_acquisition_transcript_absent_before_real_run"
+    )
+    assert report["passed"] is True
+    assert report["source_status_summary"]["real_acquisition_transcript_absent_before_real_run"] is True
+    assert transcript_check["present"] is True
+    assert transcript_check["contract_valid"] is False
+    assert transcript_check["retry_clear"] is True

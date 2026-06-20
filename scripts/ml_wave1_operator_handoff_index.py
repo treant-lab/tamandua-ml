@@ -253,7 +253,7 @@ def build_index(
     manifest_publish_complete = bool(manifest_publish_receipt.get("manifest_publish_complete"))
     acquisition_receipt_blockers = sorted(str(blocker) for blocker in acquisition_receipt.get("blockers", []))
     manifest_publish_blockers = sorted(str(blocker) for blocker in manifest_publish_receipt.get("blockers", []))
-    post_run_receipts_wait_for_real_evidence = (
+    receipts_wait_for_missing_transcript = (
         not acquisition_receipt_ready
         and not manifest_publish_complete
         and acquisition_receipt_summary["acquisition_transcript_present"] is False
@@ -263,6 +263,17 @@ def build_index(
         and "missing_wave1_acquisition_transcript" in acquisition_receipt_blockers
         and "missing_wave1_acquisition_transcript" in manifest_publish_blockers
     )
+    receipts_wait_for_superseded_failed_transcript = (
+        not acquisition_receipt_ready
+        and not manifest_publish_complete
+        and acquisition_receipt_summary["acquisition_transcript_present"] is True
+        and acquisition_receipt_summary["acquisition_transcript_valid"] is False
+        and manifest_publish_summary["acquisition_transcript_present"] is True
+        and manifest_publish_summary["acquisition_transcript_valid"] is False
+        and "wave1_acquisition_transcript_invalid" in acquisition_receipt_blockers
+        and "wave1_acquisition_transcript_invalid" in manifest_publish_blockers
+    )
+    post_run_receipts_wait_for_real_evidence = receipts_wait_for_missing_transcript or receipts_wait_for_superseded_failed_transcript
     transcript_template_ready = str(template.get("output_path", "")).endswith("20260604T-ml-wave1-real-acquisition-transcript.json")
     hash_verification = template.get("hash_verification", {})
     hash_file_fields = hash_verification.get("file_fields", {}) if isinstance(hash_verification, dict) else {}
@@ -698,6 +709,12 @@ def build_index(
         "evidence_status_summary": acceptance_summary["evidence_status_summary"],
         "next_unproven_requirement": acceptance_summary["next_unproven_requirement"],
     }
+    next_operator_action = (
+        "Run the guarded Wave 1 acquisition in the isolated lab, then refresh post-acquisition receipts before "
+        "manifest publish."
+        if not blockers
+        else intake["next_required_action"]
+    )
 
     return {
         "api_version": "tamandua.io/ml-wave1-operator-handoff-index/v1",
@@ -815,7 +832,7 @@ def build_index(
             "post_run_receipts_wait_for_real_evidence": post_run_receipts_wait_for_real_evidence,
             "first_unblock_id": first_item["unblock_id"],
             "first_unblock_target": first_item["target"],
-            "next_operator_action": intake["next_required_action"],
+            "next_operator_action": next_operator_action,
             "operator_path_steps": len(operator_path_steps),
             "execution_packet_operator_sequence_steps": len(packet_operator_sequence_modes),
         },

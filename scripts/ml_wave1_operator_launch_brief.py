@@ -81,6 +81,7 @@ VX_POLICY = {
     "vx_samples_allowed_in_training_splits": False,
     "vx_guard_must_remain_unset_for_wave1_acquisition": True,
 }
+WAVE1_ACQUISITION_PACKAGES = {"ml_data_governed_acquisition", "ml_data_virusshare_fallback"}
 
 
 def stable_sha256(value: Any) -> str:
@@ -102,7 +103,7 @@ def validate_artifact(path: Path, schema: Path, validator: Any) -> tuple[bool, s
 
 def find_next_action(status: dict[str, Any]) -> dict[str, Any] | None:
     for action in status.get("next_actions", []):
-        if action.get("priority") == 1 and action.get("package_id") == "ml_data_governed_acquisition":
+        if action.get("priority") == 1 and action.get("package_id") in WAVE1_ACQUISITION_PACKAGES:
             return action
     return None
 
@@ -244,7 +245,7 @@ def build_report(
         "next_action_run_is_selected_wave1_acquisition",
         next_action_run.get("mode") == "validation_only"
         and next_action_run.get("returncode") == 0
-        and next_action_run_action.get("package_id") == "ml_data_governed_acquisition"
+        and next_action_run_action.get("package_id") in WAVE1_ACQUISITION_PACKAGES
         and next_action_run_action.get("wave") == 1
         and next_action_scope.get("scope_type") == "selected_action_only"
         and next_action_scope.get("full_platform_sweep") is False,

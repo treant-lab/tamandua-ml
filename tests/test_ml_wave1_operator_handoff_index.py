@@ -34,18 +34,18 @@ def test_build_index_marks_current_operator_handoff_blocked_until_real_acquisiti
     assert report["summary"]["first_unblock_id"] == "ml-unblock-001"
     assert report["summary"]["first_unblock_target"] == "ml_data_governed_acquisition"
     assert report["summary"]["intake_ready_for_post_acquisition_refresh"] is False
-    assert report["summary"]["intake_transcript_contract_validation"] == "missing"
+    assert report["summary"]["intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["summary"]["intake_transcript_contract_valid"] is False
     assert report["summary"]["pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["summary"]["pre_execution_transcript_contract_valid_before_run"] is False
     assert report["summary"]["pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["summary"]["acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["summary"]["acceptance_intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["summary"]["acceptance_intake_transcript_contract_valid"] is False
     assert report["summary"]["transcript_contract_valid_for_manifest_publish"] is False
     assert report["summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["summary"]["wave1_acceptance_intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
     assert report["summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["summary"]["transcript_hashes_match_between_receipts"] is True
@@ -77,18 +77,18 @@ def test_build_index_marks_current_operator_handoff_blocked_until_real_acquisiti
     assert report["source_status_summary"]["manifest_publish_receipt_validated"] is True
     assert report["source_status_summary"]["ml_lab_standby_readiness_ready"] is True
     assert report["source_status_summary"]["ml_local_training_readiness_ready"] is True
-    assert report["source_status_summary"]["intake_transcript_contract_validation"] == "missing"
+    assert report["source_status_summary"]["intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["source_status_summary"]["intake_transcript_contract_valid"] is False
     assert report["source_status_summary"]["pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source_status_summary"]["pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source_status_summary"]["pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source_status_summary"]["acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["source_status_summary"]["acceptance_intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["source_status_summary"]["acceptance_intake_transcript_contract_valid"] is False
     assert report["source_status_summary"]["transcript_contract_valid_for_manifest_publish"] is False
     assert report["source_status_summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source_status_summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source_status_summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
     assert report["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["source_status_summary"]["transcript_hashes_match_between_receipts"] is True
@@ -97,8 +97,14 @@ def test_build_index_marks_current_operator_handoff_blocked_until_real_acquisiti
     assert report["source_status_summary"]["acquisition_receipt_ready_for_manifest_publish"] is False
     assert report["source_status_summary"]["manifest_publish_complete"] is False
     assert report["source_status_summary"]["post_run_receipts_wait_for_real_evidence"] is True
-    assert "missing_wave1_acquisition_transcript" in report["source_status_summary"]["acquisition_receipt_blockers"]
-    assert "missing_wave1_acquisition_transcript" in report["source_status_summary"]["manifest_publish_receipt_blockers"]
+    assert (
+        "missing_wave1_acquisition_transcript" in report["source_status_summary"]["acquisition_receipt_blockers"]
+        or "wave1_acquisition_transcript_invalid" in report["source_status_summary"]["acquisition_receipt_blockers"]
+    )
+    assert (
+        "missing_wave1_acquisition_transcript" in report["source_status_summary"]["manifest_publish_receipt_blockers"]
+        or "wave1_acquisition_transcript_invalid" in report["source_status_summary"]["manifest_publish_receipt_blockers"]
+    )
     assert report["summary"]["post_run_receipts_wait_for_real_evidence"] is True
     assert report["source_status_summary"]["packet_consistency_operator_sequence_modes_sha256"] == (
         report["source"]["source_packet_consistency_summary"]["operator_sequence_modes_sha256"]

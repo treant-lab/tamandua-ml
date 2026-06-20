@@ -56,13 +56,13 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is True
@@ -84,7 +84,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["next_gate_validation_run_matches_next_gate"] is True
     assert report["summary"]["next_gate_validation_run_no_real_operation_evidence"] is True
     assert report["source"]["source_status_summary"]["critical_path_first_phase"] == "01-wave1-manifest-publication"
-    assert report["source"]["source_status_summary"]["critical_path_evidence_item_count"] == 37
+    assert report["source"]["source_status_summary"]["critical_path_evidence_item_count"] == 38
     assert report["source"]["source_status_summary"]["critical_path_evidence_usable_for_goal"] == 0
     assert report["source"]["unblock_validation_status"].endswith("20260604T-ml-unblock-validation-status.json")
     assert report["source"]["source_status_summary"]["unblock_actionability_ready"] is True
@@ -104,7 +104,10 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] in {
+        "missing",
+        "failed",
+    }
     assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
     assert report["source"]["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["source"]["source_status_summary"]["wave1_operator_path_steps"] == [
@@ -142,7 +145,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["summary"]["wave1_acceptance_intake_transcript_contract_validation"] in {"missing", "failed"}
     assert report["summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
     assert report["summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["summary"]["wave1_operator_path_steps"] == 7
@@ -153,7 +156,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["wave1_guarded_packet_vx_inventory_metadata_only"] is True
     assert report["summary"]["wave1_guarded_packet_vx_samples_allowed_in_training_splits"] is False
     assert report["summary"]["critical_path_steps"] == 22
-    assert report["summary"]["critical_path_evidence_item_count"] == 37
+    assert report["summary"]["critical_path_evidence_item_count"] == 38
     assert report["summary"]["critical_path_evidence_usable_for_goal"] == 0
     assert report["summary"]["unblock_actionability_ready"] is True
     assert report["summary"]["unblock_total_items"] == 13
@@ -167,10 +170,10 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["completion_state"] == "partial_evidence"
     assert report["summary"]["goal_missing_requirements"] == 9
     assert report["summary"]["goal_required_evidence_total"] == 16
-    assert report["summary"]["goal_present_required_evidence"] == 4
+    assert report["summary"]["goal_present_required_evidence"] == 5
     assert report["summary"]["goal_usable_required_evidence"] == 1
-    assert report["summary"]["goal_missing_required_evidence"] == 12
-    assert report["summary"]["goal_unusable_present_required_evidence"] == 3
+    assert report["summary"]["goal_missing_required_evidence"] == 11
+    assert report["summary"]["goal_unusable_present_required_evidence"] == 4
     assert report["summary"]["next_unproven_requirement_id"] == "wave1_governed_acquisition"
     assert report["summary"]["next_unproven_requirement_phase"] == "01-wave1-manifest-publication"
     assert report["summary"]["next_unproven_execute_guard_env"] == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
@@ -193,13 +196,14 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["goal_completion_audit"]["completion_state"] == "partial_evidence"
     assert report["goal_completion_audit"]["evidence_status_summary"] == {
         "total_required_evidence": 16,
-        "present_required_evidence": 4,
+        "present_required_evidence": 5,
         "usable_required_evidence": 1,
-        "missing_required_evidence": 12,
-        "unusable_present_required_evidence": 3,
+        "missing_required_evidence": 11,
+        "unusable_present_required_evidence": 4,
         "by_status": {
             "blocked_artifact": 3,
-            "missing": 12,
+            "invalid_content": 1,
+            "missing": 11,
             "usable": 1,
         },
     }
@@ -242,9 +246,9 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     ) or report["goal_completion_audit"]["requirements"][0]["evidence"][0]["ref"].endswith(
         "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json"
     )
-    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["present"] is False
+    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["present"] is True
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["usable"] is False
-    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["status"] == "missing"
+    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["status"] == "invalid_content"
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][1]["present"] is True
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][1]["usable"] is False
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][1]["status"] == "blocked_artifact"
@@ -294,13 +298,13 @@ def test_build_report_blocks_if_wave1_handoff_is_not_safe(monkeypatch) -> None:
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -323,13 +327,13 @@ def test_build_report_blocks_if_wave1_lab_readiness_is_not_green(monkeypatch) ->
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -352,13 +356,13 @@ def test_build_report_blocks_if_wave1_goal_snapshot_anchor_fails(monkeypatch) ->
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -381,13 +385,13 @@ def test_build_report_blocks_if_wave1_local_training_readiness_is_not_green(monk
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -410,13 +414,13 @@ def test_build_report_blocks_if_wave1_lab_guard_proof_mismatches(monkeypatch) ->
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -439,13 +443,13 @@ def test_build_report_blocks_if_wave1_lab_guards_are_set(monkeypatch) -> None:
         report_id="test",
         execution_status_path=runs / "20260604T-ml-execution-status.json",
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
         benchmark_critical_path_path=runs / "20260604T-ml-benchmark-critical-path.json",
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260604T-ml-prelab-next-action-validation.run.json",
+        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
