@@ -119,6 +119,11 @@ def build_report(*, report_id: str, checklist_path: Path, source_decision_path: 
     data_root_outside_repo = _is_outside_repo(data_root_path)
     data_root_free_bytes = _free_bytes(data_root_path)
     data_root_capacity_sufficient = data_root_free_bytes >= MIN_GUARDED_EXECUTION_FREE_BYTES
+    runtime_operator_sequence = [dict(step) for step in operator_sequence]
+    if len(runtime_operator_sequence) > 1 and data_root_raw:
+        runtime_required_env = dict(runtime_operator_sequence[1].get("required_env", {}))
+        runtime_required_env["TAMANDUA_ML_DATA_ROOT"] = data_root_raw
+        runtime_operator_sequence[1]["required_env"] = runtime_required_env
     guarded_execution = mode == "guarded_execution"
     acquisition_guard_enabled = os.environ.get(guard_to_set) == "1"
     prohibited_enabled_guard_env = [name for name in enabled_guard_env if name != guard_to_set]
@@ -312,6 +317,7 @@ def build_report(*, report_id: str, checklist_path: Path, source_decision_path: 
             "capacity_sufficient_for_guarded_execution": data_root_capacity_sufficient,
         },
         "operator_sequence": operator_sequence,
+        "runtime_operator_sequence": runtime_operator_sequence,
         "vx_policy": vx_policy,
         "guard_policy": {
             "guard_to_set": guard_to_set,
