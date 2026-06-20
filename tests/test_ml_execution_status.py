@@ -105,18 +105,21 @@ def test_status_applies_virusshare_source_decision_to_wave1_next_action(tmp_path
         source_decision_path=source_decision,
     )
 
-    launch_action = next(action for action in status["next_actions"] if action["action_type"] == "launch_package")
+    secret_action = next(
+        action
+        for action in status["next_actions"]
+        if action["action_type"] == "set_required_env" and action["env"] == "VIRUSSHARE_API_KEY"
+    )
+    acquisition_package = next(package for package in status["packages"] if package["package_id"] == "ml_data_governed_acquisition")
     virusshare_env = next(item for item in status["required_env"] if item["name"] == "VIRUSSHARE_API_KEY")
 
     assert status["source_plan"]["source_decision_route"] == "virusshare_fallback"
     assert all(item["name"] != "TAMANDUA_MALWAREBAZAAR_AUTH_KEY" for item in status["required_env"])
-    assert launch_action["package_id"] == "ml_data_virusshare_fallback"
-    assert launch_action["source_decision_status"] == "waiting_for_usable_virusshare_secret"
-    assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in launch_action["validation_command"]
-    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute" in launch_action["execute_command"]
-    assert launch_action["required_env"] == ["TAMANDUA_ML_DATA_ROOT", "VIRUSSHARE_API_KEY"]
+    assert acquisition_package["status"] == "blocked_missing_env"
+    assert "missing_env:VIRUSSHARE_API_KEY" in acquisition_package["blockers"]
+    assert secret_action["package_id"] == "ml_data_governed_acquisition"
     assert virusshare_env["present"] is False
-    assert "wave_1_real_acquisition_launcher.ps1" not in launch_action["validation_command"]
+    assert all(action.get("package_id") != "ml_data_virusshare_fallback" for action in status["next_actions"])
 
 
 def test_status_uses_virusshare_acquisition_validation_when_source_decision_ready(tmp_path: Path) -> None:
@@ -140,6 +143,7 @@ def test_status_uses_virusshare_acquisition_validation_when_source_decision_read
         handoff_dir=tmp_path,
         environ={
             "TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data"),
+            "VIRUSSHARE_API_KEY": "redacted-test-key",
         },
         source_decision_path=source_decision,
     )

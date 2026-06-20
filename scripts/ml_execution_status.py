@@ -237,11 +237,15 @@ def source_decision_selects_virusshare(source_decision: dict[str, Any] | None) -
 def apply_source_decision_to_blockers(
     package_id: str,
     blockers: list[str],
+    environ: dict[str, str],
     source_decision: dict[str, Any] | None,
 ) -> list[str]:
     if package_id != "ml_data_governed_acquisition" or not source_decision_selects_virusshare(source_decision):
         return blockers
-    return [blocker for blocker in blockers if blocker != "missing_env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY"]
+    updated = [blocker for blocker in blockers if blocker != "missing_env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY"]
+    if not env_state("VIRUSSHARE_API_KEY", environ)["present"]:
+        updated.append("missing_env:VIRUSSHARE_API_KEY")
+    return updated
 
 
 def effective_package_status(package: dict[str, Any], blockers: list[str], source_decision: dict[str, Any] | None) -> str:
@@ -258,14 +262,7 @@ def apply_source_decision_to_dependency_blockers(
     blockers: list[str],
     source_decision: dict[str, Any] | None,
 ) -> list[str]:
-    if not source_decision_selects_virusshare(source_decision):
-        return blockers
-    return [
-        "dependency_not_evidence:ml_data_governed_acquisition:ready"
-        if blocker == "dependency_not_evidence:ml_data_governed_acquisition:blocked_missing_env"
-        else blocker
-        for blocker in blockers
-    ]
+    return blockers
 
 
 def apply_source_decision_to_launch_action(action: dict[str, Any], source_decision: dict[str, Any] | None) -> dict[str, Any]:
@@ -478,6 +475,7 @@ def build_status(
         blockers = apply_source_decision_to_blockers(
             package["package_id"],
             package_blockers(package, packages_by_id, env),
+            env,
             source_decision,
         )
         blockers = apply_source_decision_to_dependency_blockers(blockers, source_decision)
