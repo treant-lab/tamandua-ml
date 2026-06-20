@@ -109,6 +109,23 @@ def build_report(
     auth_command = authorization["authorization"]
     vx_policy = dict(authorization["vx_policy"])
     transcript_capture_contract = dict(authorization["transcript_capture_contract"])
+    transcript_present_before_run = bool(intake_summary["transcript_present"])
+    transcript_contract_valid_before_run = bool(intake_summary["transcript_contract_valid"])
+    transcript_stale_or_invalid_before_run = transcript_present_before_run and not transcript_contract_valid_before_run
+    transcript_pre_run_state = {
+        "present": transcript_present_before_run,
+        "contract_validation": str(intake_summary["transcript_contract_validation"]),
+        "contract_valid": transcript_contract_valid_before_run,
+        "stale_or_invalid": transcript_stale_or_invalid_before_run,
+        "usable_for_manifest_publish": False,
+        "expected_transcript_output": str(transcript_capture_contract["transcript_output"]),
+        "operator_note": (
+            "A pre-existing transcript is stale or invalid and must not be used for manifest publication; "
+            "the guarded run must overwrite or replace it with a fresh validated transcript."
+        )
+        if transcript_stale_or_invalid_before_run
+        else "No usable pre-run acquisition transcript is available before guarded execution.",
+    }
     operator_sequence = [dict(step) for step in authorization["operator_sequence"]]
     operator_sequence_ready = _operator_sequence_ready(operator_sequence, auth_command)
     guard_state = _authorization_guard_state(authorization)
@@ -290,6 +307,7 @@ def build_report(
         },
         "vx_policy": vx_policy,
         "transcript_capture_contract": transcript_capture_contract,
+        "transcript_pre_run_state": transcript_pre_run_state,
         "operator_sequence": operator_sequence,
         "guard_preconditions": {
             "guard_to_set": guard_to_set,
@@ -321,6 +339,8 @@ def build_report(
             "transcript_contract_valid_before_run": bool(intake_summary["transcript_contract_valid"]),
             "transcript_contract_missing_before_run": intake_summary["transcript_contract_validation"] == "missing"
             and intake_summary["transcript_contract_valid"] is False,
+            "transcript_stale_or_invalid_before_run": transcript_stale_or_invalid_before_run,
+            "transcript_usable_for_manifest_publish_before_run": False,
             "wave1_pre_execution_transcript_contract_validation_before_run": auth_summary[
                 "wave1_pre_execution_transcript_contract_validation_before_run"
             ],
