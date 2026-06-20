@@ -88,6 +88,53 @@ def short_head(repo: Path) -> str:
     return result.stdout.strip()
 
 
+def resolve_manifest_ref(path_ref: str) -> Path:
+    path = Path(path_ref)
+    return path if path.is_absolute() else ROOT / path
+
+
+def experimental_release_gate_state(component: dict[str, Any]) -> dict[str, Any]:
+    gate = component.get("experimental_release_gate", {})
+    if not isinstance(gate, dict):
+        gate = {}
+    status = str(gate.get("status", "active"))
+    readiness_ref = str(gate.get("latest_platform_readiness_audit", ""))
+    readiness_path = resolve_manifest_ref(readiness_ref) if readiness_ref else None
+    evidence = {
+        "status": status,
+        "latest_platform_readiness_audit": readiness_ref,
+        "readiness_audit_exists": bool(readiness_path and readiness_path.exists()),
+        "production_candidate_ready": False,
+        "completion_state": "missing",
+        "proven": 0,
+        "total_requirements": 0,
+        "next_unproven_requirement_id": "unknown",
+    }
+    if readiness_path and readiness_path.exists():
+        try:
+            report = load_json(readiness_path)
+            summary = report.get("completion_summary", {}) if isinstance(report.get("completion_summary"), dict) else {}
+            evidence.update(
+                {
+                    "production_candidate_ready": bool(report.get("production_candidate_ready")),
+                    "completion_state": str(summary.get("completion_state", "unknown")),
+                    "proven": int(summary.get("proven") or 0),
+                    "total_requirements": int(summary.get("total_requirements") or 0),
+                    "next_unproven_requirement_id": str(summary.get("next_unproven_requirement_id", "unknown")),
+                }
+            )
+        except (OSError, ValueError, json.JSONDecodeError):
+            evidence["completion_state"] = "invalid_readiness_audit"
+    cleared = (
+        status == "cleared"
+        and evidence["readiness_audit_exists"]
+        and evidence["production_candidate_ready"]
+        and evidence["completion_state"] == "complete"
+    )
+    evidence["cleared"] = cleared
+    return evidence
+
+
 def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, Any]:
     name = str(component["name"])
     repo = staging_root / name
@@ -113,6 +160,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
     if name == "tamandua-ml":
         artifact_policy = component.get("artifact_policy", {})
         initial_publication_decision = component.get("initial_publication_decision", {})
+        experimental_gate = experimental_release_gate_state(component)
         artifact_policy_resolved = (
             isinstance(artifact_policy, dict)
             and artifact_policy.get("status") == "resolved"
@@ -128,7 +176,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
             )
         )
         standalone_validation_defined = not build_deferred
-        if hold:
+        if not experimental_gate["cleared"]:
             blockers.append("ml_experimental_release_gate_active")
         if entries:
             blockers.append("ml_staging_dirty")
@@ -143,6 +191,11 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
                 "id": "ml_manifest_hold_removed",
                 "passed": not hold,
                 "evidence": str(component.get("hold_reason", "")),
+            },
+            {
+                "id": "ml_experimental_release_gate_cleared",
+                "passed": bool(experimental_gate["cleared"]),
+                "evidence": json.dumps(experimental_gate, sort_keys=True),
             },
             {
                 "id": "ml_staging_clean",
@@ -175,6 +228,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
         and not hold
         and len(entries) == 0
         and remote["state"] in {"empty", "has_content"}
+        and not blockers
     )
     return {
         "name": name,
@@ -193,6 +247,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
         "build_note": str(component.get("build_note", "")),
         "artifact_policy": component.get("artifact_policy", {}),
         "initial_publication_decision": component.get("initial_publication_decision", {}),
+        "experimental_release_gate": component.get("experimental_release_gate", {}),
         "publication_blockers": sorted(set(blockers)),
         "clearance_criteria": clearance_criteria,
         "push_ready": push_ready,

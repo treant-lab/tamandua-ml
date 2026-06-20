@@ -34,6 +34,7 @@ def write_manifest(
     *,
     ml_build: str | None = None,
     initial_publication_decision: dict | None = None,
+    experimental_release_gate: dict | None = None,
 ) -> Path:
     artifact_policy = {
         "status": "resolved",
@@ -57,6 +58,7 @@ def write_manifest(
                 "build_note": "Experimental",
                 "artifact_policy": artifact_policy,
                 "initial_publication_decision": initial_publication_decision or {},
+                "experimental_release_gate": experimental_release_gate or {},
                 "hold": True,
                 "hold_reason": "Experimental release gate",
             },
@@ -64,6 +66,25 @@ def write_manifest(
     }
     path = tmp_path / "mirror_manifest.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
+    return path
+
+
+def write_platform_readiness_audit(tmp_path: Path, *, ready: bool, completion_state: str) -> Path:
+    path = tmp_path / "ml-platform-readiness.json"
+    path.write_text(
+        json.dumps(
+            {
+                "production_candidate_ready": ready,
+                "completion_summary": {
+                    "completion_state": completion_state,
+                    "proven": 10 if ready else 1,
+                    "total_requirements": 10,
+                    "next_unproven_requirement_id": "none" if ready else "wave1_governed_acquisition",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
     return path
 
 
@@ -92,6 +113,7 @@ def test_build_report_keeps_tamandua_ml_on_hold_when_dirty(tmp_path: Path) -> No
     assert ml["publication_blockers"] == report["summary"]["tamandua_ml_publication_blockers"]
     criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
     assert criteria["ml_manifest_hold_removed"]["passed"] is False
+    assert criteria["ml_experimental_release_gate_cleared"]["passed"] is False
     assert criteria["ml_staging_clean"]["passed"] is False
     assert criteria["ml_artifact_policy_resolved"]["passed"] is True
 
@@ -128,6 +150,31 @@ def test_build_report_accepts_deferred_initial_ml_publication_decision(tmp_path:
     criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
     assert criteria["ml_initial_publication_decision_recorded"]["passed"] is True
     assert json.loads(criteria["ml_initial_publication_decision_recorded"]["evidence"]) == decision
+
+
+def test_build_report_records_experimental_release_gate_evidence(tmp_path: Path) -> None:
+    readiness = write_platform_readiness_audit(tmp_path, ready=False, completion_state="partial_evidence")
+    gate = {
+        "status": "active",
+        "latest_platform_readiness_audit": str(readiness),
+        "required_completion_state": "complete",
+    }
+    manifest = write_manifest(tmp_path, experimental_release_gate=gate)
+    staging = tmp_path / "staging"
+    init_repo(staging / "tamandua-agent")
+    init_repo(staging / "tamandua-ml")
+
+    report = build_report(report_id="test", manifest_path=manifest)
+
+    blockers = report["summary"]["tamandua_ml_publication_blockers"]
+    assert "ml_experimental_release_gate_active" in blockers
+    criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
+    gate_evidence = json.loads(criteria["ml_experimental_release_gate_cleared"]["evidence"])
+    assert criteria["ml_experimental_release_gate_cleared"]["passed"] is False
+    assert gate_evidence["readiness_audit_exists"] is True
+    assert gate_evidence["production_candidate_ready"] is False
+    assert gate_evidence["completion_state"] == "partial_evidence"
+    assert gate_evidence["next_unproven_requirement_id"] == "wave1_governed_acquisition"
 
 
 def test_render_markdown_exposes_decision(tmp_path: Path) -> None:
