@@ -24,16 +24,19 @@ sys.path.insert(0, str(TOOLS))
 
 from validate_ml_contracts import (  # noqa: E402
     WAVE1_EXECUTION_PACKET_SCHEMA,
+    WAVE1_GUARDED_RUN_COMMAND_PACKET_SCHEMA,
     WAVE1_LAB_RUN_INTAKE_SCHEMA,
     ContractError,
     run_jsonschema,
     validate_contract,
     validate_wave1_execution_packet,
+    validate_wave1_guarded_run_command_packet,
 )
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_PACKET = DEFAULT_RUNS / "20260604T-ml-wave1-execution-packet.json"
+DEFAULT_GUARDED_RUN_COMMAND_PACKET = DEFAULT_RUNS / "20260604T-ml-wave1-guarded-run-command-packet.json"
 DEFAULT_INTAKE = DEFAULT_RUNS / "20260604T-ml-wave1-lab-run-intake.json"
 DEFAULT_TEMPLATE = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.json"
 DEFAULT_MARKDOWN = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.md"
@@ -92,9 +95,21 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
-def build_template(*, report_id: str, execution_packet_path: Path, lab_run_intake_path: Path) -> dict[str, Any]:
+def build_template(
+    *,
+    report_id: str,
+    execution_packet_path: Path,
+    guarded_run_command_packet_path: Path,
+    lab_run_intake_path: Path,
+) -> dict[str, Any]:
     packet_mode = validate_contract(execution_packet_path, WAVE1_EXECUTION_PACKET_SCHEMA, validate_wave1_execution_packet)
     packet = load_json(execution_packet_path)
+    guarded_packet_mode = validate_contract(
+        guarded_run_command_packet_path,
+        WAVE1_GUARDED_RUN_COMMAND_PACKET_SCHEMA,
+        validate_wave1_guarded_run_command_packet,
+    )
+    guarded_packet = load_json(guarded_run_command_packet_path)
     intake = load_json(lab_run_intake_path)
     if run_jsonschema(intake, WAVE1_LAB_RUN_INTAKE_SCHEMA, lab_run_intake_path):
         intake_mode = "jsonschema"
@@ -121,6 +136,14 @@ def build_template(*, report_id: str, execution_packet_path: Path, lab_run_intak
     required_fields_sha256 = fields_sha256([str(field) for field in required_fields])
     intake_required_fields_sha256 = str(intake.get("required_transcript_fields_sha256", ""))
     guarded_run_packet_ref = "docs\\benchmarks\\runs\\20260604T-ml-wave1-guarded-run-command-packet.json"
+    guarded_operator_commands = guarded_packet.get("operator_commands", {})
+    guarded_packet_ready = bool(guarded_packet.get("ready_for_guarded_wave1_acquisition"))
+    guarded_packet_acquisition_command = (
+        guarded_operator_commands.get("acquisition_command", "")
+        if isinstance(guarded_operator_commands, dict)
+        else ""
+    )
+    guarded_packet_command_matches_template = guarded_packet_acquisition_command == acquisition_command
     launcher_ref = "docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1"
     rules_sha256 = sanitization_rules_sha256()
     hash_verification = {
@@ -214,6 +237,7 @@ def build_template(*, report_id: str, execution_packet_path: Path, lab_run_intak
         ),
     }
     operator_instructions = [
+        "Do not run capture_helper.commands until source_validation.source_status_summary.template_ready_for_operator_execution is true.",
         "Write the completed transcript to docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json.",
         "Keep raw stdout/stderr under the external lab data root and publish only sanitized stdout/stderr under docs/benchmarks/runs.",
         "Record launcher_sha256, acquisition_command_sha256, guarded_run_command_packet_sha256, stdout_sha256, and stderr_sha256 exactly as SHA-256 lowercase hex.",
@@ -275,6 +299,7 @@ def build_template(*, report_id: str, execution_packet_path: Path, lab_run_intak
         },
         "configuration": {
             "execution_packet": str(execution_packet_path),
+            "guarded_run_command_packet": str(guarded_run_command_packet_path),
             "lab_run_intake": str(lab_run_intake_path),
             "transcript_output": str(REAL_TRANSCRIPT),
         },
@@ -289,9 +314,17 @@ def build_template(*, report_id: str, execution_packet_path: Path, lab_run_intak
         "output_path": str(REAL_TRANSCRIPT),
         "source_validation": {
             "execution_packet": packet_mode,
+            "guarded_run_command_packet": guarded_packet_mode,
             "lab_run_intake": intake_mode,
             "source_status_summary": {
                 "execution_packet_safe_to_operator": bool(packet.get("safe_to_hand_to_operator")),
+                "guarded_run_command_packet_ready": guarded_packet_ready,
+                "guarded_run_command_packet_acquisition_command_matches_template": guarded_packet_command_matches_template,
+                "template_ready_for_operator_execution": bool(
+                    packet.get("safe_to_hand_to_operator")
+                    and guarded_packet_ready
+                    and guarded_packet_command_matches_template
+                ),
                 "lab_run_intake_ready_for_post_acquisition_refresh": bool(intake.get("ready_for_post_acquisition_refresh")),
                 "lab_run_intake_blockers": sorted(str(blocker) for blocker in intake.get("blockers", [])),
                 "required_transcript_fields": len(required_fields),
@@ -368,6 +401,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         json.dumps(report["vx_policy"], indent=2),
         "```",
         "",
+        "## Source Validation",
+        "",
+        "```json",
+        json.dumps(report["source_validation"], indent=2),
+        "```",
+        "",
         "## Operator Instructions",
         "",
     ]
@@ -378,6 +417,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--execution-packet", type=Path, default=DEFAULT_PACKET)
+    parser.add_argument("--guarded-run-command-packet", type=Path, default=DEFAULT_GUARDED_RUN_COMMAND_PACKET)
     parser.add_argument("--lab-run-intake", type=Path, default=DEFAULT_INTAKE)
     parser.add_argument("--output", type=Path, default=DEFAULT_TEMPLATE)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN)
@@ -388,7 +428,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     try:
-        report = build_template(report_id=args.report_id, execution_packet_path=args.execution_packet, lab_run_intake_path=args.lab_run_intake)
+        report = build_template(
+            report_id=args.report_id,
+            execution_packet_path=args.execution_packet,
+            guarded_run_command_packet_path=args.guarded_run_command_packet,
+            lab_run_intake_path=args.lab_run_intake,
+        )
     except (ContractError, OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

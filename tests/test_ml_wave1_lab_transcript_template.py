@@ -15,6 +15,7 @@ def test_build_template_uses_guarded_execute_command_and_placeholders() -> None:
     report = template.build_template(
         report_id="test",
         execution_packet_path=runs / "20260604T-ml-wave1-execution-packet.json",
+        guarded_run_command_packet_path=runs / "20260604T-ml-wave1-guarded-run-command-packet.json",
         lab_run_intake_path=runs / "20260604T-ml-wave1-lab-run-intake.json",
     )
 
@@ -60,6 +61,9 @@ def test_build_template_uses_guarded_execute_command_and_placeholders() -> None:
     assert report["required_fields_sha256"] == template.fields_sha256(report["required_fields"])
     source_summary = report["source_validation"]["source_status_summary"]
     assert source_summary["execution_packet_safe_to_operator"] is True
+    assert source_summary["guarded_run_command_packet_ready"] is False
+    assert source_summary["guarded_run_command_packet_acquisition_command_matches_template"] is True
+    assert source_summary["template_ready_for_operator_execution"] is False
     assert source_summary["execute_guard_env"] == "1"
     assert source_summary["required_transcript_fields"] == len(report["required_fields"])
     assert source_summary["required_transcript_fields_sha256"] == report["required_fields_sha256"]
@@ -96,6 +100,7 @@ def test_render_markdown_includes_json_template() -> None:
     report = template.build_template(
         report_id="test",
         execution_packet_path=runs / "20260604T-ml-wave1-execution-packet.json",
+        guarded_run_command_packet_path=runs / "20260604T-ml-wave1-guarded-run-command-packet.json",
         lab_run_intake_path=runs / "20260604T-ml-wave1-lab-run-intake.json",
     )
 
@@ -104,6 +109,7 @@ def test_render_markdown_includes_json_template() -> None:
     assert "```json" in markdown
     assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION" in markdown
     assert "guarded_run_command_packet_ref" in markdown
+    assert "guarded_run_command_packet_ready" in markdown
     assert "## Log Policy" in markdown
     assert "## Capture Helper" in markdown
     assert "published_logs_are_sanitized" in markdown
