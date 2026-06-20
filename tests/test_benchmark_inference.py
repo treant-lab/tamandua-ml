@@ -10,7 +10,14 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+SCRIPTS = next(
+    candidate
+    for candidate in (
+        Path(__file__).resolve().parents[1] / "scripts",
+        ROOT / "apps" / "tamandua_ml" / "scripts",
+    )
+    if (candidate / "benchmark_inference.py").is_file()
+)
 sys.path.insert(0, str(SCRIPTS))
 
 from benchmark_inference import build_dry_run_contract_report, parse_batch_sizes

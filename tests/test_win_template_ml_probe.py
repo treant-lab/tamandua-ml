@@ -7,7 +7,14 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+SCRIPTS = next(
+    candidate
+    for candidate in (
+        Path(__file__).resolve().parents[1] / "scripts",
+        ROOT / "apps" / "tamandua_ml" / "scripts",
+    )
+    if (candidate / "win_template_ml_probe.py").is_file()
+)
 sys.path.insert(0, str(SCRIPTS))
 
 import win_template_ml_probe as probe

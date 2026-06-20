@@ -29,7 +29,7 @@ def init_repo(path: Path, *, dirty: bool = False) -> None:
         (path / "docs" / "benchmarks" / "README.md").write_text("pending\n", encoding="utf-8")
 
 
-def write_manifest(tmp_path: Path) -> Path:
+def write_manifest(tmp_path: Path, *, ml_build: str | None = None) -> Path:
     artifact_policy = {
         "status": "resolved",
         "source_mirror_policy": "metadata_and_code_only",
@@ -48,7 +48,7 @@ def write_manifest(tmp_path: Path) -> Path:
                 "name": "tamandua-ml",
                 "wave": 5,
                 "sources": [],
-                "build": None,
+                "build": ml_build,
                 "build_note": "Experimental",
                 "artifact_policy": artifact_policy,
                 "hold": True,
@@ -88,6 +88,21 @@ def test_build_report_keeps_tamandua_ml_on_hold_when_dirty(tmp_path: Path) -> No
     assert criteria["ml_manifest_hold_removed"]["passed"] is False
     assert criteria["ml_staging_clean"]["passed"] is False
     assert criteria["ml_artifact_policy_resolved"]["passed"] is True
+
+
+def test_build_report_treats_ml_build_as_standalone_validation_defined(tmp_path: Path) -> None:
+    manifest = write_manifest(tmp_path, ml_build="python -m pytest tests/test_smoke.py -q")
+    staging = tmp_path / "staging"
+    init_repo(staging / "tamandua-agent")
+    init_repo(staging / "tamandua-ml")
+
+    report = build_report(report_id="test", manifest_path=manifest)
+
+    blockers = report["summary"]["tamandua_ml_publication_blockers"]
+    assert "ml_standalone_validation_deferred" not in blockers
+    criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
+    assert criteria["ml_standalone_validation_defined"]["passed"] is True
+    assert criteria["ml_standalone_validation_defined"]["evidence"] == "Experimental"
 
 
 def test_render_markdown_exposes_decision(tmp_path: Path) -> None:

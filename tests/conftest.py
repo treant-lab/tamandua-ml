@@ -10,7 +10,9 @@ Provides:
 
 import base64
 import hashlib
+import sys
 import tempfile
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 from unittest.mock import MagicMock, patch
 
@@ -18,6 +20,23 @@ import numpy as np
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+
+
+def _add_standalone_paths() -> None:
+    """Make script imports work in monorepo and standalone mirror layouts."""
+    test_file = Path(__file__).resolve()
+    candidates = [
+        test_file.parents[1],
+        test_file.parents[3] / "apps" / "tamandua_ml",
+    ]
+    for root in candidates:
+        scripts = root / "scripts"
+        if scripts.is_dir():
+            sys.path.insert(0, str(scripts))
+            break
+
+
+_add_standalone_paths()
 
 
 # ---------------------------------------------------------------------------
