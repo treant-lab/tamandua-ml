@@ -29,7 +29,12 @@ def init_repo(path: Path, *, dirty: bool = False) -> None:
         (path / "docs" / "benchmarks" / "README.md").write_text("pending\n", encoding="utf-8")
 
 
-def write_manifest(tmp_path: Path, *, ml_build: str | None = None) -> Path:
+def write_manifest(
+    tmp_path: Path,
+    *,
+    ml_build: str | None = None,
+    initial_publication_decision: dict | None = None,
+) -> Path:
     artifact_policy = {
         "status": "resolved",
         "source_mirror_policy": "metadata_and_code_only",
@@ -51,6 +56,7 @@ def write_manifest(tmp_path: Path, *, ml_build: str | None = None) -> Path:
                 "build": ml_build,
                 "build_note": "Experimental",
                 "artifact_policy": artifact_policy,
+                "initial_publication_decision": initial_publication_decision or {},
                 "hold": True,
                 "hold_reason": "Experimental release gate",
             },
@@ -103,6 +109,25 @@ def test_build_report_treats_ml_build_as_standalone_validation_defined(tmp_path:
     criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
     assert criteria["ml_standalone_validation_defined"]["passed"] is True
     assert criteria["ml_standalone_validation_defined"]["evidence"] == "Experimental"
+
+
+def test_build_report_accepts_deferred_initial_ml_publication_decision(tmp_path: Path) -> None:
+    decision = {
+        "status": "deferred",
+        "reason": "wait for model-card and benchmark gates",
+    }
+    manifest = write_manifest(tmp_path, initial_publication_decision=decision)
+    staging = tmp_path / "staging"
+    init_repo(staging / "tamandua-agent")
+    init_repo(staging / "tamandua-ml")
+
+    report = build_report(report_id="test", manifest_path=manifest)
+
+    blockers = report["summary"]["tamandua_ml_publication_blockers"]
+    assert "ml_remote_empty_initial_publish_requires_explicit_release_decision" not in blockers
+    criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
+    assert criteria["ml_initial_publication_decision_recorded"]["passed"] is True
+    assert json.loads(criteria["ml_initial_publication_decision_recorded"]["evidence"]) == decision
 
 
 def test_render_markdown_exposes_decision(tmp_path: Path) -> None:

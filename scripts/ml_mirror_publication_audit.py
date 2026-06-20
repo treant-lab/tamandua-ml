@@ -112,18 +112,27 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
 
     if name == "tamandua-ml":
         artifact_policy = component.get("artifact_policy", {})
+        initial_publication_decision = component.get("initial_publication_decision", {})
         artifact_policy_resolved = (
             isinstance(artifact_policy, dict)
             and artifact_policy.get("status") == "resolved"
             and bool(artifact_policy.get("source_mirror_policy"))
             and bool(artifact_policy.get("release_artifact_policy"))
         )
+        initial_publication_decision_recorded = (
+            remote["state"] != "empty"
+            or (
+                isinstance(initial_publication_decision, dict)
+                and initial_publication_decision.get("status") in {"approved", "deferred", "rejected"}
+                and bool(initial_publication_decision.get("reason"))
+            )
+        )
         standalone_validation_defined = not build_deferred
         if hold:
             blockers.append("ml_experimental_release_gate_active")
         if entries:
             blockers.append("ml_staging_dirty")
-        if remote["state"] == "empty":
+        if remote["state"] == "empty" and not initial_publication_decision_recorded:
             blockers.append("ml_remote_empty_initial_publish_requires_explicit_release_decision")
         if not artifact_policy_resolved:
             blockers.append("ml_artifact_policy_unresolved")
@@ -152,8 +161,12 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
             },
             {
                 "id": "ml_initial_publication_decision_recorded",
-                "passed": remote["state"] != "empty",
-                "evidence": str(remote["state"]),
+                "passed": initial_publication_decision_recorded,
+                "evidence": (
+                    json.dumps(initial_publication_decision, sort_keys=True)
+                    if initial_publication_decision
+                    else str(remote["state"])
+                ),
             },
         ]
     push_ready = bool(
@@ -179,6 +192,7 @@ def component_state(component: dict[str, Any], staging_root: Path) -> dict[str, 
         "build_deferred": build_deferred,
         "build_note": str(component.get("build_note", "")),
         "artifact_policy": component.get("artifact_policy", {}),
+        "initial_publication_decision": component.get("initial_publication_decision", {}),
         "publication_blockers": sorted(set(blockers)),
         "clearance_criteria": clearance_criteria,
         "push_ready": push_ready,
