@@ -786,6 +786,12 @@ def render_markdown(report: dict[str, Any]) -> str:
     ]
     for name, source_hash in report["source_artifact_hashes"].items():
         lines.append(f"- `{name}`: `{source_hash['sha256']}` (`{source_hash['path']}`)")
+    guarded_required_env = report["operator_sequence"][1]["required_env"]
+    guarded_env_lines = [
+        f"$env:{name} = '{value}'"
+        for name, value in guarded_required_env.items()
+        if name != guard
+    ]
     lines.extend(
         [
             "",
@@ -800,7 +806,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "For guarded execution in the isolated lab shell only:",
         "",
         "```powershell",
-        f"$env:TAMANDUA_ML_DATA_ROOT = '{report['operator_sequence'][1]['required_env']['TAMANDUA_ML_DATA_ROOT']}'",
+        *guarded_env_lines,
         str(report["operator_sequence"][1]["guard_set_command"]),
         str(report["operator_sequence"][1]["command"]),
         str(report["operator_sequence"][1]["guard_cleanup_command"]),
