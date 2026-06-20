@@ -58,7 +58,7 @@ DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET = (
 )
 DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.json"
 DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO = (
-    DEFAULT_RUNS / "20260620T1905Z-ml-wave2-ml2-ml3-agent-smoke-context-go-no-go.json"
+    DEFAULT_RUNS / "20260620T2115Z-ml-wave2-ml2-ml3-agent-smoke-ml1-packets-go-no-go.json"
 )
 
 PLACEHOLDERS = {
