@@ -43,7 +43,7 @@ GOAL_SNAPSHOT = {
 
 def write_inputs(tmp_path: Path, *, stale: bool = False, summary_bad: bool = False) -> tuple[Path, Path, Path]:
     queue_path = tmp_path / "20260604T-ml-benchmark-unblock-queue.json"
-    status_path = tmp_path / "20260604T-ml-benchmark-unblock-validation-status.json"
+    status_path = tmp_path / "20260620T1935Z-ml-benchmark-unblock-validation-status-contract-packets.json"
     handoff_path = tmp_path / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
     queue = {
         "source": {"source_status_summary": dict(GOAL_SNAPSHOT)},
@@ -86,6 +86,10 @@ def write_inputs(tmp_path: Path, *, stale: bool = False, summary_bad: bool = Fal
             "source_status_summary": {
                 "upstream_ready_validation_only": 1,
                 "upstream_blocked": 5,
+                "contract_packets_all_validated": True,
+                "contract_packets_validated": 3,
+                "next_operator_publication_decision": "hold_do_not_push",
+                "ml2_ml3_agent_smoke_unblocks_production": False,
                 "handoff_validation_commands_preserved": True,
                 **GOAL_SNAPSHOT,
             },
@@ -104,6 +108,10 @@ def write_inputs(tmp_path: Path, *, stale: bool = False, summary_bad: bool = Fal
             "items_without_resolution_command_exposure": len(status_items),
             "upstream_ready_validation_only": 1,
             "upstream_blocked": 5,
+            "contract_packets_all_validated": True,
+            "contract_packets_validated": 3,
+            "next_operator_publication_decision": "hold_do_not_push",
+            "ml2_ml3_agent_smoke_unblocks_production": False,
         },
         "items": status_items,
     }
@@ -148,7 +156,7 @@ def test_build_report_passes_when_status_matches_queue(tmp_path: Path, monkeypat
     assert report["summary"]["resolved_by_category"] == {"dependency": 0, "artifact": 0, "env": 0, "other": 0}
     assert report["source_status_summary"]["queue_validated"] is True
     assert report["source_status_summary"]["status_validated"] is True
-    assert report["source_status_summary"]["check_count"] == 13
+    assert report["source_status_summary"]["check_count"] == 14
     assert report["source_status_summary"]["failed_checks"] == 0
     assert report["source_status_summary"]["upstream_summary_matches"] is True
     assert report["source_status_summary"]["status_preserves_handoff_coverage"] is True
@@ -157,10 +165,15 @@ def test_build_report_passes_when_status_matches_queue(tmp_path: Path, monkeypat
     assert report["summary"]["stale_handoffs"] == 0
     assert report["source_status_summary"]["upstream_ready_validation_only"] == 1
     assert report["source_status_summary"]["upstream_blocked"] == 5
+    assert report["source_status_summary"]["status_preserves_contract_packet_coverage"] is True
+    assert report["source_status_summary"]["contract_packets_validated"] == 3
+    assert report["source_status_summary"]["next_operator_publication_decision"] == "hold_do_not_push"
+    assert report["source_status_summary"]["ml2_ml3_agent_smoke_unblocks_production"] is False
     assert report["source_status_summary"]["pending_by_category"] == {"dependency": 0, "artifact": 1, "env": 0, "other": 0}
     assert report["source_status_summary"]["resolved_by_category"] == {"dependency": 0, "artifact": 0, "env": 0, "other": 0}
     assert report["summary"]["upstream_ready_validation_only"] == 1
     assert report["summary"]["upstream_blocked"] == 5
+    assert report["summary"]["contract_packets_all_validated"] is True
 
 
 def test_build_report_fails_when_status_drops_validation_command_proof(tmp_path: Path, monkeypatch) -> None:

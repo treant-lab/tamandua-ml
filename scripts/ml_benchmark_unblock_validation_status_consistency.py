@@ -36,7 +36,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_QUEUE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260620T1935Z-ml-benchmark-unblock-validation-status-contract-packets.json"
 DEFAULT_HANDOFF_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 GOAL_STATUS_FIELDS = [
@@ -329,6 +329,35 @@ def build_report(*, report_id: str, queue_path: Path, status_path: Path, handoff
     if not status_preserves_validation_command_proof:
         blockers.append("benchmark_unblock_validation_command_proof_mismatch")
 
+    contract_packet_fields = (
+        "contract_packets_all_validated",
+        "contract_packets_validated",
+        "next_operator_publication_decision",
+        "ml2_ml3_agent_smoke_unblocks_production",
+    )
+    contract_packet_values = {
+        field: [summary.get(field), status_source_summary.get(field)]
+        for field in contract_packet_fields
+    }
+    status_preserves_contract_packet_coverage = (
+        summary.get("contract_packets_all_validated") is True
+        and status_source_summary.get("contract_packets_all_validated") is True
+        and int(summary.get("contract_packets_validated", -1)) == 3
+        and int(status_source_summary.get("contract_packets_validated", -1)) == 3
+        and summary.get("next_operator_publication_decision") == "hold_do_not_push"
+        and status_source_summary.get("next_operator_publication_decision") == "hold_do_not_push"
+        and summary.get("ml2_ml3_agent_smoke_unblocks_production") is False
+        and status_source_summary.get("ml2_ml3_agent_smoke_unblocks_production") is False
+    )
+    add_check(
+        checks,
+        "status_preserves_contract_packet_coverage",
+        status_preserves_contract_packet_coverage,
+        json.dumps(contract_packet_values, sort_keys=True),
+    )
+    if not status_preserves_contract_packet_coverage:
+        blockers.append("benchmark_unblock_contract_packet_coverage_mismatch")
+
     consistent = not blockers
     check_by_name = {str(check["name"]): check for check in checks}
     upstream_ready_validation_only = int(summary.get("upstream_ready_validation_only", 0))
@@ -356,6 +385,9 @@ def build_report(*, report_id: str, queue_path: Path, status_path: Path, handoff
         "status_preserves_validation_command_proof": check_by_name.get(
             "status_preserves_validation_command_proof", {}
         ).get("passed") is True,
+        "status_preserves_contract_packet_coverage": check_by_name.get(
+            "status_preserves_contract_packet_coverage", {}
+        ).get("passed") is True,
         "check_count": len(checks),
         "passed_checks": sum(1 for check in checks if check["passed"]),
         "failed_checks": sum(1 for check in checks if not check["passed"]),
@@ -368,6 +400,12 @@ def build_report(*, report_id: str, queue_path: Path, status_path: Path, handoff
         "summary_mismatches": len(summary_mismatches),
         "upstream_ready_validation_only": upstream_ready_validation_only,
         "upstream_blocked": upstream_blocked,
+        "contract_packets_all_validated": bool(summary.get("contract_packets_all_validated", False)),
+        "contract_packets_validated": int(summary.get("contract_packets_validated", 0)),
+        "next_operator_publication_decision": str(summary.get("next_operator_publication_decision", "unknown")),
+        "ml2_ml3_agent_smoke_unblocks_production": bool(
+            summary.get("ml2_ml3_agent_smoke_unblocks_production", True)
+        ),
         "missing_handoffs": handoff_missing_handoffs,
         "stale_handoffs": handoff_stale_handoffs,
         "pending_by_category": pending_by_category,
@@ -411,6 +449,12 @@ def build_report(*, report_id: str, queue_path: Path, status_path: Path, handoff
             "summary_mismatches": len(summary_mismatches),
             "upstream_ready_validation_only": upstream_ready_validation_only,
             "upstream_blocked": upstream_blocked,
+            "contract_packets_all_validated": bool(summary.get("contract_packets_all_validated", False)),
+            "contract_packets_validated": int(summary.get("contract_packets_validated", 0)),
+            "next_operator_publication_decision": str(summary.get("next_operator_publication_decision", "unknown")),
+            "ml2_ml3_agent_smoke_unblocks_production": bool(
+                summary.get("ml2_ml3_agent_smoke_unblocks_production", True)
+            ),
             "missing_handoffs": handoff_missing_handoffs,
             "stale_handoffs": handoff_stale_handoffs,
             "pending_by_category": pending_by_category,
@@ -464,14 +508,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status-consistency.json",
+        default=DEFAULT_RUNS / "20260620T1945Z-ml-benchmark-unblock-validation-status-consistency-contract-packets.json",
     )
     parser.add_argument(
         "--markdown-output",
         type=Path,
-        default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status-consistency.md",
+        default=DEFAULT_RUNS / "20260620T1945Z-ml-benchmark-unblock-validation-status-consistency-contract-packets.md",
     )
-    parser.add_argument("--report-id", default="20260604T_ml_benchmark_unblock_validation_status_consistency")
+    parser.add_argument("--report-id", default="20260620T1945Z_ml_benchmark_unblock_validation_status_consistency_contract_packets")
     return parser.parse_args()
 
 
