@@ -32,6 +32,7 @@ def test_operator_packet_holds_ml_publication_and_redacts_secret(monkeypatch, tm
                     "virusshare_api_key_not_placeholder",
                 ],
                 "virusshare_fallback_readiness_ready": False,
+                "source_decision_selected_route": "virusshare_fallback",
                 "virusshare_api_key_required": True,
                 "benchmark_standalone_detection_surface_covered": True,
                 "benchmark_agent_onnx_detection_surface_covered": True,
@@ -39,6 +40,12 @@ def test_operator_packet_holds_ml_publication_and_redacts_secret(monkeypatch, tm
                 "benchmark_detection_surface_contract_ready": True,
                 "next_unproven_requirement_id": "wave1_governed_acquisition",
                 "goal_missing_requirements": 40,
+                "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
+                "wave1_pre_execution_transcript_contract_valid_before_run": False,
+                "wave1_pre_execution_transcript_contract_missing_before_run": True,
+                "wave1_acceptance_intake_transcript_contract_validation": "failed",
+                "wave1_acceptance_intake_transcript_contract_valid": False,
+                "wave1_transcript_contract_valid_for_manifest_publish": False,
             },
             "operator_sequence": [
                 {"mode": "validation_only", "command": ".\\handoff\\wave_1_virusshare_fallback_readiness_launcher.ps1"},
@@ -91,6 +98,18 @@ def test_operator_packet_holds_ml_publication_and_redacts_secret(monkeypatch, tm
     )
     assert report["safety_invariants"]["vx_download_authorized_by_this_packet"] is False
     assert report["safety_invariants"]["raw_samples_allowed_in_git"] is False
+    assert report["source_auth"] == {
+        "selected_route": "virusshare_fallback",
+        "env": "VIRUSSHARE_API_KEY",
+        "required_for_selected_route": True,
+        "present": False,
+        "value_redacted": "absent",
+        "operator_note": report["source_auth"]["operator_note"],
+    }
+    assert "secret store" in report["source_auth"]["operator_note"]
+    assert report["pre_run_transcript_state"]["acceptance_intake_contract_validation"] == "failed"
+    assert report["pre_run_transcript_state"]["valid_for_manifest_publish"] is False
+    assert "fresh guarded acquisition transcript" in report["pre_run_transcript_state"]["operator_note"]
     assert report["downstream_benchmark_surfaces"] == {
         "standalone_model_detection": True,
         "agent_onnx_detection": True,
@@ -105,6 +124,8 @@ def test_operator_packet_holds_ml_publication_and_redacts_secret(monkeypatch, tm
     markdown = packet.render_markdown(report)
     assert "ML mirror publication decision: `hold_do_not_push`" in markdown
     assert "$env:VIRUSSHARE_API_KEY = '<redacted: isolated lab secret store>'" in markdown
+    assert "## Source Auth" in markdown
+    assert "## Pre-Run Transcript" in markdown
     assert "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD" in markdown
     assert "20260604T-ml-wave1-real-acquisition-transcript.json" in markdown
 
@@ -131,12 +152,19 @@ def test_operator_packet_for_env_remediation_has_no_guarded_commands(monkeypatch
                     "virusshare_api_key_not_placeholder",
                 ],
                 "virusshare_fallback_readiness_ready": False,
+                "source_decision_selected_route": "virusshare_fallback",
                 "benchmark_standalone_detection_surface_covered": True,
                 "benchmark_agent_onnx_detection_surface_covered": True,
                 "benchmark_tamandua_detection_surface_covered": True,
                 "benchmark_detection_surface_contract_ready": True,
                 "next_unproven_requirement_id": "wave1_governed_acquisition",
                 "goal_missing_requirements": 40,
+                "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
+                "wave1_pre_execution_transcript_contract_valid_before_run": False,
+                "wave1_pre_execution_transcript_contract_missing_before_run": True,
+                "wave1_acceptance_intake_transcript_contract_validation": "failed",
+                "wave1_acceptance_intake_transcript_contract_valid": False,
+                "wave1_transcript_contract_valid_for_manifest_publish": False,
             },
             "operator_sequence": [],
             "post_execution_sequence": [],
@@ -162,6 +190,9 @@ def test_operator_packet_for_env_remediation_has_no_guarded_commands(monkeypatch
         "missing_env:VIRUSSHARE_API_KEY",
     ]
     assert set(report["commands"]) == {"env_remediation"}
+    assert report["source_auth"]["present"] is False
+    assert report["source_auth"]["value_redacted"] == "absent"
+    assert report["pre_run_transcript_state"]["valid_for_manifest_publish"] is False
     assert report["commands"]["env_remediation"]["required_env"]["VIRUSSHARE_API_KEY"] == (
         "<redacted: isolated lab secret store>"
     )

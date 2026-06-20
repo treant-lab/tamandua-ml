@@ -57,6 +57,40 @@ def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str
     if env_remediation_selected:
         blockers.extend(["missing_env:TAMANDUA_ML_DATA_ROOT", "missing_env:VIRUSSHARE_API_KEY"])
     failed_checks = [str(check["name"]) for check in source.get("checks", []) if not check.get("passed")]
+    selected_route = str(summary.get("source_decision_selected_route", "virusshare_fallback"))
+    source_auth = {
+        "selected_route": selected_route,
+        "env": "VIRUSSHARE_API_KEY",
+        "required_for_selected_route": selected_route == "virusshare_fallback",
+        "present": "virusshare_api_key_present" not in blockers,
+        "value_redacted": "present" if "virusshare_api_key_present" not in blockers else "absent",
+        "operator_note": (
+            "Provide VIRUSSHARE_API_KEY from the isolated lab secret store, then rerun readiness and authorization. "
+            "Do not paste the value into JSON, markdown, shell history, or mirror artifacts."
+        ),
+    }
+    pre_run_transcript_state = {
+        "pre_execution_contract_validation": str(
+            summary.get("wave1_pre_execution_transcript_contract_validation_before_run", "missing")
+        ),
+        "pre_execution_contract_valid": bool(
+            summary.get("wave1_pre_execution_transcript_contract_valid_before_run", False)
+        ),
+        "pre_execution_contract_missing": bool(
+            summary.get("wave1_pre_execution_transcript_contract_missing_before_run", True)
+        ),
+        "acceptance_intake_contract_validation": str(
+            summary.get("wave1_acceptance_intake_transcript_contract_validation", "missing")
+        ),
+        "acceptance_intake_contract_valid": bool(
+            summary.get("wave1_acceptance_intake_transcript_contract_valid", False)
+        ),
+        "valid_for_manifest_publish": bool(summary.get("wave1_transcript_contract_valid_for_manifest_publish", False)),
+        "operator_note": (
+            "Treat any existing Wave 1 transcript as stale or invalid until a fresh guarded acquisition transcript "
+            "validates after execution; never use pre-run transcript evidence for manifest publication."
+        ),
+    }
     ready_for_guarded_execution = (
         not env_remediation_selected
         and
@@ -171,6 +205,8 @@ def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str
             "blockers": blockers,
             "failed_authorization_checks": failed_checks,
         },
+        "source_auth": source_auth,
+        "pre_run_transcript_state": pre_run_transcript_state,
         "commands": commands,
         "safety_invariants": {
             "vx_archive_download_guard_env": source["vx_policy"]["vx_archive_download_guard_env"],
@@ -215,6 +251,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     decision = report["operator_decision"]
     commands = report["commands"]
     safety = report["safety_invariants"]
+    source_auth = report["source_auth"]
+    transcript_state = report["pre_run_transcript_state"]
     lines = [
         "# ML Next Operator Packet",
         "",
@@ -232,6 +270,25 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.extend(f"- `{blocker}`" for blocker in decision["blockers"])
     else:
         lines.append("- none")
+    lines.extend(
+        [
+            "",
+            "## Source Auth",
+            "",
+            f"- Route: `{source_auth['selected_route']}`",
+            f"- Required env: `{source_auth['env']}`",
+            f"- Present: `{source_auth['present']}`",
+            f"- Value: `{source_auth['value_redacted']}`",
+            f"- Note: {source_auth['operator_note']}",
+            "",
+            "## Pre-Run Transcript",
+            "",
+            f"- Pre-execution contract validation: `{transcript_state['pre_execution_contract_validation']}`",
+            f"- Acceptance intake contract validation: `{transcript_state['acceptance_intake_contract_validation']}`",
+            f"- Valid for manifest publish: `{transcript_state['valid_for_manifest_publish']}`",
+            f"- Note: {transcript_state['operator_note']}",
+        ]
+    )
     if "env_remediation" in commands:
         remediation = commands["env_remediation"]
         lines.extend(
