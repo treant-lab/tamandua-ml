@@ -24,8 +24,9 @@ def test_build_receipt_blocks_when_external_manifest_is_absent() -> None:
     )
 
     assert report["ready_for_manifest_publish"] is False
+    assert "acquisition_readiness_not_passed" in report["blockers"]
     assert "lab_run_intake_not_ready_for_post_acquisition_refresh" in report["blockers"]
-    assert "missing_wave1_acquisition_transcript" in report["blockers"]
+    assert "wave1_acquisition_transcript_invalid" in report["blockers"]
     assert "missing_external_production_manifest" in report["blockers"]
     assert report["source"]["wave1_lab_run_intake"].endswith("20260604T-ml-wave1-lab-run-intake.json")
     assert report["source"]["wave1_acquisition_transcript"].endswith("20260604T-ml-wave1-real-acquisition-transcript.json")
@@ -35,9 +36,9 @@ def test_build_receipt_blocks_when_external_manifest_is_absent() -> None:
     assert "publish_dataset_manifest.py" not in report["configuration"]["publish_command"]
     assert report["source_status_summary"]["ready_for_manifest_publish"] is False
     assert report["source_status_summary"]["lab_run_intake_ready_for_post_acquisition_refresh"] is False
-    assert report["source_status_summary"]["acquisition_transcript_present"] is False
+    assert report["source_status_summary"]["acquisition_transcript_present"] is True
     assert report["source_status_summary"]["acquisition_transcript_valid"] is False
-    assert report["source_status_summary"]["acquisition_transcript_validation"] == "missing"
+    assert report["source_status_summary"]["acquisition_transcript_validation"] == "failed"
     assert report["source_status_summary"]["acquisition_transcript_vx_policy_valid"] is False
     assert report["source_status_summary"]["acquisition_transcript_vx_samples_in_training_splits"] is None
     assert any(check["name"] == "acquisition_transcript_vx_policy_valid" for check in report["checks"])
@@ -52,7 +53,7 @@ def test_build_receipt_blocks_when_external_manifest_is_absent() -> None:
     assert report["source_status_summary"]["sample_count"] == 0
     assert report["source_status_summary"]["check_count"] == 12
     assert report["source_status_summary"]["failed_checks"] == 7
-    assert report["source_status_summary"]["blocker_count"] == 3
+    assert report["source_status_summary"]["blocker_count"] == 4
 
 
 def test_validate_external_manifest_shape_accepts_required_splits() -> None:

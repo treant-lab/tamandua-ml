@@ -17,6 +17,14 @@ from validate_ml_contracts import validate_wave1_acquisition_transcript  # noqa:
 GUARDED_RUN_PACKET = ROOT / "docs" / "benchmarks" / "runs" / "20260604T-ml-wave1-guarded-run-command-packet.json"
 FALLBACK_PACKET = ROOT / "docs" / "benchmarks" / "runs" / "20260618T-ml-virusshare-fallback-command-packet.json"
 LAUNCHER = ROOT / "docs" / "benchmarks" / "runs" / "20260604T-ml-execution-plan.handoff" / "wave_1_real_acquisition_launcher.ps1"
+FALLBACK_LAUNCHER = (
+    ROOT
+    / "docs"
+    / "benchmarks"
+    / "runs"
+    / "20260604T-ml-execution-plan.handoff"
+    / "wave_1_virusshare_fallback_acquisition_launcher.ps1"
+)
 
 
 def sha256_text(value: str) -> str:
@@ -87,6 +95,14 @@ def fallback_transcript(tmp_path: Path) -> dict:
     stdout_ref.write_text("fallback ok\n", encoding="utf-8")
     stderr_ref.write_text("", encoding="utf-8")
     return valid_transcript(
+        metadata={
+            "report_id": "test",
+            "created_by": "wave_1_virusshare_fallback_acquisition_launcher",
+            "claim_boundary": "Guarded VirusShare fallback acquisition transcript; raw malware remains in an external isolated lab data root.",
+        },
+        command=".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute",
+        launcher_ref=str(FALLBACK_LAUNCHER),
+        launcher_sha256=sha256_file(FALLBACK_LAUNCHER),
         acquisition_command=acquisition_command,
         acquisition_command_sha256=sha256_text(acquisition_command),
         guarded_run_command_packet_ref=str(FALLBACK_PACKET),

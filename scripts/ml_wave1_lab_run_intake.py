@@ -187,7 +187,11 @@ def validate_transcript(transcript: dict[str, Any]) -> tuple[bool, list[str], in
         if returncode != 0:
             blockers.append("acquisition_command_returncode_nonzero")
     command = str(transcript.get("command", ""))
-    if "wave_1_real_acquisition_launcher.ps1" not in command or "-Execute" not in command:
+    allowed_launchers = (
+        "wave_1_real_acquisition_launcher.ps1",
+        "wave_1_virusshare_fallback_acquisition_launcher.ps1",
+    )
+    if not any(launcher in command for launcher in allowed_launchers) or "-Execute" not in command:
         blockers.append("transcript_command_not_guarded_wave1_execute")
     acquisition_command = str(transcript.get("acquisition_command", ""))
     if "download_production_dataset.py" not in acquisition_command:
