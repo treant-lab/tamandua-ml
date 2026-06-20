@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Build a compact no-execution operator packet for the next ML gate."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_RUNS = ROOT / "docs" / "benchmarks" / "runs"
+DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260620T1615Z-ml-next-gate-authorization-virusshare-source-aware.json"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.md"
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _redact_env(required_env: dict[str, Any]) -> dict[str, str]:
+    redacted: dict[str, str] = {}
+    for name, value in required_env.items():
+        if name.endswith("_API_KEY") or "SECRET" in name or "TOKEN" in name:
+            redacted[name] = "<redacted: isolated lab secret store>"
+        else:
+            redacted[name] = str(value)
+    return redacted
+
+
+def _check_no_secret_values(value: Any) -> bool:
+    serialized = json.dumps(value, sort_keys=True, ensure_ascii=True)
+    forbidden_fragments = [
+        "VIRUSSHARE_API_KEY=",
+        "VIRUSSHARE_API_KEY = '",
+        "VIRUSSHARE_API_KEY = \"",
+    ]
+    return not any(fragment in serialized for fragment in forbidden_fragments)
+
+
+def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str, Any]:
+    source = load_json(authorization_packet_path)
+    if source.get("kind") != "MLNextGateAuthorizationPacket":
+        raise ValueError(f"unexpected authorization packet kind: {source.get('kind')!r}")
+
+    auth = source["authorization"]
+    summary = source["source_status_summary"]
+    operator_sequence = source["operator_sequence"]
+    post_execution_sequence = source["post_execution_sequence"]
+    execute_step = operator_sequence[1]
+    manifest_step = post_execution_sequence[1]
+    blockers = [str(item) for item in summary.get("virusshare_fallback_blockers", [])]
+    failed_checks = [str(check["name"]) for check in source.get("checks", []) if not check.get("passed")]
+    ready_for_guarded_execution = (
+        bool(source.get("authorized_for_guarded_execution"))
+        and bool(summary.get("virusshare_fallback_readiness_ready"))
+        and not blockers
+        and not failed_checks
+    )
+    publication_decision = "eligible_after_operator_approval" if ready_for_guarded_execution else "hold_do_not_push"
+
+    checks = [
+        {
+            "name": "source_authorization_packet_loaded",
+            "passed": source.get("kind") == "MLNextGateAuthorizationPacket",
+        },
+        {
+            "name": "validation_command_remains_validation_only",
+            "passed": "-Execute" not in str(auth["validation_command"]),
+        },
+        {
+            "name": "execute_command_remains_guarded",
+            "passed": "-Execute" in str(auth["execute_command"])
+            and auth["execute_guard_env"] == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+        },
+        {
+            "name": "virusshare_secret_required_but_not_embedded",
+            "passed": bool(summary.get("virusshare_api_key_required")) and _check_no_secret_values(source),
+        },
+        {
+            "name": "vx_archives_not_authorized",
+            "passed": source["vx_policy"]["vx_download_authorized_by_this_packet"] is False
+            and source["vx_policy"]["vx_inventory_metadata_only"] is True
+            and source["vx_policy"]["vx_samples_allowed_in_training_splits"] is False,
+        },
+        {
+            "name": "ml_mirror_publication_hold_preserved",
+            "passed": publication_decision == "hold_do_not_push",
+        },
+    ]
+
+    return {
+        "api_version": "tamandua.io/ml-next-operator-packet/v1",
+        "kind": "MLNextOperatorPacket",
+        "metadata": {
+            "report_id": report_id,
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "created_by": "tamandua-ml-next-operator-packet",
+            "claim_boundary": (
+                "No-execution operator digest only. It does not set guards, acquire samples, publish manifests, "
+                "train models, export ONNX, run inference, run benchmarks, push mirrors, or contact live services."
+            ),
+        },
+        "source_authorization_packet": str(authorization_packet_path),
+        "operator_decision": {
+            "package_id": auth["package_id"],
+            "ready_for_guarded_execution": ready_for_guarded_execution,
+            "authorized_for_guarded_execution": bool(source.get("authorized_for_guarded_execution")),
+            "publication_decision": publication_decision,
+            "publication_reason": (
+                "VirusShare fallback remains blocked by missing usable lab secret and ML experimental release gate."
+                if publication_decision == "hold_do_not_push"
+                else "All source and guarded execution checks are green; still requires explicit operator approval."
+            ),
+            "blockers": blockers,
+            "failed_authorization_checks": failed_checks,
+        },
+        "commands": {
+            "validation": {
+                "command": auth["validation_command"],
+                "required_env": {},
+                "claim_boundary": "Validation-only readiness check; must not set execute guards.",
+            },
+            "guarded_execute": {
+                "guard_set_command": execute_step["guard_set_command"],
+                "command": auth["execute_command"],
+                "required_env": _redact_env(dict(execute_step["required_env"])),
+                "guard_cleanup_command": execute_step["guard_cleanup_command"],
+                "claim_boundary": "Run only inside the isolated malware lab after a real VirusShare API key is present.",
+            },
+            "post_acquisition": {
+                "refresh_command": post_execution_sequence[0]["command"],
+                "manifest_guard_set_command": manifest_step["guard_set_command"],
+                "manifest_publish_command": manifest_step["command"],
+                "manifest_guard_cleanup_command": manifest_step["guard_cleanup_command"],
+                "post_manifest_refresh_command": post_execution_sequence[2]["command"],
+            },
+        },
+        "safety_invariants": {
+            "vx_archive_download_guard_env": source["vx_policy"]["vx_archive_download_guard_env"],
+            "vx_archive_download_guard_must_remain_unset": True,
+            "vx_download_authorized_by_this_packet": False,
+            "vx_inventory_metadata_only": True,
+            "vx_samples_allowed_in_training_splits": False,
+            "raw_samples_allowed_in_git": False,
+            "data_root_must_be_outside_repo": True,
+            "source_mirror_code_and_metadata_only": True,
+            "trained_weights_release_artifact_only_after_ml_gates": True,
+        },
+        "expected_evidence": [
+            "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+            "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition.stdout.txt",
+            "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition.stderr.txt",
+            "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+            "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+            "docs/benchmarks/runs/20260604T-ml-dataset-manifest.json",
+        ],
+        "downstream_benchmark_surfaces": {
+            "standalone_model_detection": bool(summary["benchmark_standalone_detection_surface_covered"]),
+            "agent_onnx_detection": bool(summary["benchmark_agent_onnx_detection_surface_covered"]),
+            "tamandua_platform_replay_detection": bool(summary["benchmark_tamandua_detection_surface_covered"]),
+            "detection_surface_contract_ready": bool(summary["benchmark_detection_surface_contract_ready"]),
+            "next_unproven_requirement": summary["next_unproven_requirement_id"],
+            "pending_requirement_count": int(summary["goal_missing_requirements"]),
+        },
+        "checks": checks,
+        "source_status_summary": {
+            "ready_for_guarded_execution": ready_for_guarded_execution,
+            "publication_decision": publication_decision,
+            "blocker_count": len(blockers),
+            "failed_authorization_check_count": len(failed_checks),
+            "passed_checks": sum(1 for check in checks if check["passed"]),
+            "failed_checks": sum(1 for check in checks if not check["passed"]),
+        },
+    }
+
+
+def render_markdown(report: dict[str, Any]) -> str:
+    decision = report["operator_decision"]
+    commands = report["commands"]
+    safety = report["safety_invariants"]
+    cleanup_command = str(commands["guarded_execute"]["guard_cleanup_command"])
+    cleanup_lines = [cleanup_command]
+    if "VIRUSSHARE_API_KEY" not in cleanup_command:
+        cleanup_lines.append("Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue")
+    lines = [
+        "# ML Next Operator Packet",
+        "",
+        f"Report: `{report['metadata']['report_id']}`",
+        f"Package: `{decision['package_id']}`",
+        f"Ready for guarded execution: `{decision['ready_for_guarded_execution']}`",
+        f"Authorized for guarded execution: `{decision['authorized_for_guarded_execution']}`",
+        f"ML mirror publication decision: `{decision['publication_decision']}`",
+        f"Reason: {decision['publication_reason']}",
+        "",
+        "## Blockers",
+        "",
+    ]
+    if decision["blockers"]:
+        lines.extend(f"- `{blocker}`" for blocker in decision["blockers"])
+    else:
+        lines.append("- none")
+    lines.extend(
+        [
+            "",
+            "## Validation",
+            "",
+            "```powershell",
+            str(commands["validation"]["command"]),
+            "```",
+            "",
+            "## Guarded Execute",
+            "",
+            "```powershell",
+            "$env:TAMANDUA_ML_DATA_ROOT = '<external isolated lab data root>'",
+            "$env:VIRUSSHARE_API_KEY = '<redacted: isolated lab secret store>'",
+            str(commands["guarded_execute"]["guard_set_command"]),
+            str(commands["guarded_execute"]["command"]),
+            *cleanup_lines,
+            "```",
+            "",
+            "## Safety",
+            "",
+            f"- VX guard remains unset: `{safety['vx_archive_download_guard_env']}`",
+            f"- VX archive download authorized: `{safety['vx_download_authorized_by_this_packet']}`",
+            f"- Raw samples in Git: `{safety['raw_samples_allowed_in_git']}`",
+            f"- Source mirror policy: code and metadata only = `{safety['source_mirror_code_and_metadata_only']}`",
+            "",
+            "## Expected Evidence",
+            "",
+        ]
+    )
+    lines.extend(f"- `{path}`" for path in report["expected_evidence"])
+    lines.extend(["", "## Checks", ""])
+    lines.extend(f"- `{check['name']}`: `{check['passed']}`" for check in report["checks"])
+    return "\n".join(lines) + "\n"
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--authorization-packet", type=Path, default=DEFAULT_AUTH_PACKET)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
+    parser.add_argument("--report-id", default="20260620T1840Z-ml-next-operator-virusshare-packet")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    report = build_report(report_id=args.report_id, authorization_packet_path=args.authorization_packet)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    args.markdown_output.write_text(render_markdown(report), encoding="utf-8")
+    print(f"ml_next_operator_packet={report['operator_decision']['publication_decision']} json={args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
