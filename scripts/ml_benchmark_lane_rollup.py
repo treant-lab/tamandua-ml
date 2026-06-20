@@ -37,8 +37,10 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MATRIX = DEFAULT_RUNS / "20260604T-ml-benchmark-execution-matrix.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.json"
-DEFAULT_STATUS_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status-consistency.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260620T1935Z-ml-benchmark-unblock-validation-status-contract-packets.json"
+DEFAULT_STATUS_CONSISTENCY = (
+    DEFAULT_RUNS / "20260620T1945Z-ml-benchmark-unblock-validation-status-consistency-contract-packets.json"
+)
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 
 
@@ -202,11 +204,22 @@ def build_report(
     for field, expected in {
         "upstream_ready_validation_only": upstream_ready_validation_only,
         "upstream_blocked": upstream_blocked,
+        "contract_packets_validated": int(status_summary.get("contract_packets_validated", 0)),
     }.items():
         if int(consistency_summary.get(field, -1)) != expected:
             raise ValueError(
                 "benchmark lane rollup upstream summary does not match status consistency: "
                 f"{field} status={expected} consistency={consistency_summary.get(field)}"
+            )
+    for field, expected in {
+        "contract_packets_all_validated": True,
+        "next_operator_publication_decision": "hold_do_not_push",
+        "ml2_ml3_agent_smoke_unblocks_production": False,
+    }.items():
+        if status_summary.get(field) != expected or consistency_summary.get(field) != expected:
+            raise ValueError(
+                "benchmark lane rollup contract packet coverage does not match status consistency: "
+                f"{field} status={status_summary.get(field)} consistency={consistency_summary.get(field)}"
             )
     status_pending_by_category = (
         status_summary.get("pending_by_category", {})
@@ -270,6 +283,12 @@ def build_report(
         "benchmark_detection_surface_contract_ready": benchmark_detection_surface_contract_ready,
         "upstream_ready_validation_only": upstream_ready_validation_only,
         "upstream_blocked": upstream_blocked,
+        "contract_packets_all_validated": bool(status_summary.get("contract_packets_all_validated", False)),
+        "contract_packets_validated": int(status_summary.get("contract_packets_validated", 0)),
+        "next_operator_publication_decision": str(status_summary.get("next_operator_publication_decision", "unknown")),
+        "ml2_ml3_agent_smoke_unblocks_production": bool(
+            status_summary.get("ml2_ml3_agent_smoke_unblocks_production", True)
+        ),
         "pending_by_category": pending_by_category,
         "resolved_by_category": resolved_by_category,
         "dependency_pending": sum(lane["pending_by_category"]["dependency"] for lane in lanes),
@@ -316,6 +335,12 @@ def build_report(
             "total_pending_items": sum(lane["pending_total"] for lane in lanes),
             "upstream_ready_validation_only": upstream_ready_validation_only,
             "upstream_blocked": upstream_blocked,
+            "contract_packets_all_validated": bool(status_summary.get("contract_packets_all_validated", False)),
+            "contract_packets_validated": int(status_summary.get("contract_packets_validated", 0)),
+            "next_operator_publication_decision": str(status_summary.get("next_operator_publication_decision", "unknown")),
+            "ml2_ml3_agent_smoke_unblocks_production": bool(
+                status_summary.get("ml2_ml3_agent_smoke_unblocks_production", True)
+            ),
             "pending_by_category": pending_by_category,
             "resolved_by_category": resolved_by_category,
             "dependency_pending": sum(lane["pending_by_category"]["dependency"] for lane in lanes),
@@ -370,9 +395,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--matrix", type=Path, default=DEFAULT_MATRIX)
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
     parser.add_argument("--status-consistency", type=Path, default=DEFAULT_STATUS_CONSISTENCY)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-lane-rollup.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-lane-rollup.md")
-    parser.add_argument("--report-id", default="20260604T_ml_benchmark_lane_rollup")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T1955Z-ml-benchmark-lane-rollup-contract-packets.json")
+    parser.add_argument(
+        "--markdown-output",
+        type=Path,
+        default=DEFAULT_RUNS / "20260620T1955Z-ml-benchmark-lane-rollup-contract-packets.md",
+    )
+    parser.add_argument("--report-id", default="20260620T1955Z_ml_benchmark_lane_rollup_contract_packets")
     return parser.parse_args()
 
 
