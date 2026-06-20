@@ -37,7 +37,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.json"
 DEFAULT_OPERATOR_BRIEF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-launch-brief.json"
-DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260620T2320Z-ml-next-action-secret-readiness.json"
+DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T0035Z-ml-next-action-platform-aligned.run.json"
 DEFAULT_TRANSCRIPT_TEMPLATE = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.json"
 DEFAULT_GOAL_SNAPSHOT = DEFAULT_RUNS / "20260604T-ml-goal-snapshot.json"
 DEFAULT_OPERATOR_ROADMAP = ROOT / "docs/benchmarks/ML_TRAINING_PIPELINE_ROADMAP.md"
@@ -273,6 +273,7 @@ def build_report(
     }
     safety = next_action_run["safety_assertions"]
     validation_scope = next_action_run["validation_scope"]
+    platform_alignment = next_action_run.get("platform_alignment", {})
     guard_snapshot = next_action_run["env_snapshot"]["execute_guard_env"]
     validation_run_ready = (
         next_action_validation_mode in {"jsonschema+built-in", "built-in"}
@@ -295,6 +296,9 @@ def build_report(
         and validation_scope["selected_package_id"] == next_gate_effective["package_id"]
         and int(validation_scope["selected_wave"]) == int(next_gate_effective["wave"])
         and validation_scope["full_platform_sweep"] is False
+        and bool(platform_alignment.get("checked")) is True
+        and bool(platform_alignment.get("aligned")) is True
+        and str(platform_alignment.get("next_requirement_id")) == "wave1_governed_acquisition"
         and (
             all(bool(value) for value in safety.values())
             if launch_gate_selected
@@ -550,6 +554,14 @@ def build_report(
             "detail": f"{next_action_validation_run_path} ({next_action_validation_mode})",
         },
         {
+            "name": "next_action_platform_alignment_ready",
+            "passed": bool(platform_alignment.get("checked"))
+            and bool(platform_alignment.get("aligned"))
+            and str(platform_alignment.get("next_requirement_id")) == "wave1_governed_acquisition"
+            and str(platform_alignment.get("expected_package_id")) == "ml_data_governed_acquisition",
+            "detail": json.dumps(platform_alignment, sort_keys=True),
+        },
+        {
             "name": "master_summary_links_validation_run",
             "passed": (
                 summary["next_gate_validation_run"] == str(next_action_validation_run_path)
@@ -779,6 +791,11 @@ def build_report(
             "next_action_validation_run_safety_assertions_passed": all(bool(value) for value in safety.values()),
             "next_action_validation_run_no_real_operation_evidence": bool(safety["no_real_operation_evidence"]),
             "next_action_validation_run_data_root_outside_repo": bool(safety["data_root_outside_repo"]),
+            "next_action_platform_alignment_checked": bool(platform_alignment.get("checked")),
+            "next_action_platform_alignment_aligned": bool(platform_alignment.get("aligned")),
+            "next_action_platform_alignment_requirement": str(platform_alignment.get("next_requirement_id", "")),
+            "next_action_platform_alignment_expected_package": str(platform_alignment.get("expected_package_id", "")),
+            "next_action_platform_alignment_selected_package": str(platform_alignment.get("selected_package_id", "")),
         },
         "authorized_for_guarded_execution": authorized_for_guarded_execution,
         "operator_sequence": operator_sequence,

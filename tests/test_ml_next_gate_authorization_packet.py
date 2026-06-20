@@ -148,6 +148,13 @@ def test_build_report_authorizes_only_guarded_next_gate(monkeypatch, tmp_path: P
                     "selected_wave": 1,
                     "full_platform_sweep": False,
                 },
+                "platform_alignment": {
+                    "checked": True,
+                    "aligned": True,
+                    "next_requirement_id": "wave1_governed_acquisition",
+                    "expected_package_id": "ml_data_governed_acquisition",
+                    "selected_package_id": "ml_data_governed_acquisition",
+                },
                 "safety_assertions": {
                     "command_validation_only": True,
                     "execute_guard_absent": True,
@@ -289,6 +296,9 @@ def test_build_report_authorizes_only_guarded_next_gate(monkeypatch, tmp_path: P
     assert report["source_status_summary"]["operator_launch_brief_guard_commands_preserved"] is True
     assert report["source_status_summary"]["next_action_validation_run_ready"] is True
     assert report["source_status_summary"]["next_action_validation_run_guard_absent"] is True
+    assert report["source_status_summary"]["next_action_platform_alignment_checked"] is True
+    assert report["source_status_summary"]["next_action_platform_alignment_aligned"] is True
+    assert report["source_status_summary"]["next_action_platform_alignment_requirement"] == "wave1_governed_acquisition"
     assert report["source"]["transcript_template"] == str(transcript_template_path)
     assert report["source"]["transcript_template_validation"] == "built-in"
     assert report["source"]["goal_snapshot"] == str(goal_snapshot_path)
