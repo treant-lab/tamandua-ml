@@ -6,18 +6,19 @@ Collection of scripts for dataset acquisition, model training, and deployment.
 
 ### Production Pipeline
 
-**`download_production_dataset.py`** - Complete production dataset pipeline
-- Downloads 10K+ malware samples from MalwareBazaar
+**`download_production_dataset.py`** - Production dataset orchestration helper
+- Plans/downloads malware samples from the selected governed source
 - Collects 10K+ goodware samples from system
 - Validates with VirusTotal (optional)
 - Creates stratified train/val/test splits
 - Generates manifest
 
-Production-candidate runs must use the generated Wave 1 launcher from the
-repository root so transcript capture, guard checks, and receipts are produced:
+Production-candidate runs must use the current source-aware generated Wave 1
+launchers from the repository root so transcript capture, guard checks, and
+receipts are produced:
 
 ```powershell
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_readiness_launcher.ps1
 ```
 
 Direct `download_production_dataset.py` calls are for dry-run/debugging only
@@ -25,9 +26,9 @@ unless followed by the governed launcher/receipt flow.
 Guarded acquisition uses the same launcher with explicit execution and guard:
 
 ```powershell
-$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = '<from-lab-secret-store>'
+$env:VIRUSSHARE_API_KEY = '<from-lab-secret-store>'
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
 ```
 
 ### Individual Acquisition

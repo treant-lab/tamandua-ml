@@ -68,7 +68,12 @@ pip install requests tqdm pefile
 
 ### 3. API Keys
 
-- **MalwareBazaar Auth-Key**: Required for malware acquisition
+- **VirusShare API Key**: Required for the current source-aware Wave 1
+  fallback acquisition
+  - Set as `VIRUSSHARE_API_KEY` in the isolated lab shell
+  - Do not pass it on the command line in governed runs
+  - Placeholder or missing values block the guarded launcher
+- **MalwareBazaar Auth-Key**: Legacy/direct-script source credential
   - Set as `TAMANDUA_MALWAREBAZAAR_AUTH_KEY` in the isolated lab shell
   - Do not pass it on the command line in governed runs
   - HTTP 401 from MalwareBazaar means this key is missing or invalid
@@ -100,6 +105,17 @@ root and keep `$TAMANDUA_ML_DATA_ROOT` outside Git. If a later example still
 uses `../data/production` or `data/production`, treat it as a historical
 placeholder and replace it with an external isolated lab path; do not commit raw
 sample trees or manifests containing raw storage refs.
+
+Current guarded route:
+
+```powershell
+$env:TAMANDUA_ML_DATA_ROOT = "D:\treant\tamandua_ml_lab"
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_readiness_launcher.ps1
+
+$env:VIRUSSHARE_API_KEY = "<from-lab-secret-store>"
+$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = "1"
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
+```
 
 ### Option 1: Full Automated Pipeline
 
