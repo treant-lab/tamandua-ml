@@ -108,6 +108,48 @@ def parse_win_template_probe(path: Path | None) -> dict[str, Any]:
     }
 
 
+def production_candidate_fixture_check(
+    *,
+    model_version: str,
+    fixture: dict[str, Any],
+    fixture_path: Path,
+) -> dict[str, Any]:
+    metadata = fixture.get("metadata") if isinstance(fixture.get("metadata"), dict) else {}
+    onnx_model = fixture.get("onnx_model") if isinstance(fixture.get("onnx_model"), dict) else {}
+    model_contract_ref = str(fixture.get("model_contract_ref") or "")
+    fixture_id = str(metadata.get("fixture_id") or "")
+    identity_values = [
+        fixture_id,
+        fixture_path.name,
+        str(onnx_model.get("path") or ""),
+        str(onnx_model.get("metadata_path") or ""),
+        model_contract_ref,
+    ]
+    requires_candidate_identity = model_version == "ml-prod-candidate-v1"
+    identity_matches = any(model_version in value for value in identity_values)
+    passed = not requires_candidate_identity or identity_matches
+    return {
+        "name": "production_candidate_fixture_identity",
+        "status": "pass" if passed else "fail",
+        "details": json.dumps(
+            {
+                "model_version": model_version,
+                "requires_candidate_identity": requires_candidate_identity,
+                "fixture_id": fixture_id,
+                "fixture_path": fixture_path.as_posix(),
+                "onnx_model_path": str(onnx_model.get("path") or ""),
+                "model_contract_ref": model_contract_ref,
+                "identity_matches_model_version": identity_matches,
+                "requirement": (
+                    "Production candidate ML-3 reports must consume a fixture, model, metadata, or contract "
+                    "whose identity includes ml-prod-candidate-v1. Smoke fixture parity cannot unblock ML-5."
+                ),
+            },
+            sort_keys=True,
+        ),
+    }
+
+
 def build_report(args: argparse.Namespace) -> dict[str, Any]:
     fixture_path = Path(args.fixture)
     fixture = read_json(fixture_path)
@@ -152,14 +194,22 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
         and agent_delta_within_tolerance
         and agent_verdict_agreement_within_tolerance
     )
+    candidate_fixture_check = production_candidate_fixture_check(
+        model_version=args.model_version,
+        fixture=fixture,
+        fixture_path=fixture_path,
+    )
 
     status = "pass" if agent_results_pass else args.quality_status
     if agent_results["present"] and not agent_results_pass:
+        status = "fail"
+    if candidate_fixture_check["status"] != "pass":
         status = "fail"
     if args.require_cargo_fixture_validation and (not cargo_output["fixture_validated"] or not cargo_sample_count_matches):
         status = "fail"
 
     checks = [
+        candidate_fixture_check,
         {
             "name": "fixture_schema_contract",
             "status": "pass",
@@ -331,7 +381,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", required=True)
     parser.add_argument("--markdown-output")
     parser.add_argument("--report-id", default="ml_prod_candidate_v1_ml3")
-    parser.add_argument("--model-version", default="ml-prod-candidate-v1")
+    parser.add_argument("--model-version", default="ml-smoke-fixture-v1")
     parser.add_argument("--git-commit", default="workspace")
     parser.add_argument("--quality-status", choices=["pass", "fail", "partial", "not_run"], default="partial")
     parser.add_argument("--require-cargo-fixture-validation", action="store_true")

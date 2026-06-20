@@ -14,20 +14,24 @@ from ml3_agent_parity_report import build_report  # noqa: E402
 
 
 def write_fixture(path: Path) -> None:
+    write_fixture_with_id(path, fixture_id="test_fixture", onnx_path="model.onnx")
+
+
+def write_fixture_with_id(path: Path, *, fixture_id: str, onnx_path: str) -> None:
     path.write_text(
         json.dumps(
             {
                 "api_version": "tamandua.io/ml-agent-parity-fixture/v1",
                 "kind": "MLAgentParityFixture",
                 "metadata": {
-                    "fixture_id": "test_fixture",
+                    "fixture_id": fixture_id,
                     "created_at": "2026-06-04T00:00:00+00:00",
                     "created_by": "test",
                     "git_commit": "workspace",
                     "claim_boundary": "Synthetic fixture only.",
                 },
                 "onnx_model": {
-                    "path": "model.onnx",
+                    "path": onnx_path,
                     "sha256": "A" * 64,
                     "metadata_path": None,
                     "metadata_sha256": None,
@@ -107,7 +111,7 @@ def args(**overrides) -> argparse.Namespace:
         "agent_results": None,
         "win_template_probe": None,
         "report_id": "ml_prod_candidate_v1_ml3",
-        "model_version": "ml-prod-candidate-v1",
+        "model_version": "ml-smoke-fixture-v1",
         "git_commit": "workspace",
         "quality_status": "partial",
         "require_cargo_fixture_validation": True,
@@ -131,7 +135,7 @@ def test_build_report_marks_fixture_only_ml3_as_partial(tmp_path: Path) -> None:
     report = build_report(args(fixture=str(fixture), cargo_output=str(cargo_output)))
 
     assert report["lane"] == "ML-3"
-    assert report["subject"]["version"] == "ml-prod-candidate-v1"
+    assert report["subject"]["version"] == "ml-smoke-fixture-v1"
     assert report["dataset"]["sample_counts"] == {"total": 1, "malware": 0, "goodware": 0, "unknown": 1}
     assert report["quality_gate"]["status"] == "partial"
     assert report["metrics"]["verdict_agreement"] is None
@@ -142,6 +146,9 @@ def test_build_report_marks_fixture_only_ml3_as_partial(tmp_path: Path) -> None:
     assert next(check for check in report["quality_gate"]["checks"] if check["name"] == "win_template_ml_probe")[
         "status"
     ] == "not_run"
+    assert next(
+        check for check in report["quality_gate"]["checks"] if check["name"] == "production_candidate_fixture_identity"
+    )["status"] == "pass"
 
 
 def test_build_report_attaches_safe_win_template_probe_without_promoting_to_pass(tmp_path: Path) -> None:
@@ -217,6 +224,91 @@ def test_build_report_marks_real_agent_onnx_results_as_pass(tmp_path: Path) -> N
     assert next(check for check in report["quality_gate"]["checks"] if check["name"] == "rust_agent_onnx_parity")[
         "status"
     ] == "pass"
+
+
+def test_build_report_rejects_smoke_fixture_when_version_claims_prod_candidate(tmp_path: Path) -> None:
+    fixture = tmp_path / "fixture.json"
+    cargo_output = tmp_path / "cargo.log"
+    agent_results = tmp_path / "agent-results.json"
+    write_fixture(fixture)
+    cargo_output.write_text(
+        "validated ML-3 agent parity fixture\nfixture_id=test_fixture\nsample_count=1\n",
+        encoding="utf-8",
+    )
+    agent_results.write_text(
+        json.dumps(
+            {
+                "api_version": "tamandua.io/ml-agent-onnx-parity-results/v1",
+                "kind": "MLAgentOnnxParityResults",
+                "sample_count": 1,
+                "verdict_agreement": 1.0,
+                "max_abs_probability_delta": 0.00001,
+                "allowed_max_abs_probability_delta": 0.0001,
+                "passed": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = build_report(
+        args(
+            fixture=str(fixture),
+            cargo_output=str(cargo_output),
+            agent_results=str(agent_results),
+            model_version="ml-prod-candidate-v1",
+        )
+    )
+    identity_check = next(
+        check for check in report["quality_gate"]["checks"] if check["name"] == "production_candidate_fixture_identity"
+    )
+
+    assert report["quality_gate"]["status"] == "fail"
+    assert identity_check["status"] == "fail"
+    assert '"identity_matches_model_version": false' in identity_check["details"]
+
+
+def test_build_report_accepts_prod_candidate_identity_when_agent_results_pass(tmp_path: Path) -> None:
+    fixture = tmp_path / "ml-prod-candidate-v1-fixture.json"
+    cargo_output = tmp_path / "cargo.log"
+    agent_results = tmp_path / "agent-results.json"
+    write_fixture_with_id(
+        fixture,
+        fixture_id="ml-prod-candidate-v1-ml3-agent-parity-fixture",
+        onnx_path="docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+    )
+    cargo_output.write_text(
+        "validated ML-3 agent parity fixture\nfixture_id=ml-prod-candidate-v1-ml3-agent-parity-fixture\nsample_count=1\n",
+        encoding="utf-8",
+    )
+    agent_results.write_text(
+        json.dumps(
+            {
+                "api_version": "tamandua.io/ml-agent-onnx-parity-results/v1",
+                "kind": "MLAgentOnnxParityResults",
+                "sample_count": 1,
+                "verdict_agreement": 1.0,
+                "max_abs_probability_delta": 0.00001,
+                "allowed_max_abs_probability_delta": 0.0001,
+                "passed": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = build_report(
+        args(
+            fixture=str(fixture),
+            cargo_output=str(cargo_output),
+            agent_results=str(agent_results),
+            model_version="ml-prod-candidate-v1",
+        )
+    )
+    identity_check = next(
+        check for check in report["quality_gate"]["checks"] if check["name"] == "production_candidate_fixture_identity"
+    )
+
+    assert report["quality_gate"]["status"] == "pass"
+    assert identity_check["status"] == "pass"
 
 
 def test_build_report_rejects_agent_results_sample_count_mismatch(tmp_path: Path) -> None:
