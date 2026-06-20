@@ -54,7 +54,7 @@ DEFAULT_READINESS = DEFAULT_RUNS / "20260604T-ml-acquisition-readiness.json"
 DEFAULT_DRY_RUN = DEFAULT_RUNS / "ml-prod-candidate-v1-acquisition-dry-run.json"
 DEFAULT_GO_NO_GO = DEFAULT_RUNS / "20260604T-ml-wave1-go-no-go.json"
 DEFAULT_EXECUTE_GUARD = DEFAULT_RUNS / "20260604T-ml-wave1-execute-guard-probe.json"
-DEFAULT_NEXT_ACTION_RUN = DEFAULT_RUNS / "20260604T-ml-prelab-next-action-validation.run.json"
+DEFAULT_NEXT_ACTION_RUN = DEFAULT_RUNS / "20260621T0300Z-ml-next-action-governed-lab-root.run.json"
 DEFAULT_LAB_STANDBY_READINESS = DEFAULT_RUNS / "20260604T-ml-lab-standby-readiness.json"
 DEFAULT_LOCAL_TRAINING_READINESS = DEFAULT_RUNS / "20260604T-ml-local-training-readiness.json"
 

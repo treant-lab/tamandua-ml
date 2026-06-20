@@ -62,7 +62,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is True
@@ -304,7 +304,7 @@ def test_build_report_blocks_if_wave1_handoff_is_not_safe(monkeypatch) -> None:
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -333,7 +333,7 @@ def test_build_report_blocks_if_wave1_lab_readiness_is_not_green(monkeypatch) ->
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -362,7 +362,7 @@ def test_build_report_blocks_if_wave1_goal_snapshot_anchor_fails(monkeypatch) ->
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -391,7 +391,7 @@ def test_build_report_blocks_if_wave1_local_training_readiness_is_not_green(monk
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -420,7 +420,7 @@ def test_build_report_blocks_if_wave1_lab_guard_proof_mismatches(monkeypatch) ->
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
@@ -449,7 +449,7 @@ def test_build_report_blocks_if_wave1_lab_guards_are_set(monkeypatch) -> None:
         benchmark_actionability_audit_path=runs / "20260604T-ml-benchmark-actionability-audit.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
-        next_action_validation_run_path=runs / "20260621T0110Z-ml-next-action-platform-aligned-lab-root.run.json",
+        next_action_validation_run_path=runs / "20260621T0300Z-ml-next-action-governed-lab-root.run.json",
     )
 
     assert report["ready_for_lab_operator"] is False
