@@ -216,6 +216,20 @@ def test_build_report_includes_source_status_summary(monkeypatch) -> None:
                 "source_status_summary": {"validation_commands_preserved": True},
                 "summary": {"upstream_ready_validation_only": 1, "upstream_blocked": 5},
             }
+        if str(path).endswith("next-operator.json"):
+            return {
+                "operator_decision": {
+                    "publication_decision": "hold_do_not_push",
+                    "ready_for_guarded_execution": False,
+                    "blockers": ["wave1_real_evidence_missing"],
+                }
+            }
+        if str(path).endswith("agent-smoke.json"):
+            return {
+                "operator_decision": {"decision": "no_go"},
+                "agent_smoke_context": {"smoke_agent_side_evidence_unblocks_production": False},
+                "source_status_summary": {"agent_smoke_evidence_valid": True},
+            }
         return queue
 
     monkeypatch.setattr(status, "validate_contract", fake_validate_contract)
@@ -226,6 +240,9 @@ def test_build_report_includes_source_status_summary(monkeypatch) -> None:
         queue_path=Path("queue.json"),
         bundle_path=Path("bundle.json"),
         consistency_path=Path("consistency.json"),
+        next_gate_authorization_packet=Path("next-gate.json"),
+        next_operator_packet=Path("next-operator.json"),
+        ml2_ml3_agent_smoke_go_no_go=Path("agent-smoke.json"),
         environ={},
     )
 
@@ -241,8 +258,15 @@ def test_build_report_includes_source_status_summary(monkeypatch) -> None:
     assert source_summary["resolved_by_category"] == {"dependency": 0, "artifact": 0, "env": 0, "other": 0}
     assert source_summary["upstream_ready_validation_only"] == 1
     assert source_summary["upstream_blocked"] == 5
+    assert source_summary["contract_packets_all_validated"] is True
+    assert source_summary["contract_packets_validated"] == 3
+    assert source_summary["next_operator_publication_decision"] == "hold_do_not_push"
+    assert source_summary["ml2_ml3_agent_smoke_unblocks_production"] is False
+    assert source_summary["contract_packet_coverage"]["next_operator_blocker_count"] == 1
     assert source_summary["pending_item_ids"] == ["ml-benchmark-unblock-020"]
     assert report["summary"]["pending_by_category"] == {"dependency": 0, "artifact": 0, "env": 1, "other": 0}
     assert report["summary"]["resolved_by_category"] == {"dependency": 0, "artifact": 0, "env": 0, "other": 0}
     assert report["summary"]["upstream_ready_validation_only"] == 1
     assert report["summary"]["upstream_blocked"] == 5
+    assert report["summary"]["contract_packets_all_validated"] is True
+    assert report["summary"]["next_operator_publication_decision"] == "hold_do_not_push"

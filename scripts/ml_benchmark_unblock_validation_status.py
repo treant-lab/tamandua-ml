@@ -27,7 +27,10 @@ from validate_ml_contracts import (  # noqa: E402
     ML_BENCHMARK_UNBLOCK_HANDOFF_BUNDLE_SCHEMA,
     ML_BENCHMARK_UNBLOCK_HANDOFF_CONSISTENCY_SCHEMA,
     ML_BENCHMARK_UNBLOCK_QUEUE_SCHEMA,
+    ML_NEXT_GATE_AUTHORIZATION_PACKET_SCHEMA,
+    ML_NEXT_OPERATOR_PACKET_SCHEMA,
     WAVE1_MANIFEST_PUBLISH_RECEIPT_SCHEMA,
+    WAVE2_ML2_ML3_OPERATOR_GO_NO_GO_SUMMARY_SCHEMA,
     WAVE2_ML1_READINESS_SCHEMA,
     WAVE2_ML2_ML3_READINESS_SCHEMA,
     WAVE2_ML4_READINESS_SCHEMA,
@@ -36,7 +39,10 @@ from validate_ml_contracts import (  # noqa: E402
     validate_ml_benchmark_unblock_handoff_bundle,
     validate_ml_benchmark_unblock_handoff_consistency,
     validate_ml_benchmark_unblock_queue,
+    validate_ml_next_gate_authorization_packet,
+    validate_ml_next_operator_packet,
     validate_wave1_manifest_publish_receipt,
+    validate_wave2_ml2_ml3_operator_go_no_go_summary,
     validate_wave2_ml1_readiness,
     validate_wave2_ml2_ml3_readiness,
     validate_wave2_ml4_readiness,
@@ -47,6 +53,13 @@ DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_QUEUE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json"
 DEFAULT_BUNDLE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-bundle.json"
 DEFAULT_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
+DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET = (
+    DEFAULT_RUNS / "20260620T1615Z-ml-next-gate-authorization-virusshare-source-aware.json"
+)
+DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.json"
+DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO = (
+    DEFAULT_RUNS / "20260620T1905Z-ml-wave2-ml2-ml3-agent-smoke-context-go-no-go.json"
+)
 
 PLACEHOLDERS = {
     "TAMANDUA_ML_API_KEY": "<ml-service-api-key>",
@@ -240,6 +253,55 @@ def dependency_gate_state(target: str) -> tuple[bool, str, list[str]]:
     return resolved, f"dependency gate {field}={resolved}: {path_str} ({mode}){blocker_detail}", [path_str]
 
 
+def contract_packet_coverage(
+    next_gate_authorization_packet: Path,
+    next_operator_packet: Path,
+    ml2_ml3_agent_smoke_go_no_go: Path,
+) -> dict[str, Any]:
+    next_gate_mode = validate_contract(
+        next_gate_authorization_packet,
+        ML_NEXT_GATE_AUTHORIZATION_PACKET_SCHEMA,
+        validate_ml_next_gate_authorization_packet,
+    )
+    next_operator_mode = validate_contract(
+        next_operator_packet,
+        ML_NEXT_OPERATOR_PACKET_SCHEMA,
+        validate_ml_next_operator_packet,
+    )
+    ml2_ml3_agent_smoke_mode = validate_contract(
+        ml2_ml3_agent_smoke_go_no_go,
+        WAVE2_ML2_ML3_OPERATOR_GO_NO_GO_SUMMARY_SCHEMA,
+        validate_wave2_ml2_ml3_operator_go_no_go_summary,
+    )
+    next_operator = load_json(next_operator_packet)
+    agent_smoke = load_json(ml2_ml3_agent_smoke_go_no_go)
+    operator_decision = next_operator["operator_decision"]
+    smoke_decision = agent_smoke["operator_decision"]
+    smoke_context = agent_smoke["agent_smoke_context"]
+    smoke_source_summary = agent_smoke["source_status_summary"]
+    modes = [next_gate_mode, next_operator_mode, ml2_ml3_agent_smoke_mode]
+    validated = sum(1 for mode in modes if mode in {"jsonschema+built-in", "built-in"})
+    return {
+        "next_gate_authorization_packet": str(next_gate_authorization_packet),
+        "next_gate_authorization_packet_validation": next_gate_mode,
+        "next_operator_packet": str(next_operator_packet),
+        "next_operator_packet_validation": next_operator_mode,
+        "ml2_ml3_agent_smoke_go_no_go": str(ml2_ml3_agent_smoke_go_no_go),
+        "ml2_ml3_agent_smoke_go_no_go_validation": ml2_ml3_agent_smoke_mode,
+        "contract_packet_count": len(modes),
+        "contract_packets_validated": validated,
+        "contract_packets_all_validated": validated == len(modes),
+        "next_operator_publication_decision": str(operator_decision["publication_decision"]),
+        "next_operator_ready_for_guarded_execution": bool(operator_decision["ready_for_guarded_execution"]),
+        "next_operator_blocker_count": len(operator_decision["blockers"]),
+        "ml2_ml3_agent_smoke_decision": str(smoke_decision["decision"]),
+        "ml2_ml3_agent_smoke_unblocks_production": bool(
+            smoke_context["smoke_agent_side_evidence_unblocks_production"]
+        ),
+        "ml2_ml3_agent_smoke_valid": bool(smoke_source_summary["agent_smoke_evidence_valid"]),
+    }
+
+
 def evaluate_item(item: dict[str, Any], environ: dict[str, str]) -> dict[str, Any]:
     category = item["category"]
     evidence_paths = evidence_paths_for(item)
@@ -301,6 +363,9 @@ def build_report(
     queue_path: Path,
     bundle_path: Path,
     consistency_path: Path,
+    next_gate_authorization_packet: Path,
+    next_operator_packet: Path,
+    ml2_ml3_agent_smoke_go_no_go: Path,
     environ: dict[str, str],
 ) -> dict[str, Any]:
     queue_mode = validate_contract(queue_path, ML_BENCHMARK_UNBLOCK_QUEUE_SCHEMA, validate_ml_benchmark_unblock_queue)
@@ -336,6 +401,11 @@ def build_report(
     )
     upstream_ready_validation_only = int(consistency_summary.get("upstream_ready_validation_only", 0))
     upstream_blocked = int(consistency_summary.get("upstream_blocked", 0))
+    packet_coverage = contract_packet_coverage(
+        next_gate_authorization_packet,
+        next_operator_packet,
+        ml2_ml3_agent_smoke_go_no_go,
+    )
     source_status_summary = {
         "benchmark_unblock_queue_validation": queue_mode,
         "benchmark_unblock_handoff_bundle_validation": bundle_mode,
@@ -365,6 +435,11 @@ def build_report(
         "evidence_path_count": evidence_path_count,
         "items_with_resolution_command_exposure": resolution_command_exposed,
         "items_without_resolution_command_exposure": resolution_command_missing,
+        "contract_packet_coverage": packet_coverage,
+        "contract_packets_all_validated": packet_coverage["contract_packets_all_validated"],
+        "contract_packets_validated": packet_coverage["contract_packets_validated"],
+        "next_operator_publication_decision": packet_coverage["next_operator_publication_decision"],
+        "ml2_ml3_agent_smoke_unblocks_production": packet_coverage["ml2_ml3_agent_smoke_unblocks_production"],
         "pending_item_ids": pending_ids,
         "resolved_item_ids": resolved_ids,
         **goal_snapshot,
@@ -408,6 +483,10 @@ def build_report(
             "items_without_resolution_command_exposure": resolution_command_missing,
             "upstream_ready_validation_only": upstream_ready_validation_only,
             "upstream_blocked": upstream_blocked,
+            "contract_packets_all_validated": packet_coverage["contract_packets_all_validated"],
+            "contract_packets_validated": packet_coverage["contract_packets_validated"],
+            "next_operator_publication_decision": packet_coverage["next_operator_publication_decision"],
+            "ml2_ml3_agent_smoke_unblocks_production": packet_coverage["ml2_ml3_agent_smoke_unblocks_production"],
             "goal_complete": goal_snapshot["goal_complete"],
             "completion_state": goal_snapshot["completion_state"],
             "goal_usable_required_evidence": goal_snapshot["goal_usable_required_evidence"],
@@ -454,6 +533,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--benchmark-unblock-queue", type=Path, default=DEFAULT_QUEUE)
     parser.add_argument("--bundle", type=Path, default=DEFAULT_BUNDLE)
     parser.add_argument("--consistency", type=Path, default=DEFAULT_CONSISTENCY)
+    parser.add_argument("--next-gate-authorization-packet", type=Path, default=DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET)
+    parser.add_argument("--next-operator-packet", type=Path, default=DEFAULT_NEXT_OPERATOR_PACKET)
+    parser.add_argument("--ml2-ml3-agent-smoke-go-no-go", type=Path, default=DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO)
     parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.json")
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.md")
     parser.add_argument("--report-id", default="20260604T_ml_benchmark_unblock_validation_status")
@@ -468,6 +550,9 @@ def main() -> int:
             queue_path=args.benchmark_unblock_queue,
             bundle_path=args.bundle,
             consistency_path=args.consistency,
+            next_gate_authorization_packet=args.next_gate_authorization_packet,
+            next_operator_packet=args.next_operator_packet,
+            ml2_ml3_agent_smoke_go_no_go=args.ml2_ml3_agent_smoke_go_no_go,
             environ=dict(os.environ),
         )
     except (ContractError, OSError, ValueError) as exc:
