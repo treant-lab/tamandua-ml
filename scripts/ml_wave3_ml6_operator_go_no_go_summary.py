@@ -29,7 +29,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260604T-ml-wave3-ml6-readiness-probe.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.json"
 
 
 def stable_sha256(value: Any) -> str:
@@ -364,9 +364,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wave1-acceptance-checklist", type=Path, default=DEFAULT_ACCEPTANCE)
     parser.add_argument("--wave3-ml6-readiness", type=Path, default=DEFAULT_READINESS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave3-ml6-operator-go-no-go-summary.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave3-ml6-operator-go-no-go-summary.md")
-    parser.add_argument("--report-id", default="20260604T_ml_wave3_ml6_operator_go_no_go_summary")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2145Z-ml-wave3-ml6-readiness-ml5-packets-go-no-go.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260620T2145Z-ml-wave3-ml6-readiness-ml5-packets-go-no-go.md")
+    parser.add_argument("--report-id", default="20260620T2145Z_ml_wave3_ml6_readiness_ml5_packets_go_no_go")
     return parser.parse_args()
 
 

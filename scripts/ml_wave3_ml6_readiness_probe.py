@@ -29,6 +29,7 @@ from validate_ml_contracts import (  # noqa: E402
     MODEL_CONTRACT_SCHEMA,
     VX_UNDERGROUND_INVENTORY_SCHEMA,
     WAVE2_ML1_READINESS_SCHEMA,
+    WAVE3_ML5_READINESS_SCHEMA,
     ContractError,
     validate_benchmark_report,
     validate_contract,
@@ -37,13 +38,15 @@ from validate_ml_contracts import (  # noqa: E402
     validate_model_contract,
     validate_vx_underground_inventory,
     validate_wave2_ml1_readiness,
+    validate_wave3_ml5_readiness,
 )
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_ML1_READINESS = DEFAULT_RUNS / "20260604T-ml-wave2-ml1-readiness-probe.json"
+DEFAULT_ML1_READINESS = DEFAULT_RUNS / "20260620T2055Z-ml-wave2-ml1-readiness-master-packets.json"
+DEFAULT_ML5_READINESS = DEFAULT_RUNS / "20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.json"
 DEFAULT_ML1_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml1.json"
 DEFAULT_MODEL_CONTRACT = DEFAULT_RUNS / "ml-prod-candidate-v1-model-contract.json"
 DEFAULT_MODEL_CARD = DEFAULT_RUNS / "ml-prod-candidate-v1-model-card.md"
@@ -295,6 +298,7 @@ def build_report(
     report_id: str,
     status_path: Path,
     ml1_readiness_path: Path,
+    ml5_readiness_path: Path,
     ml1_report: Path,
     model_contract: Path,
     model_card: Path,
@@ -317,12 +321,33 @@ def build_report(
             WAVE2_ML1_READINESS_SCHEMA,
             validate_wave2_ml1_readiness,
         ),
+        (
+            "wave3_ml5_readiness_valid",
+            "wave3_ml5_readiness_validation",
+            ml5_readiness_path,
+            WAVE3_ML5_READINESS_SCHEMA,
+            validate_wave3_ml5_readiness,
+        ),
     ]:
         passed, detail, mode = validate_artifact(path, schema, validator)
         source_validations[source_key] = mode
         add_check(checks, name, passed, detail)
         if not passed:
             blockers.append(name)
+
+    ml5_ready = False
+    if ml5_readiness_path.exists():
+        try:
+            ml5_readiness = json.loads(ml5_readiness_path.read_text(encoding="utf-8"))
+            ml5_ready = bool(ml5_readiness.get("ready_for_ml5_pipeline_replay"))
+            ml5_detail = str(ml5_readiness.get("blockers", []))
+        except (OSError, json.JSONDecodeError) as exc:
+            ml5_detail = str(exc)
+    else:
+        ml5_detail = f"missing: {ml5_readiness_path}"
+    add_check(checks, "wave3_ml5_ready_for_pipeline_replay", ml5_ready, ml5_detail)
+    if not ml5_ready:
+        blockers.append("wave3_ml5_readiness_blocked")
 
     ml1_ready = False
     ml1_guard_proof_mismatch_count = 0
@@ -361,7 +386,7 @@ def build_report(
     )
     if not ml1_lab_guards_unset:
         blockers.append("wave2_ml1_lab_execution_guards_set")
-    goal_snapshot = goal_snapshot_from_readiness(ml1_readiness_path)
+    goal_snapshot = goal_snapshot_from_readiness(ml5_readiness_path)
 
     ml1_exists = ml1_report.exists()
     add_check(checks, "ml1_benchmark_report_present", ml1_exists, str(ml1_report))
@@ -478,6 +503,7 @@ def build_report(
         "configuration": {
             "status_ref": str(status_path),
             "wave2_ml1_readiness_ref": str(ml1_readiness_path),
+            "wave3_ml5_readiness_ref": str(ml5_readiness_path),
             "ml1_report": str(ml1_report),
             "model_contract": str(model_contract),
             "model_card": str(model_card),
@@ -490,6 +516,8 @@ def build_report(
             "execution_status_validation": source_validations["execution_status_validation"],
             "wave2_ml1_readiness": str(ml1_readiness_path),
             "wave2_ml1_readiness_validation": source_validations["wave2_ml1_readiness_validation"],
+            "wave3_ml5_readiness": str(ml5_readiness_path),
+            "wave3_ml5_readiness_validation": source_validations["wave3_ml5_readiness_validation"],
             "ml1_report": str(ml1_report),
             "ml1_report_validation": ml1_report_validation,
             "ml1_model_contract": str(model_contract),
@@ -500,6 +528,7 @@ def build_report(
             "holdout_outcomes": str(holdout_outcomes),
             "source_status_summary": {
                 **goal_snapshot,
+                "wave3_ml5_ready_for_pipeline_replay": ml5_ready,
                 "wave2_ml1_ready_for_candidate": ml1_ready,
                 "wave2_ml1_lab_guard_proof_mismatch_count": ml1_guard_proof_mismatch_count,
                 "wave2_ml1_ml_lab_standby_guards_unset": ml1_lab_guards_unset,
@@ -590,15 +619,16 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
     parser.add_argument("--ml1-readiness", type=Path, default=DEFAULT_ML1_READINESS)
+    parser.add_argument("--ml5-readiness", type=Path, default=DEFAULT_ML5_READINESS)
     parser.add_argument("--ml1-report", type=Path, default=DEFAULT_ML1_REPORT)
     parser.add_argument("--model-contract", type=Path, default=DEFAULT_MODEL_CONTRACT)
     parser.add_argument("--model-card", type=Path, default=DEFAULT_MODEL_CARD)
     parser.add_argument("--vx-inventory", type=Path, default=DEFAULT_VX_INVENTORY)
     parser.add_argument("--holdout-outcomes", type=Path, default=DEFAULT_HOLDOUT_OUTCOMES)
     parser.add_argument("--launcher", type=Path, default=DEFAULT_LAUNCHER)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave3-ml6-readiness-probe.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave3-ml6-readiness-probe.md")
-    parser.add_argument("--report-id", default="20260604T_ml_wave3_ml6_readiness_probe")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.md")
+    parser.add_argument("--report-id", default="20260620T2135Z_ml_wave3_ml6_readiness_ml5_packets")
     return parser.parse_args()
 
 
@@ -608,6 +638,7 @@ def main() -> int:
         report_id=args.report_id,
         status_path=args.status,
         ml1_readiness_path=args.ml1_readiness,
+        ml5_readiness_path=args.ml5_readiness,
         ml1_report=args.ml1_report,
         model_contract=args.model_contract,
         model_card=args.model_card,
