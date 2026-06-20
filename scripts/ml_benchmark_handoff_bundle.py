@@ -76,8 +76,10 @@ def lane_filename(lane_id: str, title: str) -> str:
     return f"{lane_id.lower()}-{slug}.md"
 
 
-def remove_stale_handoffs(output_dir: Path) -> None:
+def remove_stale_handoffs(output_dir: Path, keep_names: set[str]) -> None:
     for path in output_dir.glob("ml-*.md"):
+        if path.name in keep_names:
+            continue
         if path.is_file():
             path.unlink()
 
@@ -213,7 +215,8 @@ def build_bundle(*, report_id: str, matrix_path: Path, output_dir: Path) -> dict
         matrix_source_summary = {}
     goal_snapshot = {field: matrix_source_summary[field] for field in GOAL_STATUS_FIELDS if field in matrix_source_summary}
     output_dir.mkdir(parents=True, exist_ok=True)
-    remove_stale_handoffs(output_dir)
+    expected_filenames = {lane_filename(lane["lane_id"], lane["title"]) for lane in matrix["lanes"]}
+    remove_stale_handoffs(output_dir, expected_filenames)
 
     lane_files: list[dict[str, Any]] = []
     for lane in matrix["lanes"]:

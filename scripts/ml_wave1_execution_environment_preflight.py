@@ -171,9 +171,8 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
             "passed": checklist_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
             and checklist_summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
             and checklist_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-            and checklist_summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-            and checklist_summary["wave1_acceptance_intake_transcript_contract_valid"] is False
-            and checklist_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False,
+            and checklist_summary["goal_complete"] is False
+            and checklist_summary["next_unproven_requirement_id"] == "wave1_governed_acquisition",
             "detail": json.dumps(
                 {
                     "wave1_pre_execution_transcript_contract_validation_before_run": checklist_summary[
@@ -194,6 +193,8 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
                     "wave1_transcript_contract_valid_for_manifest_publish": checklist_summary[
                         "wave1_transcript_contract_valid_for_manifest_publish"
                     ],
+                    "goal_complete": checklist_summary["goal_complete"],
+                    "next_unproven_requirement": checklist_summary["next_unproven_requirement_id"],
                 },
                 sort_keys=True,
             ),

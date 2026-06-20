@@ -89,6 +89,33 @@ def test_build_contract_manifest_validates_dataset_contract(tmp_path: Path) -> N
     assert any("/validation/" in sample["storage_ref"] for sample in manifest["samples"])
 
 
+def test_build_contract_manifest_preserves_virusshare_source(tmp_path: Path) -> None:
+    payload = production_manifest()
+    payload["splits"]["train"][0]["source"] = "virusshare"
+    payload["splits"]["train"][0]["tags"] = ["virusshare", "archive_00400"]
+    source_path = tmp_path / "production" / "manifest.json"
+    output_path = tmp_path / "published.json"
+    source_path.parent.mkdir(parents=True)
+    source_path.write_text(json.dumps(payload), encoding="utf-8")
+
+    manifest = build_contract_manifest(
+        payload,
+        source_manifest_path=source_path,
+        output_path=output_path,
+        dataset_id="ml-prod-candidate-v1",
+        git_commit="workspace",
+        created_by="test",
+    )
+
+    validate_dataset_manifest(manifest, Path("memory://published.json"))
+    sources = {source["source_id"]: source for source in manifest["sources"]}
+    samples = {sample["sha256"]: sample for sample in manifest["samples"]}
+    assert "virusshare_production" in sources
+    assert sources["virusshare_production"]["source_type"] == "virusshare"
+    assert samples["a" * 64]["source_id"] == "virusshare_production"
+    assert samples["a" * 64]["label_source"] == "other"
+
+
 def test_publish_dataset_manifest_cli_writes_output(tmp_path: Path, monkeypatch) -> None:
     source_path = tmp_path / "production" / "manifest.json"
     output_path = tmp_path / "published.json"

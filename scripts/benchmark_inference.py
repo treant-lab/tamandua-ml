@@ -26,24 +26,30 @@ Usage:
     python scripts/benchmark_inference.py --pytorch-model models/ --onnx-model models/malware_smell.onnx --iterations 50
 """
 
+from __future__ import annotations
+
 import argparse
+import hashlib
+import json
 import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Any
 
 import numpy as np
-import torch
-import structlog
 
 # Add project root to path
 project_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(project_root))
 
-from src.models.malware_smell import MalwareSMELLModel
-from src.inference.onnx_runtime import ONNXRuntimeEngine
+try:
+    import structlog
 
-logger = structlog.get_logger()
+    logger = structlog.get_logger()
+except ImportError:
+    import logging
+
+    logger = logging.getLogger("benchmark_inference")
 
 
 class InferenceBenchmark:
@@ -77,8 +83,10 @@ class InferenceBenchmark:
         self.onnx_engine_cuda = None
         self.onnx_engine_tensorrt = None
 
-    def load_pytorch_model(self, device: str = "cpu") -> MalwareSMELLModel:
+    def load_pytorch_model(self, device: str = "cpu") -> Any:
         """Load PyTorch model."""
+        from src.models.malware_smell import MalwareSMELLModel
+
         logger.info(f"Loading PyTorch model on {device}")
 
         model = MalwareSMELLModel(
@@ -96,8 +104,10 @@ class InferenceBenchmark:
 
         return model
 
-    def load_onnx_engine(self, providers: List[str]) -> ONNXRuntimeEngine:
+    def load_onnx_engine(self, providers: List[str]) -> Any:
         """Load ONNX Runtime engine with specified providers."""
+        from src.inference.onnx_runtime import ONNXRuntimeEngine
+
         logger.info(f"Loading ONNX Runtime with providers: {providers}")
 
         engine = ONNXRuntimeEngine(
@@ -132,6 +142,8 @@ class InferenceBenchmark:
                 self.pytorch_model_cpu = self.load_pytorch_model("cpu")
             model = self.pytorch_model_cpu
         else:
+            import torch
+
             if not torch.cuda.is_available():
                 logger.warning("CUDA not available, skipping")
                 return {"error": "CUDA not available"}
@@ -347,6 +359,8 @@ class InferenceBenchmark:
         )
 
         # Benchmark PyTorch CUDA (if available)
+        import torch
+
         if torch.cuda.is_available():
             logger.info("\n" + "=" * 80)
             logger.info("Benchmarking PyTorch (CUDA)")
@@ -402,6 +416,80 @@ class InferenceBenchmark:
             all_results["accuracy_comparison"] = self.compare_accuracy()
 
         return all_results
+
+
+def parse_batch_sizes(value: str) -> List[int]:
+    """Parse and validate comma-separated benchmark batch sizes."""
+    try:
+        batch_sizes = [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("--batch-sizes must contain only integers") from exc
+    if not batch_sizes:
+        raise argparse.ArgumentTypeError("--batch-sizes must include at least one value")
+    if any(batch_size <= 0 for batch_size in batch_sizes):
+        raise argparse.ArgumentTypeError("--batch-sizes values must be positive")
+    return batch_sizes
+
+
+def synthetic_parity_inputs() -> List[Dict[str, Any]]:
+    """Describe deterministic non-malware parity inputs without storing bytes."""
+    fixtures = [
+        ("empty", b""),
+        ("pe_like_header", b"MZ" + bytes(range(64)) + b"PE\0\0"),
+        ("high_entropy_seeded", _deterministic_bytes(b"benchmark-inference-high-entropy", 4096)),
+        ("alternating_pattern", bytes([0x00, 0xFF]) * 1024),
+        ("script_like_text", b"#!/bin/sh\necho tamandua synthetic benchmark fixture\n"),
+    ]
+    return [
+        {
+            "sample_id": sample_id,
+            "size_bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "source": "synthetic://tamandua/benchmark-inference-parity",
+        }
+        for sample_id, data in fixtures
+    ]
+
+
+def _deterministic_bytes(seed: bytes, size: int) -> bytes:
+    output = bytearray()
+    counter = 0
+    while len(output) < size:
+        output.extend(hashlib.sha256(seed + counter.to_bytes(4, "big")).digest())
+        counter += 1
+    return bytes(output[:size])
+
+
+def build_dry_run_contract_report(args: argparse.Namespace, batch_sizes: List[int]) -> Dict[str, Any]:
+    """Build a smoke/parity readiness report without loading model runtimes."""
+    return {
+        "api_version": "tamandua.io/inference-benchmark-contract/v1",
+        "kind": "InferenceBenchmarkContract",
+        "subject": {
+            "pytorch_model": args.pytorch_model,
+            "onnx_model": args.onnx_model,
+            "image_size": args.image_size,
+        },
+        "execution": {
+            "status": "not_run",
+            "reason": "Dry-run contract mode does not import PyTorch, load ONNX Runtime, or read raw samples.",
+            "batch_sizes": batch_sizes,
+            "iterations": args.iterations,
+            "accuracy_check": not args.no_accuracy_check,
+        },
+        "planned_backends": [
+            "pytorch_cpu",
+            "pytorch_cuda_if_available",
+            "onnx_cpu",
+            "onnx_cuda_if_available",
+            "onnx_tensorrt_if_available",
+        ],
+        "parity_fixture_inputs": synthetic_parity_inputs(),
+        "claim_boundary": (
+            "Contract dry run only. Validates benchmark parameters and synthetic parity fixture metadata; "
+            "does not execute inference or support performance, accuracy, or parity claims."
+        ),
+    }
 
 
 def print_summary(results: Dict[str, Any]):
@@ -512,11 +600,27 @@ def main():
         type=str,
         help="Output JSON file for results",
     )
+    parser.add_argument(
+        "--dry-run-contract",
+        action="store_true",
+        help="Emit benchmark/parity contract metadata without loading runtimes or model artifacts",
+    )
 
     args = parser.parse_args()
 
     # Parse batch sizes
-    batch_sizes = [int(x.strip()) for x in args.batch_sizes.split(",")]
+    batch_sizes = parse_batch_sizes(args.batch_sizes)
+
+    if args.dry_run_contract:
+        results = build_dry_run_contract_report(args, batch_sizes)
+        if args.output:
+            output_path = Path(args.output)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+            print(f"Dry-run contract saved to: {output_path}")
+        else:
+            print(json.dumps(results, indent=2))
+        return 0
 
     # Create benchmark
     benchmark = InferenceBenchmark(
@@ -537,8 +641,6 @@ def main():
 
     # Save results to file if requested
     if args.output:
-        import json
-
         output_path = Path(args.output)
         output_path.parent.mkdir(parents=True, exist_ok=True)
 

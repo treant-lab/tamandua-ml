@@ -776,6 +776,6 @@ After acquiring the dataset:
 ## Support
 
 For issues or questions:
-- GitHub Issues: https://github.com/your-org/tamandua/issues
+- GitHub Issues: https://github.com/treant-lab/tamandua-ml/issues
 - Documentation: https://tamandua-docs.readthedocs.io
 - Slack: #tamandua-ml

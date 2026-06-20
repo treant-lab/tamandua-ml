@@ -25,6 +25,8 @@ from ml_execution_plan import (
     render_wave_1_manifest_publish_launcher,
     render_wave_1_post_acquisition_refresh_launcher,
     render_wave_1_real_acquisition_launcher,
+    render_wave_1_virusshare_fallback_acquisition_launcher,
+    render_wave_1_virusshare_fallback_readiness_launcher,
     render_wave_2_ml1_candidate_launcher,
     render_wave_2_ml2_ml3_parity_launcher,
     render_wave_2_ml4_service_launcher,
@@ -89,9 +91,17 @@ def test_build_plan_contains_parallel_ml_waves() -> None:
     assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1" in ml_data[
         "required_artifacts"
     ]
+    assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1" in ml_data[
+        "required_artifacts"
+    ]
+    assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_readiness_launcher.ps1" in ml_data[
+        "required_artifacts"
+    ]
     assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_post_acquisition_refresh_launcher.ps1" in ml_data["required_artifacts"]
     assert any("wave_1_post_acquisition_refresh_launcher.ps1" in command for command in ml_data["safe_commands"])
     assert any("wave_1_real_acquisition_launcher.ps1" in command for command in ml_data["safe_commands"])
+    assert any("wave_1_virusshare_fallback_acquisition_launcher.ps1" in command for command in ml_data["safe_commands"])
+    assert any("wave_1_virusshare_fallback_readiness_launcher.ps1" in command for command in ml_data["safe_commands"])
     assert any("--dry-run-plan" in command and "--resume" in command for command in ml_data["safe_commands"])
     assert not any("download_production_dataset.py" in command and "--dry-run-plan" not in command for command in ml_data["safe_commands"])
     assert len(ml_data["safe_command_fingerprints"]) == len(ml_data["safe_commands"])
@@ -400,6 +410,24 @@ def test_execution_plan_validator_rejects_acquisition_launcher_missing_guarded_r
         raise AssertionError("expected missing guarded-run command packet validation to fail validation")
 
 
+def test_execution_plan_validator_rejects_prelab_missing_virusshare_packet_check(tmp_path: Path) -> None:
+    plan = build_plan(environ={})
+    plan_path = tmp_path / "ml-execution-plan.json"
+    handoff_dir = tmp_path / "ml-execution-plan.json.handoff"
+    write_handoff(plan, handoff_dir)
+    launcher = handoff_dir / "ml_prelab_validation_launcher.ps1"
+    original = launcher.read_text(encoding="utf-8")
+    required_snippet = "ml_virusshare_fallback_command_packet_check.py"
+    launcher.write_text(original.replace(required_snippet, "removed_virusshare_packet_check.py"), encoding="utf-8")
+
+    try:
+        validate_execution_plan(plan, plan_path)
+    except ContractError as exc:
+        assert "ml_virusshare_fallback_command_packet_check.py" in str(exc)
+    else:
+        raise AssertionError("expected missing VirusShare fallback command packet check to fail validation")
+
+
 def test_execution_plan_validator_rejects_acquisition_launcher_missing_packet_command_match(tmp_path: Path) -> None:
     plan = build_plan(environ={})
     plan_path = tmp_path / "ml-execution-plan.json"
@@ -600,6 +628,7 @@ def test_wave_1_handoff_keeps_vx_inventory_only() -> None:
     assert "TAMANDUA_ML_DATA_ROOT" in handoff
     assert "Approved launcher path:" in handoff
     assert "wave_1_real_acquisition_launcher.ps1" in handoff
+    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute" in handoff
     assert "wave_1_manifest_publish_launcher.ps1 -Execute" in handoff
     assert handoff.count("wave_1_post_acquisition_refresh_launcher.ps1") >= 2
     assert "Underlying commands for lab debugging only:" in handoff
@@ -644,6 +673,8 @@ def test_write_handoff_materializes_wave_files(tmp_path: Path) -> None:
     assert (tmp_path / "wave_1_handoff.md").exists()
     assert (tmp_path / "wave_1_preflight.ps1").exists()
     assert (tmp_path / "wave_1_real_acquisition_launcher.ps1").exists()
+    assert (tmp_path / "wave_1_virusshare_fallback_acquisition_launcher.ps1").exists()
+    assert (tmp_path / "wave_1_virusshare_fallback_readiness_launcher.ps1").exists()
     assert (tmp_path / "wave_1_post_acquisition_refresh_launcher.ps1").exists()
     assert (tmp_path / "wave_1_manifest_publish_launcher.ps1").exists()
     assert (tmp_path / "wave_2_ml1_candidate_launcher.ps1").exists()
@@ -659,6 +690,8 @@ def test_write_handoff_materializes_wave_files(tmp_path: Path) -> None:
     assert "production validation pending" in readme
     assert "Wave 1 Operator Sequence" in readme
     assert "20260604T-ml-wave1-guarded-run-command-packet.json" in readme
+    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1" in readme
+    assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in readme
     assert "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" in readme
     assert "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'" in readme
     assert "wave_1_post_acquisition_refresh_launcher.ps1" in readme
@@ -739,6 +772,74 @@ def test_wave_1_real_acquisition_launcher_writes_transcript() -> None:
     assert "New-Object System.Text.UTF8Encoding -ArgumentList $false" in launcher
     assert "[System.IO.File]::WriteAllText($transcriptPath" in launcher
     assert "ConvertTo-Json -Depth 20" in launcher
+    assert "--wave1-acquisition-transcript $transcriptRef" in launcher
+
+
+def test_wave_1_virusshare_fallback_readiness_launcher_is_no_execution() -> None:
+    launcher = render_wave_1_virusshare_fallback_readiness_launcher()
+
+    assert "VirusShare fallback readiness launcher is no-execution" in launcher
+    assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION" in launcher
+    assert "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD" in launcher
+    assert "TAMANDUA_ALLOW_ML_METADATA_PROBE" in launcher
+    assert "ml_virusshare_fallback_readiness_probe.py" in launcher
+    assert "ml_virusshare_fallback_command_packet_check.py" in launcher
+    assert "ml_virusshare_fallback_transition_audit.py" in launcher
+    assert "20260618T-ml-virusshare-fallback-command-packet.json" in launcher
+    assert "20260618T-ml-virusshare-fallback-command-packet-check.json" in launcher
+    assert "20260618T-ml-virusshare-fallback-transition-audit.json" in launcher
+    assert "ready_for_guarded_virusshare_fallback=" in launcher
+    assert "ready_for_manifest_publish_after_fallback=" in launcher
+    assert "transition_blockers=" in launcher
+    assert "Operator commands from packet:" in launcher
+    assert "Start-Process" not in launcher
+    assert "download_production_dataset.py --output" not in launcher
+
+
+def test_wave_1_virusshare_fallback_acquisition_launcher_is_guarded_and_writes_transcript() -> None:
+    launcher = render_wave_1_virusshare_fallback_acquisition_launcher()
+
+    assert "Validation-only mode. Real VirusShare fallback acquisition was not executed." in launcher
+    assert_launcher_prints_guard_set_and_cleanup(launcher, "TAMANDUA_ALLOW_ML_REAL_ACQUISITION")
+    assert "VIRUSSHARE_API_KEY" in launcher
+    assert "Do not pass it on the command line." in launcher
+    assert "--virusshare-api-key" in launcher
+    assert "VirusShare fallback command must not inline VIRUSSHARE_API_KEY" in launcher
+    assert "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD" in launcher
+    assert "TAMANDUA_ALLOW_ML_METADATA_PROBE" in launcher
+    assert "20260618T-ml-virusshare-fallback-command-packet.json" in launcher
+    assert "$command = [string]$packet.operator_commands.execute_command" in launcher
+    assert "--use-virusshare-fallback" in launcher
+    assert "--virusshare-archive-range 00400 00410" in launcher
+    assert "--virusshare-count-per-archive 1000" in launcher
+    assert "--vx-inventory docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json" in launcher
+    assert "$packet.execution_policy.requires_real_acquisition_guard" in launcher
+    assert "$packet.execution_policy.requires_vx_download_guard_unset" in launcher
+    assert "$packet.execution_policy.raw_malware_must_remain_outside_git" in launcher
+    assert "ml_virusshare_fallback_readiness_probe.py" in launcher
+    assert "ml_virusshare_fallback_command_packet_check.py" in launcher
+    assert "$readiness.source_status_summary.ready_for_guarded_virusshare_fallback" in launcher
+    assert "$readiness.source_status_summary.blockers" in launcher
+    assert "$packetCheck.source_status_summary.passed" in launcher
+    assert "$readiness.ready_for_guarded_virusshare_fallback" not in launcher
+    assert "$packetCheck.passed" not in launcher
+    assert "VirusShare fallback readiness is not green; refusing real fallback acquisition." in launcher
+    assert "VirusShare fallback command packet check is not passed; refusing real fallback acquisition." in launcher
+    assert "$rawLogRoot = Join-Path $resolvedDataRoot 'logs\\wave1-virusshare'" in launcher
+    assert "20260604T-ml-wave1-virusshare-fallback.raw.stdout.txt" in launcher
+    assert "20260604T-ml-wave1-virusshare-fallback.raw.stderr.txt" in launcher
+    assert "$acquisitionProcess = Start-Process -FilePath 'powershell' -ArgumentList @('-NoProfile', '-Command', $command) -RedirectStandardOutput $rawStdoutPath -RedirectStandardError $rawStderrPath -Wait -PassThru" in launcher
+    assert "20260604T-ml-wave1-real-acquisition.stdout.txt" in launcher
+    assert "20260604T-ml-wave1-real-acquisition.stderr.txt" in launcher
+    assert "20260604T-ml-wave1-real-acquisition-transcript.json" in launcher
+    assert "$launcherRef = 'docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_virusshare_fallback_acquisition_launcher.ps1'" in launcher
+    assert "$transcript.guarded_run_command_packet_ref = $fallbackPacketRef" not in launcher
+    assert "guarded_run_command_packet_ref = $fallbackPacketRef" in launcher
+    assert "guarded_run_command_packet_sha256 = $fallbackPacketSha256" in launcher
+    assert "created_by = 'wave_1_virusshare_fallback_acquisition_launcher'" in launcher
+    assert "sanitization_rules_sha256 = $sanitizationRulesSha256" in launcher
+    assert "vx_inventory_metadata_only = $true" in launcher
+    assert "vx_samples_in_training_splits = $false" in launcher
     assert "--wave1-acquisition-transcript $transcriptRef" in launcher
 
 
@@ -987,13 +1088,17 @@ def test_ml_readiness_refresh_launcher_is_no_execution_refresh_only() -> None:
 def test_ml_benchmark_refresh_launcher_is_no_execution_coordination_refresh_only() -> None:
     launcher = render_ml_benchmark_refresh_launcher()
 
-    assert "Refreshing ML benchmark coordination evidence without acquisition, publication, training, inference, benchmarks, or live services." in launcher
+    assert "Refreshing ML benchmark coordination evidence without acquisition, publication, training, inference, benchmarks, or mirror push." in launcher
     assert "ml_benchmark_execution_matrix.py" in launcher
     assert "ml_benchmark_handoff_bundle.py" in launcher
     assert "ml_benchmark_unblock_validation_status.py" in launcher
     assert "ml_benchmark_lane_rollup.py" in launcher
     assert "ml_benchmark_critical_path.py" in launcher
+    assert "ml_mirror_publication_audit.py" in launcher
+    assert "server_frontend_publication_audit.py" in launcher
     assert "--ml-benchmark-critical-path-handoff-consistency docs\\benchmarks\\runs\\20260604T-ml-benchmark-critical-path-handoff-consistency.json" in launcher
+    assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260618T-ml-mirror-publication-audit.json" in launcher
+    assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260619T-server-frontend-publication-audit.json" in launcher
     assert "-Execute" not in launcher
     assert "TAMANDUA_ALLOW_ML_TRAINING" not in launcher
     assert "download_production_dataset.py" not in launcher
@@ -1030,6 +1135,8 @@ def test_ml_prelab_validation_launcher_runs_only_no_execution_sweeps() -> None:
     assert "ml_wave1_operator_go_no_go_summary.py" in launcher
     assert "ml_wave3_ml6_operator_go_no_go_summary.py" in launcher
     assert "ml_prelab_contract_coverage.py" in launcher
+    assert "ml_mirror_publication_audit.py" in launcher
+    assert "server_frontend_publication_audit.py" in launcher
     assert "run_ml_next_action.py" in launcher
     assert "tools\\detection_validation\\ml_public_claims_guard.py" in launcher
     assert "20260604T-ml-prelab-next-action-validation.run.json" in launcher
@@ -1041,6 +1148,8 @@ def test_ml_prelab_validation_launcher_runs_only_no_execution_sweeps() -> None:
     assert "--acquisition-dry-run docs\\benchmarks\\runs\\ml-prod-candidate-v1-acquisition-dry-run.json" in launcher
     assert "--vx-underground-inventory docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json" in launcher
     assert "--ml-prelab-contract-coverage docs\\benchmarks\\runs\\20260604T-ml-prelab-contract-coverage.json" in launcher
+    assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260618T-ml-mirror-publication-audit.json" in launcher
+    assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260619T-server-frontend-publication-audit.json" in launcher
     assert "--ml-goal-snapshot docs\\benchmarks\\runs\\20260604T-ml-goal-snapshot.json" in launcher
     assert "--ml-next-gate-authorization-packet docs\\benchmarks\\runs\\20260604T-ml-next-gate-authorization-packet.json" in launcher
     assert "--dataset-manifest-publish-probe docs\\benchmarks\\runs\\20260604T-ml-dataset-manifest-publish-probe.json" in launcher

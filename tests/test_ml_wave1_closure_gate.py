@@ -39,16 +39,16 @@ def test_build_gate_is_open_until_manifest_and_ml1_ready() -> None:
     assert report["vx_policy"]["vx_samples_in_training_splits"] is False
     assert report["source"]["source_status_summary"]["post_acquisition_expected_vx_policy_valid"] is True
     assert report["summary"]["post_acquisition_expected_vx_policy_valid"] is True
-    assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_validation_before_run"] == "missing"
+    assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_validation_before_run"] == "failed"
     assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_valid_before_run"] is False
-    assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source"]["source_status_summary"]["intake_transcript_contract_validation"] == "missing"
+    assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_missing_before_run"] is False
+    assert report["source"]["source_status_summary"]["intake_transcript_contract_validation"] == "failed"
     assert report["source"]["source_status_summary"]["intake_transcript_contract_valid"] is False
     assert report["source"]["source_status_summary"]["transcript_contract_valid_for_manifest_publish"] is False
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "failed"
     assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
     assert report["source"]["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["source"]["source_status_summary"]["next_required_action"] == report["next_required_action"]

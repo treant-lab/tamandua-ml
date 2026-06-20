@@ -40,6 +40,12 @@ LISTING_URL = "https://vx-underground.org/Samples/InTheWild%20Collection/Downloa
 USER_AGENT = "TamanduaML-DatasetInventory/1.0"
 ARCHIVE_RE = re.compile(r"InTheWild\.(?P<release>\d{4})\.7z", re.IGNORECASE)
 DOWNLOAD_GUARD_ENV = "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD"
+HOLDOUT_ROLE = "holdout_metadata_only"
+SAFE_OPERATOR_RECHECK_COMMAND = (
+    "python apps\\tamandua_ml\\scripts\\acquire_vx_underground.py "
+    "--output docs\\benchmarks\\runs\\20260604T-vx-inventory-smoke "
+    "--inventory-out docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json"
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -172,10 +178,13 @@ class VxUndergroundAcquirer:
                 "listing_url": LISTING_URL,
                 "archive_downloaded": False,
                 "inventory_role": "holdout_candidate",
+                "holdout_role": HOLDOUT_ROLE,
                 "used_in_training": False,
                 "raw_archives_in_repo": False,
                 "archive_extraction_performed": False,
                 "endpoint_exposed": False,
+                "downloads_require_guard_env": DOWNLOAD_GUARD_ENV,
+                "operator_next_command": SAFE_OPERATOR_RECHECK_COMMAND,
                 "claim_boundary": (
                     "Inventory metadata only. It does not download, extract, execute, classify, "
                     "or train on malware samples, and VX samples are not included in "

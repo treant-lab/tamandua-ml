@@ -320,7 +320,7 @@ See `DATASET_ACQUISITION.md` section "Troubleshooting" for:
 - Documentation: `docs/DATASET_ACQUISITION.md`
 - Quick Start: `docs/DATASET_QUICKSTART.md`
 - Script Reference: `scripts/README.md`
-- GitHub Issues: https://github.com/your-org/tamandua/issues
+- GitHub Issues: https://github.com/treant-lab/tamandua-ml/issues
 
 ## License
 

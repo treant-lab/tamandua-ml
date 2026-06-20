@@ -11,7 +11,7 @@ sys.path.insert(0, str(SCRIPTS))
 import ml_wave1_operator_handoff_index as handoff_index  # noqa: E402
 
 
-def test_build_index_marks_current_operator_handoff_safe() -> None:
+def test_build_index_marks_current_operator_handoff_blocked_until_real_acquisition() -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
 
     report = handoff_index.build_index(
@@ -30,6 +30,7 @@ def test_build_index_marks_current_operator_handoff_safe() -> None:
 
     assert report["safe_for_operator"] is True
     assert report["blockers"] == []
+    assert "post_run_receipts_not_waiting_for_real_evidence" not in report["blockers"]
     assert report["summary"]["first_unblock_id"] == "ml-unblock-001"
     assert report["summary"]["first_unblock_target"] == "ml_data_governed_acquisition"
     assert report["summary"]["intake_ready_for_post_acquisition_refresh"] is False
@@ -139,11 +140,12 @@ def test_build_index_marks_current_operator_handoff_safe() -> None:
     assert report["transcript_capture_contract"]["output_path"].endswith("20260604T-ml-wave1-real-acquisition-transcript.json")
     assert report["transcript_capture_contract"]["hash_verification"]["required_file_hash_fields"] == [
         "guarded_run_command_packet_sha256",
+        "launcher_sha256",
         "stderr_sha256",
         "stdout_sha256",
     ]
     assert report["source_status_summary"]["transcript_capture_contract_ready"] is True
-    assert report["source_status_summary"]["transcript_capture_hash_command_count"] == 5
+    assert report["source_status_summary"]["transcript_capture_hash_command_count"] == 6
     assert report["source_status_summary"]["transcript_capture_log_policy_sanitized"] is True
     assert report["source_status_summary"]["transcript_capture_hashes_cover_sanitized_logs"] is True
     assert report["transcript_capture_contract"]["capture_helper"]["shell"] == "powershell"

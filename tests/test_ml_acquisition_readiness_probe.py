@@ -94,6 +94,8 @@ def test_acquisition_readiness_passes_for_external_data_root(tmp_path: Path, mon
         dry_run_path=dry_run,
         vx_inventory_path=vx_inventory,
         status_path=status,
+        real_acquisition_transcript_path=tmp_path / "absent-real-acquisition-transcript.json",
+        canonical_dataset_manifest_path=tmp_path / "absent-canonical-dataset-manifest.json",
         min_free_gib=0,
         report_id="test_readiness",
     )

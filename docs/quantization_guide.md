@@ -450,6 +450,6 @@ metrics.print_summary()
 ## Support
 
 For issues or questions:
-- GitHub Issues: https://github.com/your-org/tamandua/issues
-- Documentation: https://tamandua.readthedocs.io/quantization
+- GitHub Issues: https://github.com/treant-lab/tamandua-ml/issues
+- Documentation: https://docs.treantlab.org/quantization
 - Email: contato@treantlab.org

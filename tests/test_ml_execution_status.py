@@ -32,7 +32,7 @@ def test_status_accepts_external_data_root_for_wave_1(tmp_path: Path) -> None:
 
     status = build_status(
         handoff_dir=tmp_path,
-        environ={"TAMANDUA_ML_DATA_ROOT": str(external_root)},
+        environ={"TAMANDUA_ML_DATA_ROOT": str(external_root), "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key"},
     )
 
     wave_1 = next(wave for wave in status["waves"] if wave["wave"] == 1)
@@ -47,7 +47,7 @@ def test_status_emits_next_actions_for_ready_package_and_missing_env(tmp_path: P
 
     status = build_status(
         handoff_dir=tmp_path,
-        environ={"TAMANDUA_ML_DATA_ROOT": str(external_root)},
+        environ={"TAMANDUA_ML_DATA_ROOT": str(external_root), "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key"},
     )
 
     launch_action = next(action for action in status["next_actions"] if action["action_type"] == "launch_package")
@@ -131,12 +131,17 @@ def test_status_lists_required_launchers_per_wave(tmp_path: Path) -> None:
 
     status = build_status(
         handoff_dir=tmp_path,
-        environ={"TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data")},
+        environ={"TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data"), "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key"},
     )
 
+    wave_1 = next(wave for wave in status["waves"] if wave["wave"] == 1)
     wave_2 = next(wave for wave in status["waves"] if wave["wave"] == 2)
+    wave_1_launcher_names = {launcher["name"] for launcher in wave_1["handoff"]["required_launchers"]}
     launcher_names = {launcher["name"] for launcher in wave_2["handoff"]["required_launchers"]}
 
+    assert "wave_1_real_acquisition_launcher.ps1" in wave_1_launcher_names
+    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1" in wave_1_launcher_names
+    assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in wave_1_launcher_names
     assert "wave_2_ml1_candidate_launcher.ps1" in launcher_names
     assert "wave_2_ml2_ml3_parity_launcher.ps1" in launcher_names
     assert "wave_2_ml4_service_launcher.ps1" in launcher_names

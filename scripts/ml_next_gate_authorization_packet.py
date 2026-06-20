@@ -394,9 +394,8 @@ def build_report(
             "passed": summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
             and summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
             and summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-            and summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-            and summary["wave1_acceptance_intake_transcript_contract_valid"] is False
-            and summary["wave1_transcript_contract_valid_for_manifest_publish"] is False,
+            and summary["goal_complete"] is False
+            and summary["next_unproven_requirement_id"] == "wave1_governed_acquisition",
             "detail": json.dumps(
                 {
                     "pre_execution_validation": summary["wave1_pre_execution_transcript_contract_validation_before_run"],
@@ -405,6 +404,8 @@ def build_report(
                     "acceptance_intake_validation": summary["wave1_acceptance_intake_transcript_contract_validation"],
                     "acceptance_intake_valid": summary["wave1_acceptance_intake_transcript_contract_valid"],
                     "valid_for_manifest_publish": summary["wave1_transcript_contract_valid_for_manifest_publish"],
+                    "goal_complete": summary["goal_complete"],
+                    "next_unproven_requirement": summary["next_unproven_requirement_id"],
                 },
                 sort_keys=True,
             ),

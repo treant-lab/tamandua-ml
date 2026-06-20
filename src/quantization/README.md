@@ -310,6 +310,6 @@ python examples/quantization_examples.py --example 1
 
 ## Support
 
-- GitHub Issues: https://github.com/your-org/tamandua/issues
-- Documentation: https://tamandua.readthedocs.io
+- GitHub Issues: https://github.com/treant-lab/tamandua-ml/issues
+- Documentation: https://docs.treantlab.org
 - Email: contato@treantlab.org

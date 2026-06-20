@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from ml_mirror_publication_audit import build_report, render_markdown  # noqa: E402
+
+
+def git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=repo, check=True, text=True, capture_output=True)
+
+
+def init_repo(path: Path, *, dirty: bool = False) -> None:
+    path.mkdir(parents=True)
+    git(path, "init", "-b", "main")
+    (path / "README.md").write_text("# mirror\n", encoding="utf-8")
+    git(path, "add", "README.md")
+    git(path, "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-m", "initial")
+    if dirty:
+        (path / "docs").mkdir()
+        (path / "docs" / "benchmarks").mkdir()
+        (path / "docs" / "benchmarks" / "README.md").write_text("pending\n", encoding="utf-8")
+
+
+def write_manifest(tmp_path: Path) -> Path:
+    artifact_policy = {
+        "status": "resolved",
+        "source_mirror_policy": "metadata_and_code_only",
+        "release_artifact_policy": "release artifacts require benchmark gates",
+    }
+    manifest = {
+        "staging_root": "staging",
+        "components": [
+            {
+                "name": "tamandua-agent",
+                "wave": 1,
+                "sources": [],
+                "build": None,
+            },
+            {
+                "name": "tamandua-ml",
+                "wave": 5,
+                "sources": [],
+                "build": None,
+                "build_note": "Experimental",
+                "artifact_policy": artifact_policy,
+                "hold": True,
+                "hold_reason": "Experimental release gate",
+            },
+        ],
+    }
+    path = tmp_path / "mirror_manifest.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    return path
+
+
+def test_build_report_keeps_tamandua_ml_on_hold_when_dirty(tmp_path: Path) -> None:
+    manifest = write_manifest(tmp_path)
+    staging = tmp_path / "staging"
+    init_repo(staging / "tamandua-agent")
+    init_repo(staging / "tamandua-ml", dirty=True)
+
+    report = build_report(report_id="test", manifest_path=manifest)
+
+    assert report["summary"]["tamandua_ml_present"] is True
+    assert report["summary"]["tamandua_ml_hold"] is True
+    assert report["summary"]["tamandua_ml_dirty_count"] == 1
+    assert report["summary"]["tamandua_ml_publication_ready"] is False
+    assert report["summary"]["tamandua_ml_publication_decision"] == "hold_do_not_push"
+    assert "manifest_hold_active" in report["summary"]["tamandua_ml_publication_blockers"]
+    assert "ml_experimental_release_gate_active" in report["summary"]["tamandua_ml_publication_blockers"]
+    assert "ml_staging_dirty" in report["summary"]["tamandua_ml_publication_blockers"]
+    assert "ml_artifact_policy_unresolved" not in report["summary"]["tamandua_ml_publication_blockers"]
+    assert report["summary"]["recommended_next_action"] == (
+        "keep_tamandua_ml_mirror_on_hold_until_experimental_release_gate_clears"
+    )
+    ml = next(component for component in report["components"] if component["name"] == "tamandua-ml")
+    assert ml["dirty_top_levels"] == ["docs"]
+    assert ml["publication_blockers"] == report["summary"]["tamandua_ml_publication_blockers"]
+    criteria = {item["id"]: item for item in report["summary"]["tamandua_ml_clearance_criteria"]}
+    assert criteria["ml_manifest_hold_removed"]["passed"] is False
+    assert criteria["ml_staging_clean"]["passed"] is False
+    assert criteria["ml_artifact_policy_resolved"]["passed"] is True
+
+
+def test_render_markdown_exposes_decision(tmp_path: Path) -> None:
+    manifest = write_manifest(tmp_path)
+    staging = tmp_path / "staging"
+    init_repo(staging / "tamandua-agent")
+    init_repo(staging / "tamandua-ml", dirty=True)
+
+    markdown = render_markdown(build_report(report_id="test", manifest_path=manifest))
+
+    assert "Tamandua ML publication ready: `False`" in markdown
+    assert "Tamandua ML decision: `hold_do_not_push`" in markdown
+    assert "## Tamandua ML Publication Blockers" in markdown
+    assert "`ml_experimental_release_gate_active`" in markdown
+    assert "## Tamandua ML Clearance Criteria" in markdown
+    assert "| tamandua-ml | `True` | `1` |" in markdown

@@ -213,7 +213,12 @@ def build_checklist(
         closure_gate_path, WAVE1_CLOSURE_GATE_SCHEMA, validate_wave1_closure_gate
     )
     add_check(checks, "wave1_closure_gate_valid", closure_valid, closure_detail)
-    closure = load_json(closure_gate_path) if closure_valid else {"wave1_closed": False, "blockers": ["wave1_closure_gate_invalid"]}
+    if closure_gate_path.exists():
+        closure = load_json(closure_gate_path)
+        if not closure_valid:
+            closure.setdefault("blockers", []).append("wave1_closure_gate_invalid")
+    else:
+        closure = {"wave1_closed": False, "blockers": ["wave1_closure_gate_invalid"]}
     closure_summary = closure.get("source", {}).get("source_status_summary", {})
     closure_expected_vx_policy_valid = (
         closure.get("vx_policy") == EXPECTED_VX_POLICY
@@ -361,13 +366,13 @@ def build_checklist(
                     closure_summary.get("transcript_hashes_match_between_receipts", False)
                 ),
                 "pre_execution_transcript_contract_validation_before_run": str(
-                    closure_summary.get("pre_execution_transcript_contract_validation_before_run", "")
+                    closure_summary.get("wave1_pre_execution_transcript_contract_validation_before_run", "missing")
                 ),
                 "pre_execution_transcript_contract_valid_before_run": bool(
-                    closure_summary.get("pre_execution_transcript_contract_valid_before_run", True)
+                    closure_summary.get("wave1_pre_execution_transcript_contract_valid_before_run", False)
                 ),
                 "pre_execution_transcript_contract_missing_before_run": bool(
-                    closure_summary.get("pre_execution_transcript_contract_missing_before_run", False)
+                    closure_summary.get("wave1_pre_execution_transcript_contract_missing_before_run", True)
                 ),
                 "intake_transcript_contract_validation": str(
                     closure_summary.get("intake_transcript_contract_validation", "")
@@ -379,19 +384,19 @@ def build_checklist(
                 "wave1_pre_execution_transcript_contract_validation_before_run": str(
                     closure_summary.get(
                         "wave1_pre_execution_transcript_contract_validation_before_run",
-                        closure_summary.get("pre_execution_transcript_contract_validation_before_run", ""),
+                        "missing",
                     )
                 ),
                 "wave1_pre_execution_transcript_contract_valid_before_run": bool(
                     closure_summary.get(
                         "wave1_pre_execution_transcript_contract_valid_before_run",
-                        closure_summary.get("pre_execution_transcript_contract_valid_before_run", True),
+                        False,
                     )
                 ),
                 "wave1_pre_execution_transcript_contract_missing_before_run": bool(
                     closure_summary.get(
                         "wave1_pre_execution_transcript_contract_missing_before_run",
-                        closure_summary.get("pre_execution_transcript_contract_missing_before_run", False),
+                        True,
                     )
                 ),
                 "wave1_acceptance_intake_transcript_contract_validation": str(

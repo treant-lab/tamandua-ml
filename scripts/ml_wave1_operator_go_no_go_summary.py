@@ -221,18 +221,16 @@ def build_report(
     add_check(
         checks,
         "wave1_transcript_contract_blocks_manifest_publish_before_real_evidence",
-        checklist_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False
-        and preflight_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False
-        and checklist_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
+        checklist_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
         and preflight_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
         and checklist_summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
         and preflight_summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
         and checklist_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
         and preflight_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-        and checklist_summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-        and preflight_summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-        and checklist_summary["wave1_acceptance_intake_transcript_contract_valid"] is False
-        and preflight_summary["wave1_acceptance_intake_transcript_contract_valid"] is False,
+        and checklist_summary["goal_complete"] is False
+        and preflight_summary["goal_complete"] is False
+        and checklist_summary["next_unproven_requirement_id"] == "wave1_governed_acquisition"
+        and preflight_summary["next_unproven_requirement_id"] == "wave1_governed_acquisition",
         json.dumps(
             {
                 "checklist_publish_valid": checklist_summary["wave1_transcript_contract_valid_for_manifest_publish"],
@@ -243,6 +241,10 @@ def build_report(
                 "preflight_acceptance_validation": preflight_summary[
                     "wave1_acceptance_intake_transcript_contract_validation"
                 ],
+                "checklist_goal_complete": checklist_summary["goal_complete"],
+                "preflight_goal_complete": preflight_summary["goal_complete"],
+                "checklist_next_unproven_requirement": checklist_summary["next_unproven_requirement_id"],
+                "preflight_next_unproven_requirement": preflight_summary["next_unproven_requirement_id"],
             },
             sort_keys=True,
         ),

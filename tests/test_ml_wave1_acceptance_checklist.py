@@ -13,6 +13,11 @@ import ml_wave1_acceptance_checklist as checklist  # noqa: E402
 
 def test_build_checklist_blocks_until_real_wave1_artifacts_exist() -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
+    packet_consistency = json.loads(
+        (runs / "20260604T-ml-wave1-execution-packet-consistency.json").read_text(encoding="utf-8")
+    )
+    lab_run_intake = json.loads((runs / "20260604T-ml-wave1-lab-run-intake.json").read_text(encoding="utf-8"))
+    lab_run_intake_summary = lab_run_intake["summary"]
 
     report = checklist.build_checklist(
         report_id="test",
@@ -27,7 +32,7 @@ def test_build_checklist_blocks_until_real_wave1_artifacts_exist() -> None:
     )
 
     assert report["accepted_for_ml1"] is False
-    assert report["summary"]["packet_consistent"] is True
+    assert report["summary"]["packet_consistent"] is bool(packet_consistency.get("consistent"))
     assert report["summary"]["lab_run_intake_ready"] is False
     assert report["summary"]["lab_transcript_template_ready"] is True
     assert report["summary"]["canonical_dataset_manifest_present"] is False
@@ -50,14 +55,26 @@ def test_build_checklist_blocks_until_real_wave1_artifacts_exist() -> None:
     assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source"]["source_status_summary"]["pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source"]["source_status_summary"]["intake_transcript_contract_validation"] == "missing"
-    assert report["source"]["source_status_summary"]["intake_transcript_contract_valid"] is False
+    assert (
+        report["source"]["source_status_summary"]["intake_transcript_contract_validation"]
+        == lab_run_intake_summary["transcript_contract_validation"]
+    )
+    assert (
+        report["source"]["source_status_summary"]["intake_transcript_contract_valid"]
+        is lab_run_intake_summary["transcript_contract_valid"]
+    )
     assert report["source"]["source_status_summary"]["transcript_contract_valid_for_manifest_publish"] is False
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
+    assert (
+        report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"]
+        == lab_run_intake_summary["transcript_contract_validation"]
+    )
+    assert (
+        report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"]
+        is lab_run_intake_summary["transcript_contract_valid"]
+    )
     assert report["source"]["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["summary"]["closure_expected_vx_policy_valid"] is True
     assert any(

@@ -11,7 +11,13 @@ TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(TOOLS))
 
-from acquire_vx_underground import DOWNLOAD_GUARD_ENV, VxUndergroundAcquirer, main
+from acquire_vx_underground import (
+    DOWNLOAD_GUARD_ENV,
+    HOLDOUT_ROLE,
+    SAFE_OPERATOR_RECHECK_COMMAND,
+    VxUndergroundAcquirer,
+    main,
+)
 from validate_ml_contracts import validate_vx_underground_inventory
 
 
@@ -46,6 +52,12 @@ def test_vx_inventory_can_be_saved(tmp_path: Path) -> None:
     assert inventory["api_version"] == "tamandua.io/ml-vx-underground-inventory/v1"
     assert inventory["archives"][0]["release_id"] == "0001"
     assert inventory["metadata"]["archive_downloaded"] is False
+    assert inventory["metadata"]["holdout_role"] == HOLDOUT_ROLE
+    assert inventory["metadata"]["downloads_require_guard_env"] == DOWNLOAD_GUARD_ENV
+    assert inventory["metadata"]["operator_next_command"] == SAFE_OPERATOR_RECHECK_COMMAND
+    assert "--download" not in inventory["metadata"]["operator_next_command"]
+    assert "SECRET" not in inventory["metadata"]["operator_next_command"].upper()
+    assert "KEY" not in inventory["metadata"]["operator_next_command"].upper()
     assert inventory["metadata"]["claim_boundary"].startswith("Inventory metadata only")
     assert "train/validation/test splits" in inventory["metadata"]["claim_boundary"]
     validate_vx_underground_inventory(inventory, inventory_path)

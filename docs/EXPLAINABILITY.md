@@ -506,6 +506,6 @@ for feat in global_importance['top_features'][:10]:
 ## Support
 
 For issues or questions:
-- GitHub Issues: https://github.com/your-org/tamandua
-- Documentation: https://tamandua.readthedocs.io
+- GitHub Issues: https://github.com/treant-lab/tamandua-ml
+- Documentation: https://docs.treantlab.org
 - Email: contato@treantlab.org

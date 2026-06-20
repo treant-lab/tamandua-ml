@@ -103,8 +103,10 @@ def handoff_filename(item: dict[str, Any]) -> str:
     return f"{item['unblock_id']}-{safe_slug(item['lane_id'])}-{safe_slug(item['category'])}-{safe_slug(item['target'])}.md"
 
 
-def remove_stale_handoffs(output_dir: Path) -> None:
+def remove_stale_handoffs(output_dir: Path, keep_names: set[str]) -> None:
     for path in output_dir.glob("ml-benchmark-unblock-*.md"):
+        if path.name in keep_names:
+            continue
         if path.is_file():
             path.unlink()
 
@@ -321,7 +323,8 @@ def build_bundle(*, report_id: str, queue_path: Path, output_dir: Path) -> dict[
         "items_without_resolution_command_exposure": int(queue_summary.get("items_without_resolution_command_exposure", 0)),
     }
     output_dir.mkdir(parents=True, exist_ok=True)
-    remove_stale_handoffs(output_dir)
+    expected_filenames = {handoff_filename(item) for item in queue["items"]}
+    remove_stale_handoffs(output_dir, expected_filenames)
 
     files: list[dict[str, Any]] = []
     for item in queue["items"]:

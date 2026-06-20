@@ -10,7 +10,7 @@ A standalone command-line tool for scanning AI model files for security threats.
 
 **Option 1: Download pre-built binary (recommended)**
 
-Download from [GitHub Releases](https://github.com/tamandua/tamandua/releases):
+Download from [GitHub Releases](https://github.com/treant-lab/tamandua-ml/releases):
 - `tamandua-scan-linux-x64` - Linux x64
 - `tamandua-scan-windows-x64.exe` - Windows x64
 - `tamandua-scan-macos-x64` - macOS x64
@@ -85,7 +85,7 @@ tamandua-scan ./models/ --watch
 ```yaml
 - name: Scan AI models
   run: |
-    wget https://github.com/tamandua/tamandua/releases/latest/download/tamandua-scan-linux-x64
+    wget https://github.com/treant-lab/tamandua-ml/releases/latest/download/tamandua-scan-linux-x64
     chmod +x tamandua-scan-linux-x64
     ./tamandua-scan-linux-x64 ./models/ --format sarif --output results.sarif
 

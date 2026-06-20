@@ -63,8 +63,10 @@ def handoff_filename(step: dict[str, Any]) -> str:
     return f"{int(step['step']):02d}-{safe_slug(step['phase'])}-{safe_slug(step['target'])}.md"
 
 
-def remove_stale_handoffs(output_dir: Path) -> None:
+def remove_stale_handoffs(output_dir: Path, keep_names: set[str]) -> None:
     for path in output_dir.glob("[0-9][0-9]-*.md"):
+        if path.name in keep_names:
+            continue
         if path.is_file():
             path.unlink()
 
@@ -254,7 +256,8 @@ def build_bundle(*, report_id: str, critical_path: Path, output_dir: Path) -> di
     report = load_json(critical_path)
     goal_snapshot = goal_snapshot_from_critical_path(report)
     output_dir.mkdir(parents=True, exist_ok=True)
-    remove_stale_handoffs(output_dir)
+    expected_filenames = {handoff_filename(step) for step in report["critical_path"]}
+    remove_stale_handoffs(output_dir, expected_filenames)
 
     files: list[dict[str, Any]] = []
     for step in report["critical_path"]:

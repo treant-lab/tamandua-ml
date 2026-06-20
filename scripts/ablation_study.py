@@ -18,6 +18,7 @@ Runs multiple trials for statistical significance.
 
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 from typing import Dict, List, Any
@@ -507,8 +508,9 @@ def main():
     parser.add_argument(
         "--output_dir",
         type=Path,
-        default=Path("ablation_output"),
-        help="Directory to save results",
+        default=None,
+        help="Directory to save results. Precedence: this flag > "
+        "TAMANDUA_ML_OUT_DIR env var > ./ablation_output.",
     )
     parser.add_argument(
         "--num_trials",
@@ -537,10 +539,18 @@ def main():
 
     args = parser.parse_args()
 
+    # Output dir precedence: explicit flag > TAMANDUA_ML_OUT_DIR > ./ablation_output.
+    if args.output_dir:
+        output_dir = args.output_dir
+    elif os.environ.get("TAMANDUA_ML_OUT_DIR"):
+        output_dir = Path(os.environ["TAMANDUA_ML_OUT_DIR"])
+    else:
+        output_dir = Path("ablation_output")
+
     # Run study
     study = AblationStudy(
         data_dir=args.data_dir,
-        output_dir=args.output_dir,
+        output_dir=output_dir,
         num_trials=args.num_trials,
         epochs=args.epochs,
         batch_size=args.batch_size,

@@ -60,6 +60,10 @@ def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: str
     checks.append({"name": name, "passed": passed, "detail": detail})
 
 
+def same_path(left: str, right: str) -> bool:
+    return Path(left).resolve() == Path(right).resolve()
+
+
 def build_report(
     *,
     report_id: str,
@@ -332,8 +336,11 @@ def build_report(
     add_check(
         checks,
         "receipt_paths_match",
-        acquisition_config["production_manifest"] == manifest_config["production_manifest"]
-        and acquisition_config["canonical_dataset_manifest"] == manifest_config["canonical_dataset_manifest"],
+        same_path(str(acquisition_config["production_manifest"]), str(manifest_config["production_manifest"]))
+        and same_path(
+            str(acquisition_config["canonical_dataset_manifest"]),
+            str(manifest_config["canonical_dataset_manifest"]),
+        ),
         json.dumps(
             {
                 "acquisition_production_manifest": acquisition_config["production_manifest"],

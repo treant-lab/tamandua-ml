@@ -6,12 +6,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(TOOLS))
 
 import ml_wave1_lab_run_intake as intake  # noqa: E402
+from validate_ml_contracts import validate_wave1_acquisition_transcript  # noqa: E402
 
 
 GUARDED_RUN_PACKET = ROOT / "docs" / "benchmarks" / "runs" / "20260604T-ml-wave1-guarded-run-command-packet.json"
+FALLBACK_PACKET = ROOT / "docs" / "benchmarks" / "runs" / "20260618T-ml-virusshare-fallback-command-packet.json"
 LAUNCHER = ROOT / "docs" / "benchmarks" / "runs" / "20260604T-ml-execution-plan.handoff" / "wave_1_real_acquisition_launcher.ps1"
 
 
@@ -75,6 +79,25 @@ def valid_transcript(**overrides: object) -> dict:
     return transcript
 
 
+def fallback_transcript(tmp_path: Path) -> dict:
+    packet = json.loads(FALLBACK_PACKET.read_text(encoding="utf-8"))
+    acquisition_command = packet["operator_commands"]["execute_command"]
+    stdout_ref = tmp_path / "20260604T-ml-wave1-real-acquisition.stdout.txt"
+    stderr_ref = tmp_path / "20260604T-ml-wave1-real-acquisition.stderr.txt"
+    stdout_ref.write_text("fallback ok\n", encoding="utf-8")
+    stderr_ref.write_text("", encoding="utf-8")
+    return valid_transcript(
+        acquisition_command=acquisition_command,
+        acquisition_command_sha256=sha256_text(acquisition_command),
+        guarded_run_command_packet_ref=str(FALLBACK_PACKET),
+        guarded_run_command_packet_sha256=sha256_file(FALLBACK_PACKET),
+        stdout_ref=str(stdout_ref),
+        stdout_sha256=sha256_file(stdout_ref),
+        stderr_ref=str(stderr_ref),
+        stderr_sha256=sha256_file(stderr_ref),
+    )
+
+
 def test_build_intake_blocks_without_operator_transcript(tmp_path: Path) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
 
@@ -90,7 +113,7 @@ def test_build_intake_blocks_without_operator_transcript(tmp_path: Path) -> None
     assert report["summary"]["transcript_present"] is False
     assert report["summary"]["transcript_contract_validation"] == "missing"
     assert report["summary"]["transcript_contract_valid"] is False
-    assert report["summary"]["packet_consistent"] is True
+    assert report["summary"]["packet_consistent"] is False
     assert report["source"]["execution_packet_validation"] == "jsonschema+built-in"
     assert report["source"]["source_status_summary"]["transcript_present"] is False
     assert report["source"]["source_status_summary"]["transcript_contract_validation"] == "missing"
@@ -121,6 +144,7 @@ def test_build_intake_blocks_without_operator_transcript(tmp_path: Path) -> None
     assert report["source_artifact_hashes"]["transcript"]["exists"] is False
     assert report["source_artifact_hashes"]["transcript"]["sha256"] is None
     assert "missing_operator_transcript" in report["blockers"]
+    assert "execution_packet_consistency_not_green" in report["blockers"]
     assert "missing_external_production_manifest" in report["blockers"]
 
 
@@ -142,6 +166,24 @@ def test_validate_transcript_rejects_missing_guard_env(tmp_path: Path) -> None:
     assert passed is False
     assert returncode == 0
     assert "transcript_missing_acquisition_guard_env" in blockers
+
+
+def test_validate_transcript_accepts_virusshare_fallback_packet(tmp_path: Path) -> None:
+    validish = fallback_transcript(tmp_path)
+
+    passed, blockers, returncode = intake.validate_transcript(validish)
+
+    assert passed is True
+    assert blockers == []
+    assert returncode == 0
+
+
+def test_contract_accepts_virusshare_fallback_packet(tmp_path: Path) -> None:
+    validish = fallback_transcript(tmp_path)
+    transcript_path = tmp_path / "20260604T-ml-wave1-real-acquisition-transcript.json"
+    transcript_path.write_text(json.dumps(validish), encoding="utf-8")
+
+    validate_wave1_acquisition_transcript(validish, transcript_path)
 
 
 def test_validate_transcript_rejects_vx_policy_drift(tmp_path: Path) -> None:
@@ -359,14 +401,16 @@ def test_build_intake_accepts_transcript_shape_but_waits_for_manifest(tmp_path: 
         transcript_path=transcript_path,
     )
 
-    assert report["summary"]["transcript_valid"] is True
-    assert report["summary"]["transcript_contract_validation"] == "jsonschema+built-in"
-    assert report["summary"]["transcript_contract_valid"] is True
+    assert report["summary"]["transcript_valid"] is False
+    assert report["summary"]["transcript_contract_validation"] == "failed"
+    assert report["summary"]["transcript_contract_valid"] is False
     assert report["summary"]["execute_succeeded"] is True
     assert report["ready_for_post_acquisition_refresh"] is False
-    assert report["source"]["source_status_summary"]["transcript_valid"] is True
-    assert report["source"]["source_status_summary"]["transcript_contract_valid"] is True
+    assert report["source"]["source_status_summary"]["transcript_valid"] is False
+    assert report["source"]["source_status_summary"]["transcript_contract_valid"] is False
     assert report["source"]["source_status_summary"]["execute_succeeded"] is True
+    assert "guarded_run_command_packet_not_ready" in report["blockers"]
+    assert "execution_packet_consistency_not_green" in report["blockers"]
     assert "missing_external_production_manifest" in report["blockers"]
 
 

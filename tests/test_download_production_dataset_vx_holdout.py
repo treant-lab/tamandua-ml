@@ -155,6 +155,105 @@ def test_production_acquisition_dry_run_can_be_written(tmp_path: Path) -> None:
     assert payload["planned_phases"][0]["executed_in_dry_run"] is False
 
 
+def test_production_acquisition_dry_run_records_virusshare_fallback_without_contact(tmp_path: Path, monkeypatch) -> None:
+    def fail_if_contacted(*args, **kwargs):
+        raise AssertionError("VirusShare should not be contacted by dry-run")
+
+    monkeypatch.setattr(production_dataset, "VirusShareAcquirer", fail_if_contacted)
+    pipeline = ProductionDatasetPipeline(
+        output_dir=str(tmp_path / "production"),
+        samples_per_class=4,
+        skip_vt_validation=True,
+        resume=True,
+        use_virusshare_fallback=True,
+        virusshare_api_key="test-redacted",
+        virusshare_archive_range=("00400", "00401"),
+        virusshare_count_per_archive=250,
+    )
+
+    dry_run = pipeline.build_dry_run_plan()
+    virusshare_phase = next(phase for phase in dry_run["planned_phases"] if phase["name"] == "virusshare_fallback_acquisition")
+
+    assert dry_run["configuration"]["use_virusshare_fallback"] is True
+    assert dry_run["configuration"]["virusshare_api_key_env"] == "VIRUSSHARE_API_KEY"
+    assert dry_run["configuration"]["virusshare_api_key_present"] is True
+    assert dry_run["configuration"]["virusshare_archive_range"] == ["00400", "00401"]
+    assert virusshare_phase["enabled"] is True
+    assert virusshare_phase["executed_in_dry_run"] is False
+    assert virusshare_phase["will_download_in_real_run"] is True
+    assert "--use-virusshare-fallback" in dry_run["next_real_command"]
+    assert "--virusshare-archive-range 00400 00401" in dry_run["next_real_command"]
+    assert "--virusshare-count-per-archive 250" in dry_run["next_real_command"]
+    assert not (tmp_path / "production" / "manifest.json").exists()
+
+
+def test_virusshare_fallback_normalizes_samples_as_malware(tmp_path: Path, monkeypatch) -> None:
+    class FakeVirusShareAcquirer:
+        def __init__(self, **kwargs):
+            self.kwargs = kwargs
+
+        def acquire_from_archive_range(self, **kwargs):
+            return [
+                SimpleNamespace(
+                    sha256="a" * 64,
+                    sha1="b" * 40,
+                    md5="c" * 32,
+                    file_size=123,
+                    archive_number="00400",
+                    download_time="2026-06-19T00:00:00Z",
+                )
+            ]
+
+    monkeypatch.setattr(production_dataset, "VirusShareAcquirer", FakeVirusShareAcquirer)
+    pipeline = ProductionDatasetPipeline(
+        output_dir=str(tmp_path / "production"),
+        samples_per_class=1,
+        skip_vt_validation=True,
+        use_virusshare_fallback=True,
+        virusshare_api_key="test-redacted",
+        virusshare_archive_range=("00400", "00400"),
+    )
+
+    samples = pipeline._acquire_virusshare_fallback(remaining=1)
+
+    assert len(samples) == 1
+    assert samples[0].sha256 == "a" * 64
+    assert samples[0].signature == "virusshare_unknown"
+    assert "virusshare" in samples[0].tags
+    assert samples[0].intelligence["source"] == "virusshare"
+
+
+def test_manifest_generation_preserves_virusshare_source(tmp_path: Path) -> None:
+    pipeline = ProductionDatasetPipeline(
+        output_dir=str(tmp_path / "production"),
+        samples_per_class=1,
+        skip_vt_validation=True,
+    )
+    malware = SimpleNamespace(
+        sha256="a" * 64,
+        file_size=123,
+        file_type="unknown",
+        signature="virusshare_unknown",
+        tags=["virusshare", "archive_00400"],
+        detection_rate=0.0,
+        intelligence={"source": "virusshare", "archive_number": "00400"},
+    )
+    goodware = SimpleNamespace(
+        sha256="b" * 64,
+        file_size=456,
+        file_type="pe",
+        is_signed=True,
+        signer="Example",
+    )
+
+    pipeline.phase5_generate_manifest({"train": [malware, goodware], "val": [], "test": []})
+
+    manifest = json.loads((tmp_path / "production" / "manifest.json").read_text(encoding="utf-8"))
+    malware_entry = manifest["splits"]["train"][0]
+    assert malware_entry["source"] == "virusshare"
+    assert malware_entry["source_archive"] == "00400"
+
+
 def test_production_pipeline_refuses_partial_manifest(tmp_path: Path) -> None:
     pipeline = ProductionDatasetPipeline(
         output_dir=str(tmp_path / "production"),
@@ -225,6 +324,12 @@ def test_main_with_guard_and_yes_invokes_pipeline_without_prompt(monkeypatch, tm
             "--samples-per-class",
             "1",
             "--skip-vt-validation",
+            "--use-virusshare-fallback",
+            "--virusshare-archive-range",
+            "00400",
+            "00401",
+            "--virusshare-count-per-archive",
+            "250",
             "--yes",
         ],
     )
@@ -233,4 +338,7 @@ def test_main_with_guard_and_yes_invokes_pipeline_without_prompt(monkeypatch, tm
 
     assert calls[0]["output_dir"] == str(tmp_path / "production")
     assert calls[0]["samples_per_class"] == 1
+    assert calls[0]["use_virusshare_fallback"] is True
+    assert calls[0]["virusshare_archive_range"] == ("00400", "00401")
+    assert calls[0]["virusshare_count_per_archive"] == 250
     assert calls[-1] == {"run": True}

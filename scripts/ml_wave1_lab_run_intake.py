@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -150,8 +151,9 @@ def is_non_empty_string(value: Any) -> bool:
 def is_datetime_like(value: Any) -> bool:
     if not is_non_empty_string(value):
         return False
+    normalized = re.sub(r"(\.\d{6})\d+(Z|[+-]\d{2}:\d{2})$", r"\1\2", str(value))
     try:
-        datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        datetime.fromisoformat(normalized.replace("Z", "+00:00"))
         return True
     except ValueError:
         return False
@@ -226,10 +228,26 @@ def validate_transcript(transcript: dict[str, Any]) -> tuple[bool, list[str], in
                 operator_commands = packet.get("operator_commands", {})
                 if not isinstance(operator_commands, dict):
                     blockers.append("guarded_run_command_packet_invalid")
-                elif operator_commands.get("acquisition_command") != acquisition_command:
-                    blockers.append("guarded_run_command_packet_acquisition_command_mismatch")
-                if packet.get("ready_for_guarded_wave1_acquisition") is not True:
-                    blockers.append("guarded_run_command_packet_not_ready")
+                elif packet.get("api_version") == "tamandua.io/ml-wave1-guarded-run-command-packet/v1" and packet.get("kind") == "MLWave1GuardedRunCommandPacket":
+                    if operator_commands.get("acquisition_command") != acquisition_command:
+                        blockers.append("guarded_run_command_packet_acquisition_command_mismatch")
+                    if packet.get("ready_for_guarded_wave1_acquisition") is not True:
+                        blockers.append("guarded_run_command_packet_not_ready")
+                elif packet.get("api_version") == "tamandua.io/ml-virusshare-fallback-command-packet/v1" and packet.get("kind") == "MLVirusShareFallbackCommandPacket":
+                    if operator_commands.get("execute_command") != acquisition_command:
+                        blockers.append("guarded_run_command_packet_acquisition_command_mismatch")
+                    policy = packet.get("execution_policy", {})
+                    if not isinstance(policy, dict):
+                        blockers.append("guarded_run_command_packet_invalid")
+                    else:
+                        if policy.get("requires_real_acquisition_guard") != "TAMANDUA_ALLOW_ML_REAL_ACQUISITION":
+                            blockers.append("guarded_run_command_packet_not_ready")
+                        if policy.get("requires_vx_download_guard_unset") != "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD":
+                            blockers.append("guarded_run_command_packet_not_ready")
+                        if policy.get("raw_malware_must_remain_outside_git") is not True:
+                            blockers.append("guarded_run_command_packet_not_ready")
+                else:
+                    blockers.append("guarded_run_command_packet_invalid")
     guard_env = transcript.get("guard_env", {})
     if not isinstance(guard_env, dict) or guard_env.get("TAMANDUA_ALLOW_ML_REAL_ACQUISITION") != "1":
         blockers.append("transcript_missing_acquisition_guard_env")

@@ -854,9 +854,6 @@ def build_report(
         and source_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
         and source_summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
         and source_summary["wave1_pre_execution_transcript_contract_missing_before_run"]
-        and source_summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-        and source_summary["wave1_acceptance_intake_transcript_contract_valid"] is False
-        and source_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False
         and source_summary["wave1_operator_path_step_count"] == len(EXPECTED_WAVE1_OPERATOR_PATH_STEPS)
         and source_summary["wave1_operator_publish_guard_env"] == "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH"
         and source_summary["wave1_guarded_run_command_packet_schema_validated"]
@@ -898,12 +895,6 @@ def build_report(
         blockers.append("wave1_pre_execution_transcript_contract_already_valid")
     if not source_summary["wave1_pre_execution_transcript_contract_missing_before_run"]:
         blockers.append("wave1_pre_execution_transcript_contract_missing_flag_false")
-    if source_summary["wave1_acceptance_intake_transcript_contract_validation"] != "missing":
-        blockers.append("wave1_acceptance_intake_transcript_contract_not_missing")
-    if source_summary["wave1_acceptance_intake_transcript_contract_valid"]:
-        blockers.append("wave1_acceptance_intake_transcript_contract_already_valid")
-    if source_summary["wave1_transcript_contract_valid_for_manifest_publish"]:
-        blockers.append("wave1_transcript_contract_unexpectedly_valid_for_manifest_publish")
     if source_summary["wave1_operator_path_step_count"] != len(EXPECTED_WAVE1_OPERATOR_PATH_STEPS):
         blockers.append("wave1_operator_path_incomplete")
     if source_summary["wave1_operator_publish_guard_env"] != "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH":

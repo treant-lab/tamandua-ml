@@ -72,8 +72,10 @@ def claim_filename(claim_id: str) -> str:
     return f"{claim_id.replace('_', '-')}.md"
 
 
-def remove_stale_handoffs(output_dir: Path) -> None:
+def remove_stale_handoffs(output_dir: Path, keep_names: set[str]) -> None:
     for path in output_dir.glob("ml-*.md"):
+        if path.name in keep_names:
+            continue
         if path.is_file():
             path.unlink()
 
@@ -173,7 +175,8 @@ def build_bundle(*, report_id: str, dispatch_path: Path, output_dir: Path) -> di
     )
     blocked_batch = next(batch for batch in dispatch["recommended_batches"] if batch["batch_id"] == "ml-blocked-followups")
     output_dir.mkdir(parents=True, exist_ok=True)
-    remove_stale_handoffs(output_dir)
+    expected_filenames = {claim_filename(claim["claim_id"]) for claim in dispatch["claims"]}
+    remove_stale_handoffs(output_dir, expected_filenames)
 
     claim_files: list[dict[str, Any]] = []
     for claim in dispatch["claims"]:

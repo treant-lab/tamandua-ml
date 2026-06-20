@@ -11,7 +11,7 @@ SARIF_SCHEMA = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Sc
 SARIF_VERSION = "2.1.0"
 TOOL_NAME = "tamandua-scan"
 TOOL_VERSION = "4.0.0"
-TOOL_URI = "https://github.com/tamandua/tamandua"
+TOOL_URI = "https://github.com/treant-lab/tamandua-ml"
 
 # Severity to SARIF level mapping
 SEVERITY_TO_LEVEL = {
@@ -26,42 +26,42 @@ RULE_METADATA = {
     'PKL-OP-GLOBAL': {
         'name': 'Dangerous Pickle Import',
         'shortDescription': 'Pickle file contains dangerous module import via GLOBAL opcode',
-        'helpUri': 'https://docs.tamandua.io/threats/pickle-code-execution',
+        'helpUri': 'https://docs.treantlab.org/threats/pickle-code-execution',
     },
     'PKL-OP-STACK_GLOBAL': {
         'name': 'Dangerous Pickle Import (Stack)',
         'shortDescription': 'Pickle file contains dangerous module import via STACK_GLOBAL opcode',
-        'helpUri': 'https://docs.tamandua.io/threats/pickle-code-execution',
+        'helpUri': 'https://docs.treantlab.org/threats/pickle-code-execution',
     },
     'PKL-OP-INST': {
         'name': 'Dangerous Pickle INST Opcode',
         'shortDescription': 'Pickle file uses INST opcode with dangerous import',
-        'helpUri': 'https://docs.tamandua.io/threats/pickle-code-execution',
+        'helpUri': 'https://docs.treantlab.org/threats/pickle-code-execution',
     },
     'PKL-FIC-001': {
         'name': 'Fickling Safety Violation',
         'shortDescription': 'Pickle file failed fickling ML-safe allowlist check',
-        'helpUri': 'https://docs.tamandua.io/threats/pickle-code-execution',
+        'helpUri': 'https://docs.treantlab.org/threats/pickle-code-execution',
     },
     'PKL-OBF-B64': {
         'name': 'Obfuscated Pickle',
         'shortDescription': 'Base64-encoded pickle detected (obfuscation technique)',
-        'helpUri': 'https://docs.tamandua.io/threats/pickle-obfuscation',
+        'helpUri': 'https://docs.treantlab.org/threats/pickle-obfuscation',
     },
     'GGUF-TMPL-001': {
         'name': 'GGUF Template Injection',
         'shortDescription': 'GGUF metadata contains Jinja2 template injection (CVE-2024-34359)',
-        'helpUri': 'https://docs.tamandua.io/threats/gguf-template-injection',
+        'helpUri': 'https://docs.treantlab.org/threats/gguf-template-injection',
     },
     'ST-META-001': {
         'name': 'Safetensors Metadata Anomaly',
         'shortDescription': 'Safetensors file has suspicious metadata',
-        'helpUri': 'https://docs.tamandua.io/threats/safetensors-security',
+        'helpUri': 'https://docs.treantlab.org/threats/safetensors-security',
     },
     'ONNX-EXT-001': {
         'name': 'ONNX External Reference',
         'shortDescription': 'ONNX model references external files',
-        'helpUri': 'https://docs.tamandua.io/threats/onnx-external-refs',
+        'helpUri': 'https://docs.treantlab.org/threats/onnx-external-refs',
     },
 }
 

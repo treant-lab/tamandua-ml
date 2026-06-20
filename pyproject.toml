@@ -79,10 +79,10 @@ semantic = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/tamandua/tamandua"
-Documentation = "https://docs.tamandua.io"
-Repository = "https://github.com/tamandua/tamandua"
-Issues = "https://github.com/tamandua/tamandua/issues"
+Homepage = "https://github.com/treant-lab/tamandua-ml"
+Documentation = "https://docs.treantlab.org"
+Repository = "https://github.com/treant-lab/tamandua-ml"
+Issues = "https://github.com/treant-lab/tamandua-ml/issues"
 
 [project.scripts]
 tamandua-scan = "src.cli.main:main"

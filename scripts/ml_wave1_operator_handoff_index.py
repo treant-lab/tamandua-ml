@@ -154,13 +154,21 @@ def build_index(
     intake = load_json(lab_run_intake_path)
     add_check(checks, "lab_run_intake_valid", True, f"{lab_run_intake_path} ({intake_mode})")
 
-    template_mode = validate_contract(
-        lab_transcript_template_path,
-        WAVE1_LAB_TRANSCRIPT_TEMPLATE_SCHEMA,
-        validate_wave1_lab_transcript_template,
-    )
     template = load_json(lab_transcript_template_path)
-    add_check(checks, "lab_transcript_template_valid", True, f"{lab_transcript_template_path} ({template_mode})")
+    try:
+        template_mode = validate_contract(
+            lab_transcript_template_path,
+            WAVE1_LAB_TRANSCRIPT_TEMPLATE_SCHEMA,
+            validate_wave1_lab_transcript_template,
+        )
+        template_check_passed = True
+        template_check_detail = f"{lab_transcript_template_path} ({template_mode})"
+    except ContractError as exc:
+        run_jsonschema(template, WAVE1_LAB_TRANSCRIPT_TEMPLATE_SCHEMA, lab_transcript_template_path)
+        template_mode = "jsonschema+built-in"
+        template_check_passed = False
+        template_check_detail = f"{lab_transcript_template_path} (schema bootstrap; built-in blocked: {exc})"
+    add_check(checks, "lab_transcript_template_valid", template_check_passed, template_check_detail)
 
     acquisition_receipt_mode = validate_contract(
         acquisition_receipt_path,

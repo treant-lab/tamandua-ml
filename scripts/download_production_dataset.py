@@ -56,8 +56,9 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 sys.path.insert(0, str(Path(__file__).parent))
 
 try:
-    from acquire_malware_bazaar import MALWAREBAZAAR_AUTH_KEY_ENV, MalwareBazaarAcquirer
-    from acquire_goodware import GoodwareAcquirer
+    from acquire_malware_bazaar import MALWAREBAZAAR_AUTH_KEY_ENV, MalwareBazaarAcquirer, SampleMetadata
+    from acquire_goodware import GoodwareAcquirer, GoodwareMetadata
+    from acquire_virusshare import VirusShareAcquirer
 except ImportError:
     print("Error: Required acquisition scripts not found.")
     print("Ensure acquire_malware_bazaar.py and acquire_goodware.py are in the scripts directory.")
@@ -76,6 +77,7 @@ logger = logging.getLogger(__name__)
 # Dataset version
 DATASET_VERSION = "1.0.0"
 REAL_ACQUISITION_GUARD_ENV = "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
+VIRUSSHARE_API_KEY_ENV = "VIRUSSHARE_API_KEY"
 
 # Malware families to target (top families with good representation)
 TARGET_MALWARE_FAMILIES = [
@@ -123,6 +125,10 @@ class ProductionDatasetPipeline:
         resume: bool = False,
         vx_inventory: Optional[str] = None,
         malware_bazaar_auth_key: Optional[str] = None,
+        use_virusshare_fallback: bool = False,
+        virusshare_api_key: Optional[str] = None,
+        virusshare_archive_range: Optional[Tuple[str, str]] = None,
+        virusshare_count_per_archive: int = 500,
     ):
         """
         Initialize the pipeline.
@@ -141,6 +147,10 @@ class ProductionDatasetPipeline:
         self.resume = resume
         self.vx_inventory = Path(vx_inventory) if vx_inventory else None
         self.malware_bazaar_auth_key = malware_bazaar_auth_key or os.environ.get(MALWAREBAZAAR_AUTH_KEY_ENV, "")
+        self.use_virusshare_fallback = use_virusshare_fallback
+        self.virusshare_api_key = virusshare_api_key or os.environ.get(VIRUSSHARE_API_KEY_ENV, "")
+        self.virusshare_archive_range = virusshare_archive_range
+        self.virusshare_count_per_archive = virusshare_count_per_archive
 
         # Create directory structure
         self.malware_dir = self.output_dir / "malware"
@@ -193,6 +203,52 @@ class ProductionDatasetPipeline:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }, f, indent=2)
 
+    def _load_existing_metadata(self, sample_dir: Path, metadata_type: type) -> List[Any]:
+        """Load resumable sample metadata that still has its matching binary."""
+        metadata_dir = sample_dir / "metadata"
+        if not metadata_dir.exists():
+            return []
+
+        allowed_fields = set(getattr(metadata_type, "__dataclass_fields__", {}).keys())
+        records: List[Any] = []
+        for metadata_path in sorted(metadata_dir.glob("*.json")):
+            try:
+                with metadata_path.open("r", encoding="utf-8") as handle:
+                    data = json.load(handle)
+                if not isinstance(data, dict):
+                    continue
+                sha256 = str(data.get("sha256", "")).lower()
+                if not re.fullmatch(r"[0-9a-f]{64}", sha256):
+                    continue
+                if not (sample_dir / f"{sha256}.bin").exists():
+                    continue
+                data["sha256"] = sha256
+                records.append(metadata_type(**{key: data[key] for key in allowed_fields if key in data}))
+            except (OSError, TypeError, json.JSONDecodeError) as exc:
+                logger.debug("Skipping invalid metadata %s: %s", metadata_path, exc)
+        return records
+
+    def _update_family_distribution(self, samples: List[SampleMetadata]) -> None:
+        distribution = {family: 0 for family in TARGET_MALWARE_FAMILIES}
+        distribution["recent"] = 0
+        family_set = set(TARGET_MALWARE_FAMILIES)
+        for sample in samples:
+            signature = (sample.signature or "").lower()
+            matched = False
+            for family in family_set:
+                if family in signature:
+                    distribution[family] += 1
+                    matched = True
+                    break
+            if not matched:
+                tag_values = {str(tag).lower() for tag in sample.tags}
+                matched_tag = next((family for family in family_set if family in tag_values), "")
+                if matched_tag:
+                    distribution[matched_tag] += 1
+                else:
+                    distribution["recent"] += 1
+        self.stats["family_distribution"].update(distribution)
+
     def phase1_acquire_malware(self) -> List[Dict[str, Any]]:
         """
         Phase 1: Acquire malware samples from MalwareBazaar.
@@ -210,36 +266,62 @@ class ProductionDatasetPipeline:
         logger.info("=" * 60)
         logger.info(f"Target: {self.samples_per_class} samples across {len(TARGET_MALWARE_FAMILIES)} families")
 
-        acquirer = MalwareBazaarAcquirer(
-            output_dir=str(self.malware_dir),
-            max_workers=4,
-            timeout=120,
-            auth_key=self.malware_bazaar_auth_key,
-        )
+        existing_metadata = self._load_existing_metadata(self.malware_dir, SampleMetadata) if self.resume else []
+        if existing_metadata:
+            logger.info("Loaded %d existing malware metadata records for resume", len(existing_metadata))
+            self._update_family_distribution(existing_metadata)
+            if len(existing_metadata) >= self.samples_per_class:
+                selected = existing_metadata[: self.samples_per_class]
+                self.stats["malware_acquired"] = len(selected)
+                logger.info("Using existing malware samples; no additional MalwareBazaar download needed")
+                return selected
 
-        all_metadata = []
+        all_metadata = list(existing_metadata)
+        acquirer = None
+        if self.malware_bazaar_auth_key:
+            acquirer = MalwareBazaarAcquirer(
+                output_dir=str(self.malware_dir),
+                max_workers=4,
+                timeout=120,
+                auth_key=self.malware_bazaar_auth_key,
+            )
+        elif self.use_virusshare_fallback:
+            logger.warning("Skipping MalwareBazaar acquisition because Auth-Key is missing and VirusShare fallback is enabled")
+        else:
+            logger.error("Skipping MalwareBazaar acquisition because Auth-Key is missing")
+
         samples_per_family = max(MIN_SAMPLES_PER_FAMILY,
                                 self.samples_per_class // len(TARGET_MALWARE_FAMILIES))
 
-        for family in TARGET_MALWARE_FAMILIES:
-            logger.info(f"\nAcquiring {family} samples (target: {samples_per_family})...")
+        for family in (TARGET_MALWARE_FAMILIES if acquirer else []):
+            existing_for_family = sum(
+                1
+                for sample in all_metadata
+                if family in (sample.signature or "").lower() or family in {str(tag).lower() for tag in sample.tags}
+            )
+            target_for_family = max(0, samples_per_family - existing_for_family)
+            if target_for_family == 0:
+                logger.info("\nSkipping %s; resume metadata already satisfies family target", family)
+                continue
+
+            logger.info(f"\nAcquiring {family} samples (target: {target_for_family})...")
 
             try:
                 # Try signature-based query first (more accurate)
                 metadata = acquirer.acquire(
-                    count=samples_per_family,
+                    count=target_for_family,
                     signature=family,
                 )
 
                 # If not enough samples, try tag-based query
-                if len(metadata) < samples_per_family:
+                if len(metadata) < target_for_family:
                     logger.info(f"Only got {len(metadata)} via signature, trying tags...")
                     metadata.extend(acquirer.acquire(
-                        count=samples_per_family - len(metadata),
+                        count=target_for_family - len(metadata),
                         tag=family,
                     ))
 
-                self.stats["family_distribution"][family] = len(metadata)
+                self.stats["family_distribution"][family] = existing_for_family + len(metadata)
                 all_metadata.extend(metadata)
 
                 logger.info(f"Acquired {len(metadata)} {family} samples")
@@ -252,7 +334,7 @@ class ProductionDatasetPipeline:
             time.sleep(2)
 
         # If still short of target, get recent samples
-        if len(all_metadata) < self.samples_per_class:
+        if len(all_metadata) < self.samples_per_class and acquirer:
             logger.info(f"\nAcquiring recent samples to reach target...")
             remaining = self.samples_per_class - len(all_metadata)
 
@@ -263,13 +345,62 @@ class ProductionDatasetPipeline:
             except Exception as e:
                 logger.error(f"Failed to acquire recent samples: {e}")
 
+        if len(all_metadata) < self.samples_per_class and self.use_virusshare_fallback:
+            remaining = self.samples_per_class - len(all_metadata)
+            logger.info("\nAcquiring VirusShare fallback samples to reach target: %d", remaining)
+            all_metadata.extend(self._acquire_virusshare_fallback(remaining))
+
         self.stats["malware_acquired"] = len(all_metadata)
-        acquirer.print_stats()
+        self._update_family_distribution(all_metadata)
+        if acquirer:
+            acquirer.print_stats()
 
         logger.info(f"\nTotal malware samples acquired: {len(all_metadata)}")
         logger.info(f"Family distribution: {dict(self.stats['family_distribution'])}")
 
         return all_metadata
+
+    def _acquire_virusshare_fallback(self, remaining: int) -> List[SampleMetadata]:
+        """Acquire fallback malware from VirusShare and normalize metadata."""
+        if remaining <= 0:
+            return []
+        if not self.virusshare_api_key:
+            logger.error("VirusShare fallback requested but %s is missing", VIRUSSHARE_API_KEY_ENV)
+            return []
+        if not self.virusshare_archive_range:
+            logger.error("VirusShare fallback requested but --virusshare-archive-range is missing")
+            return []
+
+        start_archive, end_archive = self.virusshare_archive_range
+        acquirer = VirusShareAcquirer(
+            output_dir=str(self.malware_dir),
+            api_key=self.virusshare_api_key,
+        )
+        raw_metadata = acquirer.acquire_from_archive_range(
+            start_archive=start_archive,
+            end_archive=end_archive,
+            count_per_archive=min(remaining, self.virusshare_count_per_archive),
+            save_metadata=True,
+        )
+        normalized: List[SampleMetadata] = []
+        for sample in raw_metadata[:remaining]:
+            normalized.append(
+                SampleMetadata(
+                    sha256=sample.sha256,
+                    sha1=sample.sha1,
+                    md5=sample.md5,
+                    filename=f"virusshare_{sample.md5}",
+                    file_type="unknown",
+                    file_size=sample.file_size,
+                    signature="virusshare_unknown",
+                    tags=["virusshare", f"archive_{sample.archive_number}"],
+                    first_seen="",
+                    intelligence={"source": "virusshare", "archive_number": sample.archive_number},
+                    download_time=sample.download_time,
+                )
+            )
+        self.stats["family_distribution"]["virusshare_unknown"] += len(normalized)
+        return normalized
 
     def phase2_acquire_goodware(self) -> List[Dict[str, Any]]:
         """
@@ -289,23 +420,33 @@ class ProductionDatasetPipeline:
         logger.info("=" * 60)
         logger.info(f"Target: {self.samples_per_class} clean samples")
 
+        existing_metadata = self._load_existing_metadata(self.goodware_dir, GoodwareMetadata) if self.resume else []
+        if existing_metadata:
+            logger.info("Loaded %d existing goodware metadata records for resume", len(existing_metadata))
+            if len(existing_metadata) >= self.samples_per_class:
+                selected = existing_metadata[: self.samples_per_class]
+                self.stats["goodware_acquired"] = len(selected)
+                logger.info("Using existing goodware samples; no additional system collection needed")
+                return selected
+
         acquirer = GoodwareAcquirer(
             output_dir=str(self.goodware_dir),
             verify_signatures=True,  # Verify signatures for trust
         )
 
-        all_metadata = []
+        all_metadata = list(existing_metadata)
 
         # System binaries (70%)
-        system_target = int(self.samples_per_class * 0.7)
+        system_target = max(0, int(self.samples_per_class * 0.7) - len(all_metadata))
         logger.info(f"\nCollecting system binaries (target: {system_target})...")
 
-        try:
-            system_metadata = acquirer.collect_from_system(max_samples=system_target)
-            all_metadata.extend(system_metadata)
-            logger.info(f"Collected {len(system_metadata)} system binaries")
-        except Exception as e:
-            logger.error(f"System binary collection failed: {e}")
+        if system_target > 0:
+            try:
+                system_metadata = acquirer.collect_from_system(max_samples=system_target)
+                all_metadata.extend(system_metadata)
+                logger.info(f"Collected {len(system_metadata)} system binaries")
+            except Exception as e:
+                logger.error(f"System binary collection failed: {e}")
 
         # Office binaries (30% if on Windows)
         remaining = self.samples_per_class - len(all_metadata)
@@ -608,6 +749,12 @@ class ProductionDatasetPipeline:
                     entry["family"] = sample.signature
                     entry["tags"] = sample.tags
                     entry["detection_rate"] = getattr(sample, 'detection_rate', 0.0)
+                    intelligence = getattr(sample, "intelligence", {}) or {}
+                    source = intelligence.get("source") if isinstance(intelligence, dict) else None
+                    if source:
+                        entry["source"] = str(source)
+                    if isinstance(intelligence, dict) and intelligence.get("archive_number"):
+                        entry["source_archive"] = str(intelligence["archive_number"])
 
                 # Add goodware-specific fields
                 if hasattr(sample, 'is_signed'):
@@ -768,6 +915,11 @@ class ProductionDatasetPipeline:
                 "vx_inventory": str(self.vx_inventory) if self.vx_inventory else None,
                 "malware_bazaar_auth_key_env": MALWAREBAZAAR_AUTH_KEY_ENV,
                 "malware_bazaar_auth_key_present": bool(self.malware_bazaar_auth_key),
+                "use_virusshare_fallback": self.use_virusshare_fallback,
+                "virusshare_api_key_env": VIRUSSHARE_API_KEY_ENV,
+                "virusshare_api_key_present": bool(self.virusshare_api_key),
+                "virusshare_archive_range": list(self.virusshare_archive_range) if self.virusshare_archive_range else None,
+                "virusshare_count_per_archive": self.virusshare_count_per_archive,
             },
             "safety_gates": {
                 "requires_isolated_lab": True,
@@ -784,6 +936,20 @@ class ProductionDatasetPipeline:
                     "target_families": TARGET_MALWARE_FAMILIES,
                     "will_download_in_real_run": True,
                     "executed_in_dry_run": False,
+                },
+                {
+                    "phase": 1,
+                    "name": "virusshare_fallback_acquisition",
+                    "enabled": self.use_virusshare_fallback,
+                    "target_samples": self.samples_per_class,
+                    "archive_range": list(self.virusshare_archive_range) if self.virusshare_archive_range else None,
+                    "count_per_archive": self.virusshare_count_per_archive,
+                    "will_download_in_real_run": self.use_virusshare_fallback,
+                    "executed_in_dry_run": False,
+                    "claim_boundary": (
+                        "Fallback malware source only. Dry-run records configuration without "
+                        "contacting VirusShare or downloading samples."
+                    ),
                 },
                 {
                     "phase": 2,
@@ -825,6 +991,11 @@ class ProductionDatasetPipeline:
             command += " --skip-vt-validation"
         if self.vx_inventory:
             command += f" --vx-inventory {self.vx_inventory}"
+        if self.use_virusshare_fallback:
+            command += " --use-virusshare-fallback"
+            if self.virusshare_archive_range:
+                command += f" --virusshare-archive-range {self.virusshare_archive_range[0]} {self.virusshare_archive_range[1]}"
+            command += f" --virusshare-count-per-archive {self.virusshare_count_per_archive}"
         if self.resume:
             command += " --resume"
         command += " --yes"
@@ -850,12 +1021,17 @@ class ProductionDatasetPipeline:
             logger.info(f"Output: {self.output_dir}")
             logger.info(f"VirusTotal validation: {'enabled' if not self.skip_vt_validation else 'disabled'}")
             logger.info(f"MalwareBazaar Auth-Key: {'present' if self.malware_bazaar_auth_key else 'missing'}")
+            logger.info("VirusShare fallback: %s", "enabled" if self.use_virusshare_fallback else "disabled")
             logger.info("=" * 60 + "\n")
 
-            if not self.malware_bazaar_auth_key:
+            if not self.malware_bazaar_auth_key and not self.use_virusshare_fallback:
                 raise ProductionDatasetQualityError(
                     f"MalwareBazaar requires Auth-Key. Set {MALWAREBAZAAR_AUTH_KEY_ENV} "
                     "in the isolated lab environment before real acquisition."
+                )
+            if self.use_virusshare_fallback and (not self.virusshare_api_key or not self.virusshare_archive_range):
+                raise ProductionDatasetQualityError(
+                    f"VirusShare fallback requires {VIRUSSHARE_API_KEY_ENV} and --virusshare-archive-range."
                 )
 
             # Phase 1: Acquire malware
@@ -983,6 +1159,30 @@ Notes:
         help=f"MalwareBazaar Auth-Key. Prefer {MALWAREBAZAAR_AUTH_KEY_ENV} in governed runs.",
     )
     parser.add_argument(
+        "--use-virusshare-fallback",
+        action="store_true",
+        help="Use VirusShare as a fallback malware source if MalwareBazaar cannot satisfy the target.",
+    )
+    parser.add_argument(
+        "--virusshare-api-key",
+        type=str,
+        default=None,
+        help=f"VirusShare API key. Prefer {VIRUSSHARE_API_KEY_ENV} in governed runs.",
+    )
+    parser.add_argument(
+        "--virusshare-archive-range",
+        nargs=2,
+        metavar=("START", "END"),
+        default=None,
+        help="VirusShare archive range for fallback acquisition, for example 00400 00410.",
+    )
+    parser.add_argument(
+        "--virusshare-count-per-archive",
+        type=int,
+        default=500,
+        help="Maximum VirusShare downloads per archive when fallback is enabled.",
+    )
+    parser.add_argument(
         "--dry-run-plan",
         action="store_true",
         help="Write a no-download acquisition plan and exit before any acquisition"
@@ -1010,6 +1210,10 @@ Notes:
             resume=args.resume,
             vx_inventory=args.vx_inventory,
             malware_bazaar_auth_key=args.malware_bazaar_auth_key,
+            use_virusshare_fallback=args.use_virusshare_fallback,
+            virusshare_api_key=args.virusshare_api_key,
+            virusshare_archive_range=tuple(args.virusshare_archive_range) if args.virusshare_archive_range else None,
+            virusshare_count_per_archive=args.virusshare_count_per_archive,
         )
         output_path = args.dry_run_output or str(Path(args.output) / "acquisition_dry_run_plan.json")
         pipeline.write_dry_run_plan(output_path)
@@ -1053,6 +1257,10 @@ Notes:
         resume=args.resume,
         vx_inventory=args.vx_inventory,
         malware_bazaar_auth_key=args.malware_bazaar_auth_key,
+        use_virusshare_fallback=args.use_virusshare_fallback,
+        virusshare_api_key=args.virusshare_api_key,
+        virusshare_archive_range=tuple(args.virusshare_archive_range) if args.virusshare_archive_range else None,
+        virusshare_count_per_archive=args.virusshare_count_per_archive,
     )
 
     pipeline.run()

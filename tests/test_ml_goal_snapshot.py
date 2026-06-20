@@ -48,7 +48,7 @@ def fake_requirements() -> list[dict]:
             guard="TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
             evidence_refs=["w1_transcript.json", "w1_receipt.json"],
             evidence_items=[
-                {"ref": "w1_transcript.json", "type": "file", "present": False, "usable": False, "status": "missing"},
+                {"ref": "w1_transcript.json", "type": "file", "present": True, "usable": False, "status": "invalid_content"},
                 {"ref": "w1_receipt.json", "type": "file", "present": True, "usable": False, "status": "blocked_artifact"},
             ],
         ),
@@ -163,7 +163,7 @@ def test_build_report_keeps_goal_incomplete(monkeypatch, tmp_path: Path) -> None
                 "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
                 "wave1_pre_execution_transcript_contract_valid_before_run": False,
                 "wave1_pre_execution_transcript_contract_missing_before_run": True,
-                "wave1_acceptance_intake_transcript_contract_validation": "missing",
+                "wave1_acceptance_intake_transcript_contract_validation": "failed",
                 "wave1_acceptance_intake_transcript_contract_valid": False,
                 "wave1_transcript_contract_valid_for_manifest_publish": False,
                 "wave1_acquisition_transcript_guarded_run_command_packet_sha256": "",
@@ -202,7 +202,7 @@ def test_build_report_keeps_goal_incomplete(monkeypatch, tmp_path: Path) -> None
     assert report["source_status_summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source_status_summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source_status_summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
+    assert report["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "failed"
     assert report["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
     assert report["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
     assert report["source_status_summary"]["wave1_acquisition_transcript_stdout_sha256"] == ""

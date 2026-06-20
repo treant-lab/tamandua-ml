@@ -32,7 +32,11 @@ PLACEHOLDERS = {
 }
 
 WAVE_REQUIRED_LAUNCHERS = {
-    1: ["wave_1_real_acquisition_launcher.ps1"],
+    1: [
+        "wave_1_real_acquisition_launcher.ps1",
+        "wave_1_virusshare_fallback_acquisition_launcher.ps1",
+        "wave_1_virusshare_fallback_readiness_launcher.ps1",
+    ],
     2: [
         "wave_2_ml1_candidate_launcher.ps1",
         "wave_2_ml2_ml3_parity_launcher.ps1",

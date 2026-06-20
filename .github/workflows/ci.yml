@@ -11,9 +11,14 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches:
+      - main
+      - develop
+      - 'release/**'
   pull_request:
-    branches: [main, develop]
+    branches:
+      - main
+      - develop
   workflow_dispatch:
 
 concurrency:
@@ -21,6 +26,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # ==============================================================================
+  # BUILD & TEST
+  # ==============================================================================
   test:
     name: Build & Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
@@ -48,6 +56,14 @@ jobs:
           cache: 'pip'
           cache-dependency-path: requirements.txt
 
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ matrix.python-version }}-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-${{ matrix.python-version }}-
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -63,22 +79,74 @@ jobs:
         run: mypy src/ --ignore-missing-imports
         continue-on-error: true
 
-      - name: Pytest
-        run: pytest tests/ -v --cov=src --cov-report=term
+      - name: Pytest with coverage
+        run: pytest tests/ -v --cov=src --cov-report=xml --cov-report=term
         env:
           REDIS_URL: redis://localhost:6379
 
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: coverage.xml
+          flags: python-ml
+          fail_ci_if_error: false
+        continue-on-error: true
+
+  # ==============================================================================
+  # SECURITY AUDIT
+  # ==============================================================================
   audit:
     name: Security Audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Install pip-audit
         run: pip install pip-audit
+
       - name: pip-audit
         run: pip-audit -r requirements.txt
         continue-on-error: true
+
+      - name: Bandit security scan
+        run: |
+          pip install bandit
+          bandit -r src/ -ll
+        continue-on-error: true
+
+  # ==============================================================================
+  # CI COMPLETE
+  # ==============================================================================
+  ci-complete:
+    name: CI Complete
+    runs-on: ubuntu-latest
+    needs:
+      - test
+      - audit
+    if: always()
+
+    steps:
+      - name: Check pipeline status
+        run: |
+          echo "Build & Test: ${{ needs.test.result }}"
+          echo "Security Audit: ${{ needs.audit.result }}"
+
+          if [ "${{ needs.test.result }}" != "success" ]; then
+            echo "::error::Build & Test job failed"
+            exit 1
+          fi
+
+      - name: Create summary
+        run: |
+          echo "## CI Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Build & Test (3.11) | ${{ needs.test.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Build & Test (3.12) | ${{ needs.test.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Security Audit | ${{ needs.audit.result }} |" >> $GITHUB_STEP_SUMMARY

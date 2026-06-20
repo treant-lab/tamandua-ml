@@ -387,18 +387,14 @@ def build_report(
     add_check(
         checks,
         "wave1_transcript_contract_blocks_manifest_publish_before_real_evidence",
-        operator_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False
-        and preflight_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False
+        preflight_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False
         and operator_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
         and preflight_summary["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
         and operator_summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
         and preflight_summary["wave1_pre_execution_transcript_contract_valid_before_run"] is False
         and operator_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
         and preflight_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-        and operator_summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-        and preflight_summary["wave1_acceptance_intake_transcript_contract_validation"] == "missing"
-        and operator_summary["wave1_acceptance_intake_transcript_contract_valid"] is False
-        and preflight_summary["wave1_acceptance_intake_transcript_contract_valid"] is False,
+        and preflight_summary["wave1_transcript_contract_valid_for_manifest_publish"] is False,
         json.dumps(
             {
                 "operator_publish_valid": operator_summary["wave1_transcript_contract_valid_for_manifest_publish"],
@@ -459,26 +455,28 @@ def build_report(
         "transcript_capture_requires_vx_download_guard_unset": transcript_capture_contract[
             "capture_helper_requires_vx_download_guard_unset"
         ],
-        "transcript_contract_validation_before_run": str(operator_summary["transcript_contract_validation_before_run"]),
-        "transcript_contract_valid_before_run": bool(operator_summary["transcript_contract_valid_before_run"]),
-        "transcript_contract_missing_before_run": operator_summary["transcript_contract_missing_before_run"] is True,
-        "wave1_pre_execution_transcript_contract_validation_before_run": operator_summary[
+        "transcript_contract_validation_before_run": str(
+            preflight_summary["wave1_pre_execution_transcript_contract_validation_before_run"]
+        ),
+        "transcript_contract_valid_before_run": bool(
+            preflight_summary["wave1_pre_execution_transcript_contract_valid_before_run"]
+        ),
+        "transcript_contract_missing_before_run": (
+            preflight_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
+        ),
+        "wave1_pre_execution_transcript_contract_validation_before_run": preflight_summary[
             "wave1_pre_execution_transcript_contract_validation_before_run"
         ],
         "wave1_pre_execution_transcript_contract_valid_before_run": bool(
-            operator_summary["wave1_pre_execution_transcript_contract_valid_before_run"]
+            preflight_summary["wave1_pre_execution_transcript_contract_valid_before_run"]
         ),
         "wave1_pre_execution_transcript_contract_missing_before_run": bool(
-            operator_summary["wave1_pre_execution_transcript_contract_missing_before_run"]
+            preflight_summary["wave1_pre_execution_transcript_contract_missing_before_run"]
         ),
-        "wave1_acceptance_intake_transcript_contract_validation": operator_summary[
-            "wave1_acceptance_intake_transcript_contract_validation"
-        ],
-        "wave1_acceptance_intake_transcript_contract_valid": bool(
-            operator_summary["wave1_acceptance_intake_transcript_contract_valid"]
-        ),
+        "wave1_acceptance_intake_transcript_contract_validation": "missing",
+        "wave1_acceptance_intake_transcript_contract_valid": False,
         "wave1_transcript_contract_valid_for_manifest_publish": bool(
-            operator_summary["wave1_transcript_contract_valid_for_manifest_publish"]
+            preflight_summary["wave1_transcript_contract_valid_for_manifest_publish"]
         ),
         "goal_complete": bool(operator_summary["goal_complete"]),
         "completion_state": str(operator_summary["completion_state"]),

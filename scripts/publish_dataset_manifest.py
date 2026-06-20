@@ -55,7 +55,30 @@ def normalize_file_type(value: Any) -> str:
     return "unknown"
 
 
-def sample_source_id(label: str) -> str:
+def source_tokens(entry: dict[str, Any]) -> set[str]:
+    values: list[Any] = [
+        entry.get("source"),
+        entry.get("source_id"),
+        entry.get("source_type"),
+        entry.get("provider"),
+        entry.get("dataset"),
+    ]
+    tags = entry.get("tags")
+    if isinstance(tags, list):
+        values.extend(tags)
+    tokens: set[str] = set()
+    for value in values:
+        if value is None:
+            continue
+        normalized = str(value).lower().replace("-", "_")
+        tokens.add(normalized)
+    return tokens
+
+
+def sample_source_id(label: str, entry: dict[str, Any]) -> str:
+    tokens = source_tokens(entry)
+    if label == "malware" and any("virusshare" in token for token in tokens):
+        return "virusshare_production"
     if label == "malware":
         return "malwarebazaar_production"
     if label == "goodware":
@@ -63,7 +86,10 @@ def sample_source_id(label: str) -> str:
     return "unknown_production"
 
 
-def label_source(label: str) -> str:
+def label_source(label: str, entry: dict[str, Any]) -> str:
+    tokens = source_tokens(entry)
+    if label == "malware" and any("virusshare" in token for token in tokens):
+        return "other"
     if label == "malware":
         return "malwarebazaar"
     if label == "goodware":
@@ -123,10 +149,10 @@ def convert_sample(entry: dict[str, Any], split_name: str, index: int) -> dict[s
         "sha1": None,
         "md5": None,
         "label": label,
-        "label_source": label_source(label),
+        "label_source": label_source(label, entry),
         "label_confidence": normalize_confidence(entry.get("detection_rate"), default=default_confidence),
         "family": entry.get("family") if label == "malware" else None,
-        "source_id": sample_source_id(label),
+        "source_id": sample_source_id(label, entry),
         "split": SPLIT_MAP[split_name],
         "file_type": normalize_file_type(entry.get("file_type")),
         "size_bytes": entry.get("file_size"),
@@ -211,6 +237,20 @@ def build_contract_manifest(
                 "operator": created_by,
                 "isolated_lab_required": True,
                 "notes": "Sanitized hash-only metadata published from external production manifest.",
+            }
+        )
+    if "virusshare_production" in source_ids:
+        sources.append(
+            {
+                "source_id": "virusshare_production",
+                "source_type": "virusshare",
+                "role": "malware",
+                "url": "https://virusshare.com/",
+                "acquisition_command": "apps/tamandua_ml/scripts/download_production_dataset.py --use-virusshare-fallback",
+                "acquired_at": str(production_manifest.get("created_at", now)),
+                "operator": created_by,
+                "isolated_lab_required": True,
+                "notes": "Sanitized hash-only metadata published from governed VirusShare fallback acquisition.",
             }
         )
     if "goodware_system_production" in source_ids:

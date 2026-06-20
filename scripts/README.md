@@ -360,7 +360,7 @@ See [DATASET_ACQUISITION.md](../docs/DATASET_ACQUISITION.md) for complete guide.
 
 ## Support
 
-- Issues: https://github.com/your-org/tamandua/issues
+- Issues: https://github.com/treant-lab/tamandua-ml/issues
 - Docs: https://tamandua-docs.readthedocs.io
 - Slack: #tamandua-ml
 
