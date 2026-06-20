@@ -166,6 +166,10 @@ def test_build_report_marks_pre_authorization_ready(monkeypatch, tmp_path: Path)
     assert report["runtime_operator_sequence"][1]["command"] == report["operator_sequence"][1]["command"]
     assert report["runtime_operator_sequence"][1]["required_env"]["TAMANDUA_ML_DATA_ROOT"] == str(data_root)
     assert report["runtime_operator_sequence"][1]["required_env"]["TAMANDUA_ALLOW_ML_REAL_ACQUISITION"] == "1"
+    markdown = preflight.render_markdown(report)
+    assert "## Runtime Operator Sequence" in markdown
+    assert f"TAMANDUA_ML_DATA_ROOT={data_root}" in markdown
+    assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION=1" in markdown
     assert report["guard_policy"]["enabled_guard_env"] == []
     assert report["guard_policy"]["expected_enabled_guard_env"] == []
     assert report["guard_policy"]["vx_archive_download_guard_env"] == "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD"

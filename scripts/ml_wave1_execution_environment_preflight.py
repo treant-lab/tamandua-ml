@@ -402,6 +402,11 @@ def build_report(*, report_id: str, checklist_path: Path, source_decision_path: 
 
 
 def render_markdown(report: dict[str, Any]) -> str:
+    def render_required_env(required_env: dict[str, Any]) -> str:
+        if not required_env:
+            return "none"
+        return ", ".join(f"{name}={value}" for name, value in sorted(required_env.items()))
+
     lines = [
         "# ML Wave 1 Execution Environment Preflight",
         "",
@@ -432,6 +437,18 @@ def render_markdown(report: dict[str, Any]) -> str:
     )
     for step in report["operator_sequence"]:
         lines.append(f"- Step `{step['step']}` `{step['mode']}`: `{step['command']}`")
+    lines.extend(
+        [
+            "",
+            "## Runtime Operator Sequence",
+            "",
+        ]
+    )
+    for step in report["runtime_operator_sequence"]:
+        required_env = render_required_env(step.get("required_env", {}))
+        lines.append(
+            f"- Step `{step['step']}` `{step['mode']}`: `{step['command']}`; required env: `{required_env}`"
+        )
     lines.extend(
         [
             "",
