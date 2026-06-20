@@ -1,9 +1,16 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+TOOLS = ROOT / "tools" / "detection_validation"
+
+if not (TOOLS / "validate_ml_contracts.py").exists():
+    pytest.skip("requires monorepo tools/detection_validation", allow_module_level=True)
+
 sys.path.insert(0, str(SCRIPTS))
 
 import ml_benchmark_unblock_validation_status as status  # noqa: E402
@@ -56,6 +63,27 @@ def test_artifact_blocker_requires_all_mapped_paths(monkeypatch) -> None:
     assert result["resolved"] is False
     assert result["evidence_paths"] == ["missing-a.json", "missing-b.json"]
     assert result["resolution_state"] == "pending"
+
+
+def test_canonical_benchmark_targets_have_evidence_paths() -> None:
+    targets = {
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "ml1_model_contract_and_card",
+        "ml2_pytorch_onnx_parity",
+        "ml3_agent_onnx_parity",
+        "ml4_service_benchmark",
+        "ml5_pipeline_report",
+        "ml5_tamandua_replay",
+        "ml6_cross_time_holdout",
+        "wave1_governed_acquisition",
+        "wave1_sanitized_manifest",
+    }
+
+    for target in targets:
+        assert status.EVIDENCE_TARGETS[target], target
+        assert all(path.startswith("docs/benchmarks/runs/") for path in status.EVIDENCE_TARGETS[target])
 
 
 def test_dependency_uses_gate_field(tmp_path, monkeypatch) -> None:

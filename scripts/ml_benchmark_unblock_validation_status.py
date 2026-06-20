@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(os.environ.get("TAMANDUA_ROOT", Path(__file__).resolve().parents[3]))
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -78,7 +78,10 @@ EVIDENCE_TARGETS = {
         "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json",
     ],
     "missing_candidate_onnx_model": ["docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx"],
+    "missing_candidate_onnx_metadata": ["docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json"],
     "missing_ml1_benchmark_report": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml1.json"],
+    "missing_ml1_model_contract": ["docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json"],
+    "missing_ml1_model_card": ["docs/benchmarks/runs/ml-prod-candidate-v1-model-card.md"],
     "missing_ml3_agent_parity_report": [
         "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
         "docs/benchmarks/runs/20260620T-ml3-agent-parity-with-win-template.json",
@@ -95,6 +98,43 @@ EVIDENCE_TARGETS = {
         "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.template.json",
         "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-results.json",
         "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json"
+    ],
+    "wave1_governed_acquisition": [
+        "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-acquisition-receipt.json",
+    ],
+    "wave1_sanitized_manifest": [
+        "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json",
+    ],
+    "ml1_model_contract_and_card": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml1.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-card.md",
+    ],
+    "ml2_pytorch_onnx_parity": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml2-parity.json",
+    ],
+    "ml3_agent_onnx_parity": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
+    ],
+    "ml4_service_benchmark": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json"],
+    "ml5_pipeline_report": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeline.json"],
+    "ml5_tamandua_replay": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeline.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.json",
+    ],
+    "ml6_cross_time_holdout": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-predictions.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout.json",
     ],
 }
 
