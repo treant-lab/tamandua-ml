@@ -46,6 +46,13 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def repo_display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: str) -> None:
     checks.append({"name": name, "passed": passed, "detail": detail})
 
@@ -63,7 +70,7 @@ def _agent_smoke_context(path: Path) -> tuple[dict[str, Any], str, dict[str, Any
             {
                 "present": False,
                 "validation": "missing",
-                "path": str(path),
+                "path": repo_display_path(path),
                 "smoke_agent_side_evidence_present": False,
                 "smoke_agent_side_evidence_valid": False,
                 "smoke_agent_side_evidence_quality_gate_passed": False,
@@ -92,7 +99,7 @@ def _agent_smoke_context(path: Path) -> tuple[dict[str, Any], str, dict[str, Any
     context = {
         "present": True,
         "validation": mode,
-        "path": str(path),
+        "path": repo_display_path(path),
         "lane": str(report.get("lane", "")),
         "model_version": model_version,
         "dataset_id": dataset_id,
@@ -135,18 +142,18 @@ def build_report(
     )
     source_artifact_hashes = {
         "wave1_acceptance_checklist": {
-            "path": str(acceptance_checklist_path),
+            "path": repo_display_path(acceptance_checklist_path),
             "sha256": file_sha256(acceptance_checklist_path),
         },
         "wave2_ml2_ml3_readiness": {
-            "path": str(ml2_ml3_readiness_path),
+            "path": repo_display_path(ml2_ml3_readiness_path),
             "sha256": file_sha256(ml2_ml3_readiness_path),
         },
     }
     agent_smoke_context, agent_smoke_mode, _agent_smoke_report = _agent_smoke_context(agent_smoke_report_path)
     if agent_smoke_report_path.exists():
         source_artifact_hashes["ml3_agent_smoke_report"] = {
-            "path": str(agent_smoke_report_path),
+            "path": repo_display_path(agent_smoke_report_path),
             "sha256": file_sha256(agent_smoke_report_path),
         }
     acceptance = load_json(acceptance_checklist_path)
@@ -183,8 +190,8 @@ def build_report(
         },
     ]
     authorization_inputs = {
-        "wave1_acceptance_checklist": str(acceptance_checklist_path),
-        "wave2_ml2_ml3_readiness": str(ml2_ml3_readiness_path),
+        "wave1_acceptance_checklist": repo_display_path(acceptance_checklist_path),
+        "wave2_ml2_ml3_readiness": repo_display_path(ml2_ml3_readiness_path),
         "validation_command": validation_command,
         "execute_command": execute_command,
         "execute_guard_env": execute_guard_env,
@@ -337,11 +344,11 @@ def build_report(
             ),
         },
         "source": {
-            "wave1_acceptance_checklist": str(acceptance_checklist_path),
+            "wave1_acceptance_checklist": repo_display_path(acceptance_checklist_path),
             "wave1_acceptance_checklist_validation": acceptance_mode,
-            "wave2_ml2_ml3_readiness": str(ml2_ml3_readiness_path),
+            "wave2_ml2_ml3_readiness": repo_display_path(ml2_ml3_readiness_path),
             "wave2_ml2_ml3_readiness_validation": readiness_mode,
-            "ml3_agent_smoke_report": str(agent_smoke_report_path),
+            "ml3_agent_smoke_report": repo_display_path(agent_smoke_report_path),
             "ml3_agent_smoke_report_validation": agent_smoke_mode,
         },
         "source_artifact_hashes": source_artifact_hashes,

@@ -54,9 +54,9 @@ DEFAULT_QUEUE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json"
 DEFAULT_BUNDLE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-bundle.json"
 DEFAULT_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
 DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET = (
-    DEFAULT_RUNS / "20260620T1615Z-ml-next-gate-authorization-virusshare-source-aware.json"
+    DEFAULT_RUNS / "20260620T2345Z-ml-next-gate-authorization-secret-readiness.json"
 )
-DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.json"
+DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.json"
 DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO = (
     DEFAULT_RUNS / "20260620T2115Z-ml-wave2-ml2-ml3-agent-smoke-ml1-packets-go-no-go.json"
 )
@@ -192,6 +192,13 @@ def repo_path(path: str) -> Path:
     return candidate if candidate.is_absolute() else ROOT / candidate
 
 
+def repo_display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def env_present(name: str, environ: dict[str, str]) -> bool:
     value = environ.get(name, "")
     return bool(value.strip()) and value != PLACEHOLDERS.get(name) and not value.startswith("<")
@@ -282,11 +289,11 @@ def contract_packet_coverage(
     modes = [next_gate_mode, next_operator_mode, ml2_ml3_agent_smoke_mode]
     validated = sum(1 for mode in modes if mode in {"jsonschema+built-in", "built-in"})
     return {
-        "next_gate_authorization_packet": str(next_gate_authorization_packet),
+        "next_gate_authorization_packet": repo_display_path(next_gate_authorization_packet),
         "next_gate_authorization_packet_validation": next_gate_mode,
-        "next_operator_packet": str(next_operator_packet),
+        "next_operator_packet": repo_display_path(next_operator_packet),
         "next_operator_packet_validation": next_operator_mode,
-        "ml2_ml3_agent_smoke_go_no_go": str(ml2_ml3_agent_smoke_go_no_go),
+        "ml2_ml3_agent_smoke_go_no_go": repo_display_path(ml2_ml3_agent_smoke_go_no_go),
         "ml2_ml3_agent_smoke_go_no_go_validation": ml2_ml3_agent_smoke_mode,
         "contract_packet_count": len(modes),
         "contract_packets_validated": validated,
@@ -459,11 +466,11 @@ def build_report(
             ),
         },
         "source": {
-            "benchmark_unblock_queue": str(queue_path),
+            "benchmark_unblock_queue": repo_display_path(queue_path),
             "benchmark_unblock_queue_validation": queue_mode,
-            "benchmark_unblock_handoff_bundle": str(bundle_path),
+            "benchmark_unblock_handoff_bundle": repo_display_path(bundle_path),
             "benchmark_unblock_handoff_bundle_validation": bundle_mode,
-            "benchmark_unblock_handoff_consistency": str(consistency_path),
+            "benchmark_unblock_handoff_consistency": repo_display_path(consistency_path),
             "benchmark_unblock_handoff_consistency_validation": consistency_mode,
             "source_status_summary": source_status_summary,
         },
