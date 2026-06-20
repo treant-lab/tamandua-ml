@@ -1097,8 +1097,8 @@ def test_ml_benchmark_refresh_launcher_is_no_execution_coordination_refresh_only
     assert "ml_mirror_publication_audit.py" in launcher
     assert "server_frontend_publication_audit.py" in launcher
     assert "--ml-benchmark-critical-path-handoff-consistency docs\\benchmarks\\runs\\20260604T-ml-benchmark-critical-path-handoff-consistency.json" in launcher
-    assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260618T-ml-mirror-publication-audit.json" in launcher
-    assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260619T-server-frontend-publication-audit.json" in launcher
+    assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260620T-ml-mirror-publication-audit.json" in launcher
+    assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260620T-server-frontend-publication-audit.json" in launcher
     assert "-Execute" not in launcher
     assert "TAMANDUA_ALLOW_ML_TRAINING" not in launcher
     assert "download_production_dataset.py" not in launcher
@@ -1148,8 +1148,8 @@ def test_ml_prelab_validation_launcher_runs_only_no_execution_sweeps() -> None:
     assert "--acquisition-dry-run docs\\benchmarks\\runs\\ml-prod-candidate-v1-acquisition-dry-run.json" in launcher
     assert "--vx-underground-inventory docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json" in launcher
     assert "--ml-prelab-contract-coverage docs\\benchmarks\\runs\\20260604T-ml-prelab-contract-coverage.json" in launcher
-    assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260618T-ml-mirror-publication-audit.json" in launcher
-    assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260619T-server-frontend-publication-audit.json" in launcher
+    assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260620T-ml-mirror-publication-audit.json" in launcher
+    assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260620T-server-frontend-publication-audit.json" in launcher
     assert "--ml-goal-snapshot docs\\benchmarks\\runs\\20260604T-ml-goal-snapshot.json" in launcher
     assert "--ml-next-gate-authorization-packet docs\\benchmarks\\runs\\20260604T-ml-next-gate-authorization-packet.json" in launcher
     assert "--dataset-manifest-publish-probe docs\\benchmarks\\runs\\20260604T-ml-dataset-manifest-publish-probe.json" in launcher
@@ -1166,7 +1166,7 @@ def test_ml_prelab_validation_launcher_runs_only_no_execution_sweeps() -> None:
     assert "--wave1-closure-gate docs\\benchmarks\\runs\\20260604T-ml-wave1-closure-gate.json" in launcher
     assert "--wave1-operator-handoff-index docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-handoff-index.json" in launcher
     assert "--wave1-acceptance-checklist docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json" in launcher
-    assert "--wave3-ml6-operator-go-no-go-summary docs\\benchmarks\\runs\\20260604T-ml-wave3-ml6-operator-go-no-go-summary.json" in launcher
+    assert "--wave3-ml6-operator-go-no-go-summary docs\\benchmarks\\runs\\20260620T2145Z-ml-wave3-ml6-readiness-ml5-packets-go-no-go.json" in launcher
     pre_template_index = launcher.index("python apps\\tamandua_ml\\scripts\\ml_wave1_lab_transcript_template.py")
     execution_packet_index = launcher.index("python apps\\tamandua_ml\\scripts\\ml_wave1_execution_packet.py")
     assert launcher.index("python apps\\tamandua_ml\\scripts\\ml_wave1_operator_launch_brief.py") < pre_template_index
@@ -1342,12 +1342,12 @@ def test_wave_3_ml5_pipeline_launcher_is_guarded_and_scoped_to_replay() -> None:
     assert "ml-prod-candidate-v1-model-contract.json" in launcher
     assert "ml-prod-candidate-v1-model-card.md" in launcher
     assert "--model-contract docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json" in launcher
-    assert "20260604T-ml-wave3-ml5-readiness-probe.json" in launcher
+    assert "20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.json" in launcher
     assert "20260604T-ml-wave2-ml2-ml3-readiness-probe.json" in launcher
     assert "20260604T-ml-wave2-ml4-readiness-probe.json" in launcher
     assert "--wave2-ml2-ml3-readiness docs\\benchmarks\\runs\\20260604T-ml-wave2-ml2-ml3-readiness-probe.json" in launcher
     assert "--wave2-ml4-readiness docs\\benchmarks\\runs\\20260604T-ml-wave2-ml4-readiness-probe.json" in launcher
-    assert "--wave3-ml5-readiness docs\\benchmarks\\runs\\20260604T-ml-wave3-ml5-readiness-probe.json" in launcher
+    assert "--wave3-ml5-readiness docs\\benchmarks\\runs\\20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.json" in launcher
     assert "if ($ml5GoNoGo.operator_decision.decision -ne 'go_for_guarded_ml5_pipeline_replay')" in launcher
     assert "Wave 3 ML-5 operator go/no-go summary decision is not go_for_guarded_ml5_pipeline_replay." in launcher
     assert "if (-not $readiness.ready_for_ml5_pipeline_replay)" in launcher
@@ -1380,12 +1380,12 @@ def test_wave_3_ml6_holdout_launcher_is_guarded_and_scoped_to_holdout() -> None:
     assert "ml-prod-candidate-v1-model-contract.json" in launcher
     assert "ml-prod-candidate-v1-model-card.md" in launcher
     assert "20260604T-ml-wave2-ml1-readiness-probe.json" in launcher
-    assert "20260604T-ml-wave3-ml6-readiness-probe.json" in launcher
-    assert "20260604T-ml-wave3-ml6-operator-go-no-go-summary.json" in launcher
+    assert "20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.json" in launcher
+    assert "20260620T2145Z-ml-wave3-ml6-readiness-ml5-packets-go-no-go.json" in launcher
     assert "--wave2-ml1-readiness docs\\benchmarks\\runs\\20260604T-ml-wave2-ml1-readiness-probe.json" in launcher
     assert "--model-contract docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json" in launcher
-    assert "--wave3-ml6-readiness docs\\benchmarks\\runs\\20260604T-ml-wave3-ml6-readiness-probe.json" in launcher
-    assert "--wave3-ml6-operator-go-no-go-summary docs\\benchmarks\\runs\\20260604T-ml-wave3-ml6-operator-go-no-go-summary.json" in launcher
+    assert "--wave3-ml6-readiness docs\\benchmarks\\runs\\20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.json" in launcher
+    assert "--wave3-ml6-operator-go-no-go-summary docs\\benchmarks\\runs\\20260620T2145Z-ml-wave3-ml6-readiness-ml5-packets-go-no-go.json" in launcher
     assert "if (-not $ml6GoNoGo.operator_decision.ready_for_ml6_holdout_go_no_go)" in launcher
     assert "Wave 3 ML-6 operator go/no-go summary is not green; refusing holdout benchmark." in launcher
     assert "if ($ml6GoNoGo.operator_decision.decision -ne 'go_for_guarded_ml6_holdout')" in launcher
