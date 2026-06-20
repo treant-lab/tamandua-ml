@@ -100,20 +100,43 @@ def _fake_checklist() -> dict:
     }
 
 
+def _fake_source_decision(route: str = "virusshare_fallback") -> dict:
+    return {
+        "source_status_summary": {
+            "selected_route": route,
+            "decision_status": "waiting_for_usable_virusshare_secret",
+        }
+    }
+
+
+def _fake_loader(path: Path) -> dict:
+    if str(path).endswith("20260620T-ml-wave1-source-decision-secret-hardened.json"):
+        return _fake_source_decision()
+    return _fake_checklist()
+
+
 def test_build_report_marks_pre_authorization_ready(monkeypatch, tmp_path: Path) -> None:
     checklist_path = tmp_path / "20260604T-ml-wave1-pre-execution-checklist.json"
     checklist_path.write_text("{}", encoding="utf-8")
+    source_decision_path = tmp_path / "20260620T-ml-wave1-source-decision-secret-hardened.json"
+    source_decision_path.write_text("{}", encoding="utf-8")
     data_root = tmp_path / "external-data"
     data_root.mkdir()
     monkeypatch.setenv("TAMANDUA_ML_DATA_ROOT", str(data_root))
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "redacted-test-key")
     monkeypatch.delenv("TAMANDUA_ALLOW_ML_REAL_ACQUISITION", raising=False)
     monkeypatch.delenv("TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD", raising=False)
     monkeypatch.setattr(preflight, "validate_contract", lambda *args: "built-in")
-    monkeypatch.setattr(preflight, "load_json", lambda path: _fake_checklist())
+    monkeypatch.setattr(preflight, "load_json", _fake_loader)
     monkeypatch.setattr(preflight, "ROOT", tmp_path / "repo")
     monkeypatch.setattr(preflight, "_free_bytes", lambda path: 10 * 1024 * 1024 * 1024)
 
-    report = preflight.build_report(report_id="test", checklist_path=checklist_path, mode="pre_authorization")
+    report = preflight.build_report(
+        report_id="test",
+        checklist_path=checklist_path,
+        source_decision_path=source_decision_path,
+        mode="pre_authorization",
+    )
 
     assert report["ready"] is True
     assert report["data_root"]["outside_repo"] is True
@@ -148,6 +171,10 @@ def test_build_report_marks_pre_authorization_ready(monkeypatch, tmp_path: Path)
     assert report["source_status_summary"]["vx_download_authorized_by_preflight"] is False
     assert report["source_status_summary"]["vx_inventory_metadata_only"] is True
     assert report["source_status_summary"]["vx_samples_allowed_in_training_splits"] is False
+    assert report["source_auth"]["selected_route"] == "virusshare_fallback"
+    assert report["source_auth"]["env"] == "VIRUSSHARE_API_KEY"
+    assert report["source_auth"]["present"] is True
+    assert report["source_status_summary"]["source_auth_present"] is True
     assert any(
         check["name"] == "wave1_transcript_contract_blocks_manifest_publish_before_real_evidence"
         and check["passed"] is True
@@ -162,17 +189,25 @@ def test_build_report_marks_pre_authorization_ready(monkeypatch, tmp_path: Path)
 def test_build_report_marks_guarded_execution_ready(monkeypatch, tmp_path: Path) -> None:
     checklist_path = tmp_path / "20260604T-ml-wave1-pre-execution-checklist.json"
     checklist_path.write_text("{}", encoding="utf-8")
+    source_decision_path = tmp_path / "20260620T-ml-wave1-source-decision-secret-hardened.json"
+    source_decision_path.write_text("{}", encoding="utf-8")
     data_root = tmp_path / "external-data"
     data_root.mkdir()
     monkeypatch.setenv("TAMANDUA_ML_DATA_ROOT", str(data_root))
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "redacted-test-key")
     monkeypatch.setenv("TAMANDUA_ALLOW_ML_REAL_ACQUISITION", "1")
     monkeypatch.delenv("TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD", raising=False)
     monkeypatch.setattr(preflight, "validate_contract", lambda *args: "built-in")
-    monkeypatch.setattr(preflight, "load_json", lambda path: _fake_checklist())
+    monkeypatch.setattr(preflight, "load_json", _fake_loader)
     monkeypatch.setattr(preflight, "ROOT", tmp_path / "repo")
     monkeypatch.setattr(preflight, "_free_bytes", lambda path: 60 * 1024 * 1024 * 1024)
 
-    report = preflight.build_report(report_id="test", checklist_path=checklist_path, mode="guarded_execution")
+    report = preflight.build_report(
+        report_id="test",
+        checklist_path=checklist_path,
+        source_decision_path=source_decision_path,
+        mode="guarded_execution",
+    )
 
     assert report["ready"] is True
     assert report["data_root"]["capacity_sufficient_for_guarded_execution"] is True
@@ -186,17 +221,25 @@ def test_build_report_marks_guarded_execution_ready(monkeypatch, tmp_path: Path)
 def test_build_report_blocks_guarded_execution_without_required_capacity(monkeypatch, tmp_path: Path) -> None:
     checklist_path = tmp_path / "20260604T-ml-wave1-pre-execution-checklist.json"
     checklist_path.write_text("{}", encoding="utf-8")
+    source_decision_path = tmp_path / "20260620T-ml-wave1-source-decision-secret-hardened.json"
+    source_decision_path.write_text("{}", encoding="utf-8")
     data_root = tmp_path / "external-data"
     data_root.mkdir()
     monkeypatch.setenv("TAMANDUA_ML_DATA_ROOT", str(data_root))
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "redacted-test-key")
     monkeypatch.setenv("TAMANDUA_ALLOW_ML_REAL_ACQUISITION", "1")
     monkeypatch.delenv("TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD", raising=False)
     monkeypatch.setattr(preflight, "validate_contract", lambda *args: "built-in")
-    monkeypatch.setattr(preflight, "load_json", lambda path: _fake_checklist())
+    monkeypatch.setattr(preflight, "load_json", _fake_loader)
     monkeypatch.setattr(preflight, "ROOT", tmp_path / "repo")
     monkeypatch.setattr(preflight, "_free_bytes", lambda path: 49 * 1024 * 1024 * 1024)
 
-    report = preflight.build_report(report_id="test", checklist_path=checklist_path, mode="guarded_execution")
+    report = preflight.build_report(
+        report_id="test",
+        checklist_path=checklist_path,
+        source_decision_path=source_decision_path,
+        mode="guarded_execution",
+    )
 
     assert report["ready"] is False
     assert report["data_root"]["capacity_sufficient_for_guarded_execution"] is False
@@ -205,3 +248,35 @@ def test_build_report_blocks_guarded_execution_without_required_capacity(monkeyp
         for check in report["checks"]
     }["data_root_capacity_sufficient_for_guarded_execution"]
     assert capacity_check is False
+
+
+def test_build_report_blocks_selected_source_without_virusshare_secret(monkeypatch, tmp_path: Path) -> None:
+    checklist_path = tmp_path / "20260604T-ml-wave1-pre-execution-checklist.json"
+    checklist_path.write_text("{}", encoding="utf-8")
+    source_decision_path = tmp_path / "20260620T-ml-wave1-source-decision-secret-hardened.json"
+    source_decision_path.write_text("{}", encoding="utf-8")
+    data_root = tmp_path / "external-data"
+    data_root.mkdir()
+    monkeypatch.setenv("TAMANDUA_ML_DATA_ROOT", str(data_root))
+    monkeypatch.delenv("VIRUSSHARE_API_KEY", raising=False)
+    monkeypatch.delenv("TAMANDUA_ALLOW_ML_REAL_ACQUISITION", raising=False)
+    monkeypatch.delenv("TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD", raising=False)
+    monkeypatch.setattr(preflight, "validate_contract", lambda *args: "built-in")
+    monkeypatch.setattr(preflight, "load_json", _fake_loader)
+    monkeypatch.setattr(preflight, "ROOT", tmp_path / "repo")
+    monkeypatch.setattr(preflight, "_free_bytes", lambda path: 60 * 1024 * 1024 * 1024)
+
+    report = preflight.build_report(
+        report_id="test",
+        checklist_path=checklist_path,
+        source_decision_path=source_decision_path,
+        mode="pre_authorization",
+    )
+
+    assert report["ready"] is False
+    assert report["source_auth"]["env"] == "VIRUSSHARE_API_KEY"
+    assert report["source_auth"]["present"] is False
+    assert {
+        check["name"]: check["passed"]
+        for check in report["checks"]
+    }["source_auth_present_for_selected_route"] is False

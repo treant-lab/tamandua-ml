@@ -29,10 +29,12 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_CHECKLIST = DEFAULT_RUNS / "20260604T-ml-wave1-pre-execution-checklist.json"
+DEFAULT_SOURCE_DECISION = DEFAULT_RUNS / "20260620T-ml-wave1-source-decision-secret-hardened.json"
 DEFAULT_OUTPUT = DEFAULT_RUNS / "20260604T-ml-wave1-execution-environment-preflight.json"
 DEFAULT_MARKDOWN = DEFAULT_RUNS / "20260604T-ml-wave1-execution-environment-preflight.md"
 MIN_GUARDED_EXECUTION_FREE_BYTES = 50 * 1024 * 1024 * 1024
 MALWAREBAZAAR_AUTH_KEY_ENV = "TAMANDUA_MALWAREBAZAAR_AUTH_KEY"
+VIRUSSHARE_API_KEY_ENV = "VIRUSSHARE_API_KEY"
 
 
 def file_sha256(path: Path) -> str:
@@ -67,17 +69,42 @@ def _free_bytes(path: Path | None) -> int:
         return 0
 
 
-def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str, Any]:
+def _source_auth(source_decision: dict[str, Any]) -> dict[str, Any]:
+    summary = source_decision.get("source_status_summary", {})
+    selected_route = str(summary.get("selected_route", "malwarebazaar_primary"))
+    if selected_route == "virusshare_fallback":
+        env_name = VIRUSSHARE_API_KEY_ENV
+        required_for_route = True
+    else:
+        env_name = MALWAREBAZAAR_AUTH_KEY_ENV
+        required_for_route = selected_route == "malwarebazaar_primary"
+    value = os.environ.get(env_name, "")
+    present = bool(value.strip()) and not value.startswith("<")
+    return {
+        "selected_route": selected_route,
+        "env": env_name,
+        "required_for_selected_route": required_for_route,
+        "present": present,
+        "value_redacted": "present" if present else "absent",
+    }
+
+
+def build_report(*, report_id: str, checklist_path: Path, source_decision_path: Path, mode: str) -> dict[str, Any]:
     checklist_mode = validate_contract(
         checklist_path,
         WAVE1_PRE_EXECUTION_CHECKLIST_SCHEMA,
         validate_wave1_pre_execution_checklist,
     )
     checklist = load_json(checklist_path)
+    source_decision = load_json(source_decision_path)
     source_artifact_hashes = {
         "pre_execution_checklist": {
             "path": str(checklist_path),
             "sha256": file_sha256(checklist_path),
+        },
+        "source_decision": {
+            "path": str(source_decision_path),
+            "sha256": file_sha256(source_decision_path),
         }
     }
     guard_preconditions = checklist["guard_preconditions"]
@@ -98,6 +125,7 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
     vx_guard_env = str(vx_policy["vx_archive_download_guard_env"])
     vx_guard_enabled = bool(os.environ.get(vx_guard_env))
     malware_bazaar_auth_key_present = bool(os.environ.get(MALWAREBAZAAR_AUTH_KEY_ENV))
+    source_auth = _source_auth(source_decision)
     expected_enabled_guard_env = [guard_to_set] if guarded_execution else []
     guard_state_matches_mode = (
         acquisition_guard_enabled and not prohibited_enabled_guard_env
@@ -219,6 +247,20 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
             "detail": f"{MALWAREBAZAAR_AUTH_KEY_ENV}=<redacted-present-or-absent>",
         },
         {
+            "name": "source_auth_present_for_selected_route",
+            "passed": source_auth["present"] is True if source_auth["required_for_selected_route"] else True,
+            "detail": json.dumps(
+                {
+                    "selected_route": source_auth["selected_route"],
+                    "env": source_auth["env"],
+                    "required_for_selected_route": source_auth["required_for_selected_route"],
+                    "present": source_auth["present"],
+                    "value_redacted": source_auth["value_redacted"],
+                },
+                sort_keys=True,
+            ),
+        },
+        {
             "name": "vx_archive_download_guard_absent",
             "passed": vx_guard_env in required_unset_guard_env
             and vx_guard_enabled is False
@@ -254,6 +296,7 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
         "source": {
             "pre_execution_checklist": str(checklist_path),
             "pre_execution_checklist_validation": checklist_mode,
+            "source_decision": str(source_decision_path),
         },
         "source_artifact_hashes": source_artifact_hashes,
         "mode": mode,
@@ -286,6 +329,7 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
             "present": malware_bazaar_auth_key_present,
             "value_redacted": "present" if malware_bazaar_auth_key_present else "absent",
         },
+        "source_auth": source_auth,
         "source_status_summary": {
             "ready": ready,
             "check_count": len(checks),
@@ -323,6 +367,10 @@ def build_report(*, report_id: str, checklist_path: Path, mode: str) -> dict[str
             "guard_state_matches_mode": guard_state_matches_mode,
             "malware_bazaar_auth_key_env": MALWAREBAZAAR_AUTH_KEY_ENV,
             "malware_bazaar_auth_key_present": malware_bazaar_auth_key_present,
+            "source_selected_route": source_auth["selected_route"],
+            "source_auth_env": source_auth["env"],
+            "source_auth_required_for_selected_route": source_auth["required_for_selected_route"],
+            "source_auth_present": source_auth["present"],
             "vx_archive_download_guard_absent": vx_guard_enabled is False,
             "vx_download_authorized_by_preflight": False,
             "vx_inventory_metadata_only": vx_policy["vx_inventory_metadata_only"],
@@ -359,6 +407,9 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"Operator sequence ready: `{report['source_status_summary']['operator_sequence_ready']}`",
         f"Enabled guards: `{len(report['guard_policy']['enabled_guard_env'])}`",
         f"MalwareBazaar Auth-Key present: `{report['malware_bazaar_auth']['present']}`",
+        f"Selected source route: `{report['source_auth']['selected_route']}`",
+        f"Selected source auth env: `{report['source_auth']['env']}`",
+        f"Selected source auth present: `{report['source_auth']['present']}`",
         f"VX guard absent: `{report['source_status_summary']['vx_archive_download_guard_absent']}`",
         "",
         "## Source Fingerprints",
@@ -390,6 +441,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pre-execution-checklist", type=Path, default=DEFAULT_CHECKLIST)
+    parser.add_argument("--source-decision", type=Path, default=DEFAULT_SOURCE_DECISION)
     parser.add_argument("--mode", choices=["pre_authorization", "guarded_execution"], default="pre_authorization")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN)
@@ -400,7 +452,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     try:
-        report = build_report(report_id=args.report_id, checklist_path=args.pre_execution_checklist, mode=args.mode)
+        report = build_report(
+            report_id=args.report_id,
+            checklist_path=args.pre_execution_checklist,
+            source_decision_path=args.source_decision,
+            mode=args.mode,
+        )
     except ContractError as exc:
         print(f"ml_wave1_execution_environment_preflight=blocked error={exc}", file=sys.stderr)
         return 1
