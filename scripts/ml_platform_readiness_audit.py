@@ -368,6 +368,67 @@ def goal_snapshot_from_requirements(requirements: list[dict[str, Any]]) -> dict[
     }
 
 
+def unblock_action_for_requirement(requirement: dict[str, Any]) -> str:
+    requirement_id = str(requirement["requirement_id"])
+    actions = {
+        "wave1_governed_acquisition": (
+            "Run the guarded Wave 1 acquisition packet in the isolated lab, then publish the validated "
+            "acquisition transcript and receipt."
+        ),
+        "wave1_sanitized_manifest": (
+            "Publish the sanitized production candidate dataset manifest and Wave 1 acceptance checklist after "
+            "the governed acquisition receipt is usable."
+        ),
+        "ml1_model_quality": (
+            "Train/evaluate the ML-1 candidate against the production candidate dataset and publish a passing "
+            "standalone benchmark report."
+        ),
+        "ml1_model_contract_and_card": (
+            "Generate the candidate model contract and model card from passing ML-1 evidence."
+        ),
+        "ml2_pytorch_onnx_parity": (
+            "Export the candidate ONNX model and publish PyTorch versus ONNX parity evidence."
+        ),
+        "ml3_agent_onnx_parity": (
+            "Run the Rust agent ONNX parity benchmark with the exported candidate model."
+        ),
+        "ml4_service_benchmark": (
+            "Run the live FastAPI ML service benchmark with the production candidate model contract."
+        ),
+        "ml5_tamandua_replay": (
+            "Run the full Tamandua replay benchmark with ML-1, ML-3, and ML-4 evidence linked."
+        ),
+        "ml6_cross_time_holdout": (
+            "Run the cross-time holdout benchmark against the governed holdout window."
+        ),
+    }
+    return actions.get(requirement_id, "Resolve the requirement blockers, publish its evidence, and rerun readiness.")
+
+
+def next_unblock_actions_from_requirements(requirements: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    actions: list[dict[str, Any]] = []
+    for requirement in requirements:
+        if str(requirement["requirement_id"]) == "public_claim_evidence_boundary":
+            continue
+        if str(requirement["status"]) == "proven":
+            continue
+        requirement_id = str(requirement["requirement_id"])
+        actions.append(
+            {
+                "order": len(actions) + 1,
+                "requirement_id": requirement_id,
+                "lane": str(requirement["lane"]),
+                "phase": GOAL_PHASE_BY_REQUIREMENT.get(requirement_id, "unknown"),
+                "execute_guard_env": GOAL_EXECUTE_GUARD_BY_REQUIREMENT.get(requirement_id, "unknown"),
+                "status": str(requirement["status"]),
+                "action": unblock_action_for_requirement(requirement),
+                "evidence_refs": [str(evidence["path"]) for evidence in requirement["evidence_refs"]],
+                "blockers": [str(blocker) for blocker in requirement["blockers"]],
+            }
+        )
+    return actions
+
+
 def artifact_name(path: Path) -> str:
     name = path.name
     if name == "20260604T-ml-wave1-real-acquisition-transcript.json":
@@ -568,6 +629,7 @@ def build_report(
         "goal_ready": all(item["status"] == "proven" for item in completion_requirements),
         **goal_snapshot_from_requirements(completion_requirements),
     }
+    next_unblock_actions = next_unblock_actions_from_requirements(completion_requirements)
 
     production_candidate_ready = (
         not blockers
@@ -595,6 +657,7 @@ def build_report(
         "required_artifacts": required_artifacts,
         "completion_summary": completion_summary,
         "completion_requirements": completion_requirements,
+        "next_unblock_actions": next_unblock_actions,
         "next_operator_action": (
             "Production candidate evidence is complete; run the final contract validator before promotion."
             if production_candidate_ready
@@ -651,6 +714,14 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append(
             f"- `{item['requirement_id']}` ({item['lane']}): status=`{item['status']}` - {item['title']}"
         )
+    lines.extend(["", "## Next Unblock Actions", ""])
+    if report["next_unblock_actions"]:
+        for item in report["next_unblock_actions"]:
+            lines.append(
+                f"- `{item['order']}` `{item['requirement_id']}` ({item['phase']}): {item['action']}"
+            )
+    else:
+        lines.append("- `none`")
     lines.extend(["", "## Next Operator Action", "", report["next_operator_action"], ""])
     return "\n".join(lines)
 
