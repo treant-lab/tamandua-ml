@@ -1389,6 +1389,7 @@ def render_ml_prelab_validation_launcher() -> str:
             "    --execution-status docs\\benchmarks\\runs\\20260604T-ml-execution-status.json `",
             "    --ml-execution-master-handoff docs\\benchmarks\\runs\\20260604T-ml-execution-master-handoff.json `",
             "    --ml-next-gate-authorization-packet docs\\benchmarks\\runs\\20260604T-ml-next-gate-authorization-packet.json `",
+            "    --ml-next-operator-packet docs\\benchmarks\\runs\\20260620T1840Z-ml-next-operator-virusshare-packet.json `",
             "    --ml-goal-snapshot docs\\benchmarks\\runs\\20260604T-ml-goal-snapshot.json `",
             "    --ml-lab-standby-readiness docs\\benchmarks\\runs\\20260604T-ml-lab-standby-readiness.json `",
             "    --ml-local-training-readiness docs\\benchmarks\\runs\\20260604T-ml-local-training-readiness.json `",
