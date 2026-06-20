@@ -79,7 +79,10 @@ EVIDENCE_TARGETS = {
     ],
     "missing_candidate_onnx_model": ["docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx"],
     "missing_ml1_benchmark_report": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml1.json"],
-    "missing_ml3_agent_parity_report": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json"],
+    "missing_ml3_agent_parity_report": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
+        "docs/benchmarks/runs/20260620T-ml3-agent-parity-with-win-template.json",
+    ],
     "missing_ml4_service_report": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json"],
     "missing_ml5_replay_outcomes": [
         "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.template.json",

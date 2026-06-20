@@ -67,7 +67,11 @@ PHASES = {
         "Upgrade the agent Rust toolchain to rustc 1.88.0 or newer before ONNX parity can build against ort/libloading.",
     ),
     "wave2_ml2_ml3_readiness_blocked": ("03-onnx-agent-parity", "Clear parity readiness before full platform replay can depend on agent evidence."),
-    "missing_ml3_agent_parity_report": ("03-onnx-agent-parity", "Produce agent parity evidence before ML-5 can claim platform replay quality."),
+    "missing_ml3_agent_parity_report": (
+        "03-onnx-agent-parity",
+        "Produce the canonical production-candidate ML-3 agent parity report before ML-5 can claim platform replay quality; "
+        "existing synthetic agent-side evidence is context only.",
+    ),
     "missing_env:TAMANDUA_ML_API_KEY": ("04-service-benchmark", "Provide API auth before guarded ML-4 live service benchmarking."),
     "wave2_ml4_readiness_blocked": ("04-service-benchmark", "Clear service readiness before ML-5 can depend on service evidence."),
     "missing_ml4_service_report": ("04-service-benchmark", "Produce service benchmark evidence before ML-5 replay."),

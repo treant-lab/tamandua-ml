@@ -259,8 +259,9 @@ ARTIFACT_REQUIREMENTS = {
         "and record input/output/preprocessing contract fields before ML-2/ML-3 parity can run."
     ),
     "missing_ml3_agent_parity_report": (
-        "Produce `ml-prod-candidate-v1-ml3-agent-parity.json`; the report must prove fixture consumption, "
-        "sample_count, verdict agreement, probability delta limits, and Rust agent ONNX parity evidence."
+        "Produce canonical `ml-prod-candidate-v1-ml3-agent-parity.json`; the report must prove production-candidate "
+        "fixture consumption, sample_count, verdict agreement, probability delta limits, and Rust agent ONNX parity evidence. "
+        "`20260620T-ml3-agent-parity-with-win-template.json` is useful synthetic agent-side evidence, but it does not satisfy this candidate artifact gate."
     ),
     "missing_ml4_service_report": (
         "Produce `ml-prod-candidate-v1-ml4-api.json` from the guarded FastAPI benchmark with a clean "
