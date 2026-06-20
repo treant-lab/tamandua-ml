@@ -24,6 +24,7 @@ VX_ARCHIVE_DOWNLOAD_GUARD_ENV = "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD"
 METADATA_PROBE_GUARD_ENV = "TAMANDUA_ALLOW_ML_METADATA_PROBE"
 VIRUSSHARE_API_KEY_ENV = "VIRUSSHARE_API_KEY"
 MIN_FREE_GIB = 50
+PLACEHOLDER_SECRET_TOKENS = ("<", ">", "your_key", "from isolated lab secret store", "placeholder", "changeme")
 
 
 def load_json(path: Path) -> dict[str, Any] | None:
@@ -58,6 +59,12 @@ def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: str
     item = {"name": name, "passed": passed, "detail": detail}
     item.update(extra)
     checks.append(item)
+
+
+def usable_secret_env_value(name: str) -> bool:
+    value = os.environ.get(name, "")
+    normalized = value.strip().lower()
+    return bool(normalized) and not any(token in normalized for token in PLACEHOLDER_SECRET_TOKENS)
 
 
 def build_report(
@@ -150,6 +157,12 @@ def build_report(
         bool(os.environ.get(VIRUSSHARE_API_KEY_ENV)),
         f"{VIRUSSHARE_API_KEY_ENV}=<redacted-present-or-absent>",
     )
+    add_check(
+        checks,
+        "virusshare_api_key_not_placeholder",
+        usable_secret_env_value(VIRUSSHARE_API_KEY_ENV),
+        f"{VIRUSSHARE_API_KEY_ENV}=<redacted-placeholder-check>",
+    )
     add_check(checks, "real_acquisition_guard_absent", not bool(os.environ.get(REAL_ACQUISITION_GUARD_ENV)), REAL_ACQUISITION_GUARD_ENV)
     add_check(checks, "manifest_publish_guard_absent", not bool(os.environ.get(MANIFEST_PUBLISH_GUARD_ENV)), MANIFEST_PUBLISH_GUARD_ENV)
     add_check(checks, "metadata_probe_guard_absent", not bool(os.environ.get(METADATA_PROBE_GUARD_ENV)), METADATA_PROBE_GUARD_ENV)
@@ -220,6 +233,7 @@ def build_report(
             "virusshare_dry_run_configured": by_name["virusshare_dry_run_configured"]["passed"],
             "virusshare_hashlist_ready": by_name["virusshare_hashlist_ready"]["passed"],
             "virusshare_api_key_present": by_name["virusshare_api_key_present"]["passed"],
+            "virusshare_api_key_not_placeholder": by_name["virusshare_api_key_not_placeholder"]["passed"],
             "all_guards_absent": all(
                 by_name[name]["passed"]
                 for name in [

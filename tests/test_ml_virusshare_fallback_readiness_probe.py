@@ -56,7 +56,7 @@ def write_inputs(tmp_path: Path, data_root: Path) -> tuple[Path, Path]:
 def test_build_report_ready_when_inputs_and_secret_are_present(tmp_path: Path, monkeypatch) -> None:
     data_root = tmp_path / "external-data"
     dry_run, hashlist_probe = write_inputs(tmp_path, data_root)
-    monkeypatch.setenv("VIRUSSHARE_API_KEY", "test-redacted")
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "vs_live_test_secret")
     monkeypatch.delenv("TAMANDUA_ALLOW_ML_REAL_ACQUISITION", raising=False)
     monkeypatch.delenv("TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH", raising=False)
     monkeypatch.delenv("TAMANDUA_ALLOW_ML_METADATA_PROBE", raising=False)
@@ -75,6 +75,7 @@ def test_build_report_ready_when_inputs_and_secret_are_present(tmp_path: Path, m
     assert report["source_status_summary"]["passed"] is True
     assert report["source_status_summary"]["ready_for_guarded_virusshare_fallback"] is True
     assert report["source_status_summary"]["virusshare_api_key_present"] is True
+    assert report["source_status_summary"]["virusshare_api_key_not_placeholder"] is True
     assert report["source_status_summary"]["all_guards_absent"] is True
 
 
@@ -95,13 +96,36 @@ def test_build_report_blocks_without_virusshare_api_key(tmp_path: Path, monkeypa
 
     assert report["source_status_summary"]["passed"] is False
     assert "virusshare_api_key_present" in report["source_status_summary"]["blockers"]
+    assert "virusshare_api_key_not_placeholder" in report["source_status_summary"]["blockers"]
+
+
+def test_build_report_blocks_placeholder_virusshare_api_key(tmp_path: Path, monkeypatch) -> None:
+    data_root = tmp_path / "external-data"
+    dry_run, hashlist_probe = write_inputs(tmp_path, data_root)
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "<from isolated lab secret store>")
+
+    report = build_report(
+        data_root=data_root,
+        dry_run_path=dry_run,
+        hashlist_probe_path=hashlist_probe,
+        real_acquisition_transcript_path=tmp_path / "absent-transcript.json",
+        canonical_dataset_manifest_path=tmp_path / "absent-manifest.json",
+        min_free_gib=0,
+        report_id="test",
+    )
+
+    assert report["source_status_summary"]["passed"] is False
+    assert report["source_status_summary"]["virusshare_api_key_present"] is True
+    assert report["source_status_summary"]["virusshare_api_key_not_placeholder"] is False
+    assert "virusshare_api_key_not_placeholder" in report["source_status_summary"]["blockers"]
+    assert all("<from isolated lab secret store>" not in check["detail"] for check in report["checks"])
 
 
 def test_build_report_blocks_when_hashlist_probe_is_not_ready(tmp_path: Path, monkeypatch) -> None:
     data_root = tmp_path / "external-data"
     dry_run, hashlist_probe = write_inputs(tmp_path, data_root)
     hashlist_probe.write_text(json.dumps({"source_status_summary": {"ready_for_wave1_virusshare_hashlist": False}}), encoding="utf-8")
-    monkeypatch.setenv("VIRUSSHARE_API_KEY", "test-redacted")
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "vs_live_test_secret")
 
     report = build_report(
         data_root=data_root,
@@ -122,7 +146,7 @@ def test_build_report_allows_failed_prior_transcript_to_be_superseded(tmp_path: 
     dry_run, hashlist_probe = write_inputs(tmp_path, data_root)
     failed_transcript = tmp_path / "failed-transcript.json"
     failed_transcript.write_text(json.dumps({"returncode": 1}), encoding="utf-8")
-    monkeypatch.setenv("VIRUSSHARE_API_KEY", "test-redacted")
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "vs_live_test_secret")
 
     report = build_report(
         data_root=data_root,
@@ -144,7 +168,7 @@ def test_build_report_blocks_successful_prior_transcript(tmp_path: Path, monkeyp
     dry_run, hashlist_probe = write_inputs(tmp_path, data_root)
     successful_transcript = tmp_path / "successful-transcript.json"
     successful_transcript.write_text(json.dumps({"returncode": 0}), encoding="utf-8")
-    monkeypatch.setenv("VIRUSSHARE_API_KEY", "test-redacted")
+    monkeypatch.setenv("VIRUSSHARE_API_KEY", "vs_live_test_secret")
 
     report = build_report(
         data_root=data_root,

@@ -40,7 +40,7 @@ def test_build_report_selects_virusshare_when_malwarebazaar_is_403_and_secret_mi
     virusshare = {
         "source_status_summary": {
             "ready_for_guarded_virusshare_fallback": False,
-            "blockers": ["virusshare_api_key_present"],
+            "blockers": ["virusshare_api_key_present", "virusshare_api_key_not_placeholder"],
             "virusshare_hashlist_ready": True,
         }
     }
@@ -56,13 +56,14 @@ def test_build_report_selects_virusshare_when_malwarebazaar_is_403_and_secret_mi
 
     summary = report["source_status_summary"]
     assert summary["passed"] is True
-    assert summary["decision_status"] == "waiting_for_virusshare_secret"
+    assert summary["decision_status"] == "waiting_for_usable_virusshare_secret"
     assert summary["selected_route"] == "virusshare_fallback"
     assert summary["malwarebazaar_ready"] is False
     assert summary["virusshare_waiting_only_for_secret"] is True
     assert summary["vx_allowed_for_training"] is False
     assert "malwarebazaar_metadata_probe_not_ready" in summary["blockers"]
     assert "virusshare_api_key_present" in summary["blockers"]
+    assert "virusshare_api_key_not_placeholder" in summary["blockers"]
     assert report["source_options"][2]["status"] == "holdout_only"
 
 

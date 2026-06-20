@@ -57,7 +57,11 @@ def build_report(
 
     malwarebazaar_ready = mb_summary.get("ready_for_wave1_network_retry") is True
     virusshare_ready = vs_summary.get("ready_for_guarded_virusshare_fallback") is True
-    virusshare_secret_missing_only = vs_summary.get("blockers") == ["virusshare_api_key_present"]
+    virusshare_secret_blockers = {"virusshare_api_key_present", "virusshare_api_key_not_placeholder"}
+    virusshare_blockers = [str(blocker) for blocker in vs_summary.get("blockers", [])]
+    virusshare_waiting_only_for_usable_secret = bool(virusshare_blockers) and set(virusshare_blockers).issubset(
+        virusshare_secret_blockers
+    )
     vx_allowed_for_training = (
         vx_metadata.get("used_in_training") is True
         and vx_metadata.get("archive_downloaded") is True
@@ -72,11 +76,11 @@ def build_report(
         selected_route = "virusshare_fallback"
         decision_status = "ready_for_guarded_virusshare_fallback"
         next_operator_action = "Run the guarded VirusShare fallback acquisition launcher in the isolated lab."
-    elif virusshare_secret_missing_only:
+    elif virusshare_waiting_only_for_usable_secret:
         selected_route = "virusshare_fallback"
-        decision_status = "waiting_for_virusshare_secret"
+        decision_status = "waiting_for_usable_virusshare_secret"
         next_operator_action = (
-            "Set VIRUSSHARE_API_KEY in the isolated lab shell, rerun fallback readiness, "
+            "Set a real VIRUSSHARE_API_KEY in the isolated lab shell, rerun fallback readiness, "
             "then execute only if ready_for_guarded_virusshare_fallback=true."
         )
     else:
@@ -150,12 +154,13 @@ def build_report(
                 "ready_for_guarded_malwarebazaar_retry",
                 "ready_for_guarded_virusshare_fallback",
                 "waiting_for_virusshare_secret",
+                "waiting_for_usable_virusshare_secret",
             },
             "decision_status": decision_status,
             "selected_route": selected_route,
             "malwarebazaar_ready": malwarebazaar_ready,
             "virusshare_ready": virusshare_ready,
-            "virusshare_waiting_only_for_secret": virusshare_secret_missing_only,
+            "virusshare_waiting_only_for_secret": virusshare_waiting_only_for_usable_secret,
             "vx_allowed_for_training": vx_allowed_for_training,
             "blockers": blockers,
             "next_operator_action": next_operator_action,
