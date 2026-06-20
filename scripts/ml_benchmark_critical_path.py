@@ -34,8 +34,8 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_ROLLUP = DEFAULT_RUNS / "20260604T-ml-benchmark-lane-rollup.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.json"
+DEFAULT_ROLLUP = DEFAULT_RUNS / "20260620T1955Z-ml-benchmark-lane-rollup-contract-packets.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260620T1935Z-ml-benchmark-unblock-validation-status-contract-packets.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 NON_GOAL_EVIDENCE_STATUSES = {
     "missing",
@@ -370,11 +370,22 @@ def build_report(*, report_id: str, rollup_path: Path, status_path: Path) -> dic
     for field, expected in {
         "upstream_ready_validation_only": upstream_ready_validation_only,
         "upstream_blocked": upstream_blocked,
+        "contract_packets_validated": int(status_summary.get("contract_packets_validated", 0)),
     }.items():
         if int(rollup_summary.get(field, -1)) != expected:
             raise ValueError(
                 "benchmark critical path upstream summary does not match lane rollup: "
                 f"{field} status={expected} rollup={rollup_summary.get(field)}"
+            )
+    for field, expected in {
+        "contract_packets_all_validated": True,
+        "next_operator_publication_decision": "hold_do_not_push",
+        "ml2_ml3_agent_smoke_unblocks_production": False,
+    }.items():
+        if status_summary.get(field) != expected or rollup_summary.get(field) != expected:
+            raise ValueError(
+                "benchmark critical path contract packet coverage does not match lane rollup: "
+                f"{field} status={status_summary.get(field)} rollup={rollup_summary.get(field)}"
             )
     pending_by_category = category_counts(status["items"], resolved=False)
     resolved_by_category = category_counts(status["items"], resolved=True)
@@ -404,6 +415,12 @@ def build_report(*, report_id: str, rollup_path: Path, status_path: Path) -> dic
         "resolved_by_category": resolved_by_category,
         "upstream_ready_validation_only": upstream_ready_validation_only,
         "upstream_blocked": upstream_blocked,
+        "contract_packets_all_validated": bool(status_summary.get("contract_packets_all_validated", False)),
+        "contract_packets_validated": int(status_summary.get("contract_packets_validated", 0)),
+        "next_operator_publication_decision": str(status_summary.get("next_operator_publication_decision", "unknown")),
+        "ml2_ml3_agent_smoke_unblocks_production": bool(
+            status_summary.get("ml2_ml3_agent_smoke_unblocks_production", True)
+        ),
         "pending_item_ids": source_pending_ids_sorted,
         "pending_items_covered": len(covered_pending_ids),
         "covered_pending_item_ids": covered_pending_ids,
@@ -454,6 +471,12 @@ def build_report(*, report_id: str, rollup_path: Path, status_path: Path) -> dic
             "resolved_by_category": resolved_by_category,
             "upstream_ready_validation_only": upstream_ready_validation_only,
             "upstream_blocked": upstream_blocked,
+            "contract_packets_all_validated": bool(status_summary.get("contract_packets_all_validated", False)),
+            "contract_packets_validated": int(status_summary.get("contract_packets_validated", 0)),
+            "next_operator_publication_decision": str(status_summary.get("next_operator_publication_decision", "unknown")),
+            "ml2_ml3_agent_smoke_unblocks_production": bool(
+                status_summary.get("ml2_ml3_agent_smoke_unblocks_production", True)
+            ),
             "lanes_impacted": len(impacted_lanes),
             "evidence_item_count": source_status_summary["evidence_item_count"],
             "evidence_usable_for_goal": source_status_summary["evidence_usable_for_goal"],
@@ -525,9 +548,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollup", type=Path, default=DEFAULT_ROLLUP)
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-critical-path.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-critical-path.md")
-    parser.add_argument("--report-id", default="20260604T_ml_benchmark_critical_path")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.json")
+    parser.add_argument(
+        "--markdown-output",
+        type=Path,
+        default=DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.md",
+    )
+    parser.add_argument("--report-id", default="20260620T2005Z_ml_benchmark_critical_path_contract_packets")
     return parser.parse_args()
 
 
