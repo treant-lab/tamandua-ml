@@ -42,7 +42,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_ML2_ML3_READINESS = DEFAULT_RUNS / "20260604T-ml-wave2-ml2-ml3-readiness-probe.json"
+DEFAULT_ML2_ML3_READINESS = DEFAULT_RUNS / "20260620T2105Z-ml-wave2-ml2-ml3-readiness-ml1-packets.json"
 DEFAULT_ML4_READINESS = DEFAULT_RUNS / "20260604T-ml-wave2-ml4-readiness-probe.json"
 DEFAULT_ML1_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml1.json"
 DEFAULT_MODEL_CONTRACT = DEFAULT_RUNS / "ml-prod-candidate-v1-model-contract.json"
@@ -52,6 +52,8 @@ DEFAULT_ML3_AGENT_SIDE_EVIDENCE = DEFAULT_RUNS / "20260620T-ml3-agent-parity-wit
 DEFAULT_ML4_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml4-api.json"
 DEFAULT_REPLAY_OUTCOMES = DEFAULT_RUNS / "ml-prod-candidate-v1-ml5-replay-outcomes.json"
 DEFAULT_LAUNCHER = DEFAULT_HANDOFF / "wave_3_ml5_pipeline_launcher.ps1"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.md"
 
 
 REQUIRED_INPUTS = [
@@ -742,9 +744,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--ml4-report", type=Path, default=DEFAULT_ML4_REPORT)
     parser.add_argument("--replay-outcomes", type=Path, default=DEFAULT_REPLAY_OUTCOMES)
     parser.add_argument("--launcher", type=Path, default=DEFAULT_LAUNCHER)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave3-ml5-readiness-probe.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave3-ml5-readiness-probe.md")
-    parser.add_argument("--report-id", default="20260604T_ml_wave3_ml5_readiness_probe")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
+    parser.add_argument("--report-id", default="20260620T2125Z_ml_wave3_ml5_readiness_ml2_ml3_packets")
     return parser.parse_args()
 
 
