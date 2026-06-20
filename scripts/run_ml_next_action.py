@@ -30,6 +30,8 @@ DEFAULT_SOURCE_DECISION = Path("docs/benchmarks/runs/20260620T-ml-wave1-source-d
 DEFAULT_STATUS = Path("docs/benchmarks/runs/20260620T-ml-execution-status-virusshare-source-aware.json")
 
 NO_REAL_OPERATION_MARKERS = {
+    "set_required_env": ("No execution: required env remediation only.",),
+    "fix_required_env": ("No execution: required env remediation only.",),
     "launch_package": (
         "Real acquisition was not executed",
         "Real VirusShare fallback acquisition was not executed",
@@ -103,6 +105,8 @@ def load_source_decision(path: Path | None) -> dict[str, Any] | None:
 
 def apply_source_decision(action: dict[str, Any], source_decision: dict[str, Any] | None) -> dict[str, Any]:
     if source_decision is None:
+        return action
+    if action.get("action_type") != "launch_package":
         return action
     if action.get("package_id") != "ml_data_governed_acquisition" or int(action.get("wave", -1)) != 1:
         return action
@@ -289,21 +293,24 @@ def build_report(
     stdout: str = "",
     stderr: str = "",
 ) -> dict[str, Any]:
+    action_report = {
+        "priority": action["priority"],
+        "action_type": action["action_type"],
+        "package_id": action["package_id"],
+        "wave": action["wave"],
+        "execute_guard_env": action.get("execute_guard_env"),
+        "required_env": list(action.get("required_env", [])),
+    }
+    if action.get("source_decision_status") is not None:
+        action_report["source_decision_status"] = action.get("source_decision_status")
+    if action.get("source_decision_ref") is not None:
+        action_report["source_decision_ref"] = action.get("source_decision_ref")
     return {
         "api_version": "tamandua.io/ml-next-action-run/v1",
         "kind": "MLNextActionRun",
         "status_ref": str(status_path),
         "mode": "execute" if execute else "validation_only",
-        "action": {
-            "priority": action["priority"],
-            "action_type": action["action_type"],
-            "package_id": action["package_id"],
-            "wave": action["wave"],
-            "execute_guard_env": action.get("execute_guard_env"),
-            "source_decision_status": action.get("source_decision_status"),
-            "source_decision_ref": action.get("source_decision_ref"),
-            "required_env": list(action.get("required_env", [])),
-        },
+        "action": action_report,
         "command": command,
         "returncode": returncode,
         "stdout": stdout,
@@ -393,6 +400,24 @@ def main() -> int:
             env_snapshot_data=snapshot,
             execute=args.execute,
             returncode=None,
+        )
+        write_report(report, args.output)
+        return 0
+
+    if action.get("action_type") in NON_EXECUTABLE_ACTION_TYPES:
+        env_name = str(action.get("env", "") or command.rsplit(":", 1)[-1])
+        stdout = (
+            "No execution: required env remediation only.\n"
+            f"Set or fix `{env_name}` outside this runner, then regenerate ML execution status.\n"
+        )
+        report = build_report(
+            status_path=args.status,
+            action=action,
+            command=command,
+            env_snapshot_data=snapshot,
+            execute=args.execute,
+            returncode=0,
+            stdout=stdout,
         )
         write_report(report, args.output)
         return 0
