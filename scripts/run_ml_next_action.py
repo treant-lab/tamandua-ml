@@ -21,13 +21,33 @@ ROOT = Path(__file__).resolve().parents[3]
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
-from validate_ml_contracts import ContractError, load_json, validate_execution_status  # noqa: E402
+from validate_ml_contracts import (  # noqa: E402
+    ML_PLATFORM_READINESS_AUDIT_SCHEMA,
+    ContractError,
+    load_json,
+    validate_contract,
+    validate_execution_status,
+    validate_ml_platform_readiness_audit,
+)
 
 
 EXECUTABLE_ACTION_TYPES = {"launch_package", "refresh_post_acquisition_receipts", "publish_dataset_manifest"}
 NON_EXECUTABLE_ACTION_TYPES = {"set_required_env", "fix_required_env"}
 DEFAULT_SOURCE_DECISION = Path("docs/benchmarks/runs/20260620T-ml-wave1-source-decision-secret-hardened.json")
 DEFAULT_STATUS = Path("docs/benchmarks/runs/20260620T-ml-execution-status-virusshare-source-aware.json")
+DEFAULT_PLATFORM_READINESS = Path("docs/benchmarks/runs/20260621T0020Z-ml-platform-readiness-command-packet-blockers.json")
+
+PACKAGE_BY_REQUIREMENT = {
+    "wave1_governed_acquisition": "ml_data_governed_acquisition",
+    "wave1_sanitized_manifest": "ml_data_governed_acquisition",
+    "ml1_model_quality": "ml1_train_candidate_and_model_card",
+    "ml1_model_contract_and_card": "ml1_train_candidate_and_model_card",
+    "ml2_pytorch_onnx_parity": "ml2_ml3_onnx_agent_parity",
+    "ml3_agent_onnx_parity": "ml2_ml3_onnx_agent_parity",
+    "ml4_service_benchmark": "ml4_service_benchmark",
+    "ml5_tamandua_replay": "ml5_pipeline_replay",
+    "ml6_cross_time_holdout": "ml6_cross_time_holdout",
+}
 
 NO_REAL_OPERATION_MARKERS = {
     "set_required_env": ("No execution: required env remediation only.",),
@@ -141,6 +161,65 @@ def apply_source_decision(action: dict[str, Any], source_decision: dict[str, Any
         }
     )
     return overridden
+
+
+def load_platform_readiness(path: Path | None) -> dict[str, Any] | None:
+    if path is None:
+        return None
+    validate_contract(path, ML_PLATFORM_READINESS_AUDIT_SCHEMA, validate_ml_platform_readiness_audit)
+    return load_json(path)
+
+
+def platform_alignment(action: dict[str, Any], readiness: dict[str, Any] | None) -> dict[str, Any]:
+    if readiness is None:
+        return {
+            "readiness_ref": None,
+            "checked": False,
+            "aligned": True,
+            "next_requirement_id": "",
+            "expected_package_id": "",
+            "selected_package_id": str(action.get("package_id", "")),
+            "next_unblock_action_order": None,
+        }
+    summary = readiness.get("completion_summary", {})
+    next_requirement_id = str(summary.get("next_unproven_requirement_id", ""))
+    expected_package_id = PACKAGE_BY_REQUIREMENT.get(next_requirement_id, "")
+    selected_package_id = str(action.get("package_id", ""))
+    selected_base_package_id = (
+        "ml_data_governed_acquisition"
+        if selected_package_id in {"ml_data_virusshare_fallback", "ml_data_governed_acquisition"}
+        else selected_package_id
+    )
+    next_action = next(
+        (
+            item
+            for item in readiness.get("next_unblock_actions", [])
+            if str(item.get("requirement_id", "")) == next_requirement_id
+        ),
+        {},
+    )
+    return {
+        "readiness_ref": str(readiness.get("_path", "")),
+        "checked": True,
+        "aligned": bool(expected_package_id and selected_base_package_id == expected_package_id),
+        "next_requirement_id": next_requirement_id,
+        "expected_package_id": expected_package_id,
+        "selected_package_id": selected_package_id,
+        "selected_base_package_id": selected_base_package_id,
+        "next_unblock_action_order": next_action.get("order"),
+        "next_unblock_action": next_action.get("action", ""),
+    }
+
+
+def assert_platform_alignment(action: dict[str, Any], readiness: dict[str, Any] | None) -> dict[str, Any]:
+    alignment = platform_alignment(action, readiness)
+    if alignment["checked"] and not alignment["aligned"]:
+        raise ValueError(
+            "selected action does not match platform readiness next requirement: "
+            f"{alignment['selected_package_id']} != {alignment['expected_package_id']} "
+            f"for {alignment['next_requirement_id']}"
+        )
+    return alignment
 
 
 def command_for_action(action: dict[str, Any], *, execute: bool, environ: dict[str, str]) -> str:
@@ -290,6 +369,7 @@ def build_report(
     env_snapshot_data: dict[str, Any],
     execute: bool,
     returncode: int | None,
+    platform_alignment_data: dict[str, Any] | None = None,
     stdout: str = "",
     stderr: str = "",
 ) -> dict[str, Any]:
@@ -316,6 +396,14 @@ def build_report(
         "stdout": stdout,
         "stderr": stderr,
         "env_snapshot": env_snapshot_data,
+        "platform_alignment": platform_alignment_data
+        or {
+            "checked": False,
+            "aligned": True,
+            "next_requirement_id": "",
+            "expected_package_id": "",
+            "selected_package_id": action["package_id"],
+        },
         "safety_assertions": safety_assertions(
             action=action,
             command=command,
@@ -372,6 +460,12 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_SOURCE_DECISION,
         help="Optional Wave 1 source decision artifact used to override acquisition launchers.",
     )
+    parser.add_argument(
+        "--platform-readiness-audit",
+        type=Path,
+        default=DEFAULT_PLATFORM_READINESS,
+        help="Optional ML platform readiness audit used to verify the selected action matches the next requirement.",
+    )
     parser.add_argument("--execute", action="store_true", help="Run execute_command instead of validation_command.")
     parser.add_argument("--print-only", action="store_true", help="Print the selected command and do not run it.")
     parser.add_argument("--output", type=Path, default=None, help="Optional JSON report output path.")
@@ -385,6 +479,10 @@ def main() -> int:
         validate_execution_status(status, args.status)
         action = select_action(status, args.priority)
         action = apply_source_decision(action, load_source_decision(args.source_decision))
+        readiness = load_platform_readiness(args.platform_readiness_audit)
+        if readiness is not None:
+            readiness["_path"] = str(args.platform_readiness_audit)
+        alignment = assert_platform_alignment(action, readiness)
         environ = dict(os.environ)
         command = command_for_action(action, execute=args.execute, environ=environ)
         snapshot = env_snapshot(status, action, environ)
@@ -400,6 +498,7 @@ def main() -> int:
             env_snapshot_data=snapshot,
             execute=args.execute,
             returncode=None,
+            platform_alignment_data=alignment,
         )
         write_report(report, args.output)
         return 0
@@ -417,6 +516,7 @@ def main() -> int:
             env_snapshot_data=snapshot,
             execute=args.execute,
             returncode=0,
+            platform_alignment_data=alignment,
             stdout=stdout,
         )
         write_report(report, args.output)
@@ -430,6 +530,7 @@ def main() -> int:
         env_snapshot_data=snapshot,
         execute=args.execute,
         returncode=completed.returncode,
+        platform_alignment_data=alignment,
         stdout=completed.stdout,
         stderr=completed.stderr,
     )

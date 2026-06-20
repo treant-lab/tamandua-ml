@@ -13,6 +13,7 @@ sys.path.insert(0, str(SCRIPTS))
 from ml_execution_plan import build_plan, write_handoff
 from ml_execution_status import build_status
 from run_ml_next_action import (
+    assert_platform_alignment,
     apply_source_decision,
     build_report,
     command_for_action,
@@ -216,6 +217,48 @@ def test_source_decision_uses_virusshare_acquisition_validation_when_ready(tmp_p
     overridden = apply_source_decision(action, source_decision)
 
     assert "wave_1_virusshare_fallback_acquisition_launcher.ps1" in overridden["validation_command"]
+
+
+def test_platform_alignment_accepts_virusshare_fallback_for_wave1_governed_acquisition() -> None:
+    action = {
+        "package_id": "ml_data_virusshare_fallback",
+    }
+    readiness = {
+        "_path": "docs/benchmarks/runs/20260621T0020Z-ml-platform-readiness-command-packet-blockers.json",
+        "completion_summary": {"next_unproven_requirement_id": "wave1_governed_acquisition"},
+        "next_unblock_actions": [
+            {
+                "order": 1,
+                "requirement_id": "wave1_governed_acquisition",
+                "action": "Run the guarded Wave 1 acquisition packet in the isolated lab.",
+            }
+        ],
+    }
+
+    alignment = assert_platform_alignment(action, readiness)
+
+    assert alignment["aligned"] is True
+    assert alignment["selected_base_package_id"] == "ml_data_governed_acquisition"
+    assert alignment["expected_package_id"] == "ml_data_governed_acquisition"
+    assert alignment["next_unblock_action_order"] == 1
+
+
+def test_platform_alignment_rejects_wrong_selected_package() -> None:
+    action = {
+        "package_id": "ml4_service_benchmark",
+    }
+    readiness = {
+        "completion_summary": {"next_unproven_requirement_id": "wave1_governed_acquisition"},
+        "next_unblock_actions": [],
+    }
+
+    try:
+        assert_platform_alignment(action, readiness)
+    except ValueError as exc:
+        assert "wave1_governed_acquisition" in str(exc)
+        assert "ml4_service_benchmark" in str(exc)
+    else:
+        raise AssertionError("expected platform alignment mismatch to fail")
 
 
 def test_virusshare_override_execute_requires_real_secret(tmp_path: Path) -> None:
