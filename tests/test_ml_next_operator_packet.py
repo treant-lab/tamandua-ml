@@ -107,3 +107,64 @@ def test_operator_packet_holds_ml_publication_and_redacts_secret(monkeypatch, tm
     assert "$env:VIRUSSHARE_API_KEY = '<redacted: isolated lab secret store>'" in markdown
     assert "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD" in markdown
     assert "20260604T-ml-wave1-real-acquisition-transcript.json" in markdown
+
+
+def test_operator_packet_for_env_remediation_has_no_guarded_commands(monkeypatch, tmp_path: Path) -> None:
+    authorization_path = tmp_path / "authorization.json"
+    authorization_path.write_text("{}", encoding="utf-8")
+
+    def fake_load_json(path: Path) -> dict:
+        assert path == authorization_path
+        return {
+            "kind": "MLNextGateAuthorizationPacket",
+            "authorized_for_guarded_execution": False,
+            "authorization": {
+                "package_id": "ml_data_governed_acquisition",
+                "action_type": "set_required_env",
+                "validation_command": None,
+                "execute_command": None,
+                "execute_guard_env": None,
+            },
+            "source_status_summary": {
+                "virusshare_fallback_blockers": [
+                    "virusshare_api_key_present",
+                    "virusshare_api_key_not_placeholder",
+                ],
+                "virusshare_fallback_readiness_ready": False,
+                "benchmark_standalone_detection_surface_covered": True,
+                "benchmark_agent_onnx_detection_surface_covered": True,
+                "benchmark_tamandua_detection_surface_covered": True,
+                "benchmark_detection_surface_contract_ready": True,
+                "next_unproven_requirement_id": "wave1_governed_acquisition",
+                "goal_missing_requirements": 40,
+            },
+            "operator_sequence": [],
+            "post_execution_sequence": [],
+            "vx_policy": {
+                "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
+                "vx_download_authorized_by_this_packet": False,
+                "vx_inventory_metadata_only": True,
+                "vx_samples_allowed_in_training_splits": False,
+            },
+            "checks": [{"name": "next_gate_is_wave1_governed_acquisition", "passed": False}],
+        }
+
+    monkeypatch.setattr(packet, "load_json", fake_load_json)
+
+    report = packet.build_report(report_id="test", authorization_packet_path=authorization_path)
+    markdown = packet.render_markdown(report)
+
+    assert report["operator_decision"]["ready_for_guarded_execution"] is False
+    assert report["operator_decision"]["blockers"] == [
+        "virusshare_api_key_present",
+        "virusshare_api_key_not_placeholder",
+        "missing_env:TAMANDUA_ML_DATA_ROOT",
+        "missing_env:VIRUSSHARE_API_KEY",
+    ]
+    assert set(report["commands"]) == {"env_remediation"}
+    assert report["commands"]["env_remediation"]["required_env"]["VIRUSSHARE_API_KEY"] == (
+        "<redacted: isolated lab secret store>"
+    )
+    assert "No guarded execution is authorized by this packet." in markdown
+    assert "-Execute" not in markdown
+    assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" not in markdown

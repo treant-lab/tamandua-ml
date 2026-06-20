@@ -12,9 +12,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RUNS = ROOT / "docs" / "benchmarks" / "runs"
-DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260620T1615Z-ml-next-gate-authorization-virusshare-source-aware.json"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T1840Z-ml-next-operator-virusshare-packet.md"
+DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260620T2345Z-ml-next-gate-authorization-secret-readiness.json"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.md"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -48,13 +48,18 @@ def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str
 
     auth = source["authorization"]
     summary = source["source_status_summary"]
-    operator_sequence = source["operator_sequence"]
-    post_execution_sequence = source["post_execution_sequence"]
-    execute_step = operator_sequence[1]
-    manifest_step = post_execution_sequence[1]
+    env_remediation_selected = auth.get("action_type") in {"set_required_env", "fix_required_env"}
+    operator_sequence = source.get("operator_sequence", [])
+    post_execution_sequence = source.get("post_execution_sequence", [])
+    execute_step = operator_sequence[1] if len(operator_sequence) > 1 else {}
+    manifest_step = post_execution_sequence[1] if len(post_execution_sequence) > 1 else {}
     blockers = [str(item) for item in summary.get("virusshare_fallback_blockers", [])]
+    if env_remediation_selected:
+        blockers.extend(["missing_env:TAMANDUA_ML_DATA_ROOT", "missing_env:VIRUSSHARE_API_KEY"])
     failed_checks = [str(check["name"]) for check in source.get("checks", []) if not check.get("passed")]
     ready_for_guarded_execution = (
+        not env_remediation_selected
+        and
         bool(source.get("authorized_for_guarded_execution"))
         and bool(summary.get("virusshare_fallback_readiness_ready"))
         and not blockers
@@ -69,16 +74,21 @@ def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str
         },
         {
             "name": "validation_command_remains_validation_only",
-            "passed": "-Execute" not in str(auth["validation_command"]),
+            "passed": auth["validation_command"] is None
+            if env_remediation_selected
+            else "-Execute" not in str(auth["validation_command"]),
         },
         {
             "name": "execute_command_remains_guarded",
-            "passed": "-Execute" in str(auth["execute_command"])
+            "passed": auth["execute_command"] is None and auth["execute_guard_env"] is None
+            if env_remediation_selected
+            else "-Execute" in str(auth["execute_command"])
             and auth["execute_guard_env"] == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
         },
         {
             "name": "virusshare_secret_required_but_not_embedded",
-            "passed": bool(summary.get("virusshare_api_key_required")) and _check_no_secret_values(source),
+            "passed": (env_remediation_selected or bool(summary.get("virusshare_api_key_required")))
+            and _check_no_secret_values(source),
         },
         {
             "name": "vx_archives_not_authorized",
@@ -91,6 +101,49 @@ def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str
             "passed": publication_decision == "hold_do_not_push",
         },
     ]
+
+    commands = (
+        {
+            "env_remediation": {
+                "required_env": {
+                    "TAMANDUA_ML_DATA_ROOT": "<external isolated lab data root>",
+                    "VIRUSSHARE_API_KEY": "<redacted: isolated lab secret store>",
+                },
+                "rerun_status_command": "python apps\\tamandua_ml\\scripts\\ml_execution_status.py",
+                "rerun_readiness_command": (
+                    "python apps\\tamandua_ml\\scripts\\ml_virusshare_fallback_readiness_probe.py "
+                    "--data-root <external isolated lab data root>"
+                ),
+                "rerun_authorization_command": (
+                    "python apps\\tamandua_ml\\scripts\\ml_next_gate_authorization_packet.py "
+                    "--next-action-validation-run docs\\benchmarks\\runs\\20260620T2320Z-ml-next-action-secret-readiness.json"
+                ),
+                "claim_boundary": "No guarded execution; set env/secret only, then rerun readiness and authorization.",
+            }
+        }
+        if env_remediation_selected
+        else {
+            "validation": {
+                "command": auth["validation_command"],
+                "required_env": {},
+                "claim_boundary": "Validation-only readiness check; must not set execute guards.",
+            },
+            "guarded_execute": {
+                "guard_set_command": execute_step["guard_set_command"],
+                "command": auth["execute_command"],
+                "required_env": _redact_env(dict(execute_step["required_env"])),
+                "guard_cleanup_command": execute_step["guard_cleanup_command"],
+                "claim_boundary": "Run only inside the isolated malware lab after a real VirusShare API key is present.",
+            },
+            "post_acquisition": {
+                "refresh_command": post_execution_sequence[0]["command"],
+                "manifest_guard_set_command": manifest_step["guard_set_command"],
+                "manifest_publish_command": manifest_step["command"],
+                "manifest_guard_cleanup_command": manifest_step["guard_cleanup_command"],
+                "post_manifest_refresh_command": post_execution_sequence[2]["command"],
+            },
+        }
+    )
 
     return {
         "api_version": "tamandua.io/ml-next-operator-packet/v1",
@@ -118,27 +171,7 @@ def build_report(*, report_id: str, authorization_packet_path: Path) -> dict[str
             "blockers": blockers,
             "failed_authorization_checks": failed_checks,
         },
-        "commands": {
-            "validation": {
-                "command": auth["validation_command"],
-                "required_env": {},
-                "claim_boundary": "Validation-only readiness check; must not set execute guards.",
-            },
-            "guarded_execute": {
-                "guard_set_command": execute_step["guard_set_command"],
-                "command": auth["execute_command"],
-                "required_env": _redact_env(dict(execute_step["required_env"])),
-                "guard_cleanup_command": execute_step["guard_cleanup_command"],
-                "claim_boundary": "Run only inside the isolated malware lab after a real VirusShare API key is present.",
-            },
-            "post_acquisition": {
-                "refresh_command": post_execution_sequence[0]["command"],
-                "manifest_guard_set_command": manifest_step["guard_set_command"],
-                "manifest_publish_command": manifest_step["command"],
-                "manifest_guard_cleanup_command": manifest_step["guard_cleanup_command"],
-                "post_manifest_refresh_command": post_execution_sequence[2]["command"],
-            },
-        },
+        "commands": commands,
         "safety_invariants": {
             "vx_archive_download_guard_env": source["vx_policy"]["vx_archive_download_guard_env"],
             "vx_archive_download_guard_must_remain_unset": True,
@@ -182,10 +215,6 @@ def render_markdown(report: dict[str, Any]) -> str:
     decision = report["operator_decision"]
     commands = report["commands"]
     safety = report["safety_invariants"]
-    cleanup_command = str(commands["guarded_execute"]["guard_cleanup_command"])
-    cleanup_lines = [cleanup_command]
-    if "VIRUSSHARE_API_KEY" not in cleanup_command:
-        cleanup_lines.append("Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue")
     lines = [
         "# ML Next Operator Packet",
         "",
@@ -203,6 +232,47 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.extend(f"- `{blocker}`" for blocker in decision["blockers"])
     else:
         lines.append("- none")
+    if "env_remediation" in commands:
+        remediation = commands["env_remediation"]
+        lines.extend(
+            [
+                "",
+                "## Env Remediation",
+                "",
+                "No guarded execution is authorized by this packet.",
+                "",
+                "```powershell",
+                "$env:TAMANDUA_ML_DATA_ROOT = '<external isolated lab data root>'",
+                "$env:VIRUSSHARE_API_KEY = '<redacted: isolated lab secret store>'",
+                "```",
+                "",
+                "After setting env/secret, rerun status, VirusShare readiness, and next-gate authorization before setting any acquisition guard.",
+                "",
+                f"- Rerun status: `{remediation['rerun_status_command']}`",
+                f"- Rerun readiness: `{remediation['rerun_readiness_command']}`",
+                f"- Rerun authorization: `{remediation['rerun_authorization_command']}`",
+                "",
+                "Do not run acquisition, manifest publication, training, inference, benchmarks, mirror push, or live service checks from this packet.",
+                "",
+                "## Safety",
+                "",
+                f"- VX guard remains unset: `{safety['vx_archive_download_guard_env']}`",
+                f"- VX archive download authorized: `{safety['vx_download_authorized_by_this_packet']}`",
+                f"- Raw samples in Git: `{safety['raw_samples_allowed_in_git']}`",
+                f"- Source mirror policy: code and metadata only = `{safety['source_mirror_code_and_metadata_only']}`",
+                "",
+                "## Expected Evidence",
+                "",
+            ]
+        )
+        lines.extend(f"- `{path}`" for path in report["expected_evidence"])
+        lines.extend(["", "## Checks", ""])
+        lines.extend(f"- `{check['name']}`: `{check['passed']}`" for check in report["checks"])
+        return "\n".join(lines) + "\n"
+    cleanup_command = str(commands["guarded_execute"]["guard_cleanup_command"])
+    cleanup_lines = [cleanup_command]
+    if "VIRUSSHARE_API_KEY" not in cleanup_command:
+        cleanup_lines.append("Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue")
     lines.extend(
         [
             "",
