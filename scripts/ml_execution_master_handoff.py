@@ -63,11 +63,13 @@ DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
 DEFAULT_PARALLEL = DEFAULT_RUNS / "20260604T-ml-parallel-work-packages.json"
 DEFAULT_PLATFORM = DEFAULT_RUNS / "20260604T-ml-platform-readiness-audit.json"
 DEFAULT_WAVE1_HANDOFF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-handoff-index.json"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260604T-ml-benchmark-critical-path.json"
-DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260604T-ml-benchmark-actionability-audit.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.json"
+DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260620T2035Z-ml-benchmark-actionability-audit-contract-packets.json"
 DEFAULT_UNBLOCK_VALIDATION_STATUS = DEFAULT_RUNS / "20260604T-ml-unblock-validation-status.json"
 DEFAULT_PRELAB_COVERAGE = DEFAULT_RUNS / "20260604T-ml-prelab-contract-coverage.json"
 DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260604T-ml-prelab-next-action-validation.run.json"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2045Z-ml-execution-master-handoff-actionability-packets.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2045Z-ml-execution-master-handoff-actionability-packets.md"
 
 EXPECTED_WAVE1_OPERATOR_PATH_STEPS = [
     "prelab_validation",
@@ -1226,9 +1228,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--unblock-validation-status", type=Path, default=DEFAULT_UNBLOCK_VALIDATION_STATUS)
     parser.add_argument("--prelab-contract-coverage", type=Path, default=DEFAULT_PRELAB_COVERAGE)
     parser.add_argument("--next-action-validation-run", type=Path, default=DEFAULT_NEXT_ACTION_VALIDATION_RUN)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.md")
-    parser.add_argument("--report-id", default="20260604T_ml_execution_master_handoff")
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
+    parser.add_argument("--report-id", default="20260620T2045Z_ml_execution_master_handoff_actionability_packets")
     return parser.parse_args()
 
 
