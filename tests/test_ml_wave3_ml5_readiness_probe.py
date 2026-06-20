@@ -25,6 +25,13 @@ def benchmark_report(lane: str) -> dict:
     }
 
 
+def agent_side_ml3_report() -> dict:
+    report = benchmark_report("ML-3")
+    report["dataset"]["sample_counts"] = {"total": 6, "malware": 0, "goodware": 0, "unknown": 6}
+    report["quality_gate"]["checks"] = [{"name": "win_template_ml_probe", "status": "pass", "details": "attached"}]
+    return report
+
+
 def replay_outcomes() -> dict:
     return {
         "samples": [
@@ -95,6 +102,7 @@ def test_build_report_blocks_on_missing_replay_dependencies(tmp_path: Path, monk
         model_contract=tmp_path / "ml-prod-candidate-v1-model-contract.json",
         model_card=tmp_path / "ml-prod-candidate-v1-model-card.md",
         ml3_report=tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        ml3_agent_side_evidence=tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
         ml4_report=tmp_path / "ml-prod-candidate-v1-ml4-api.json",
         replay_outcomes=tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
         launcher=launcher,
@@ -111,6 +119,7 @@ def test_build_report_blocks_on_missing_replay_dependencies(tmp_path: Path, monk
     assert "missing_ml5_replay_outcomes" in report["blockers"]
     assert report["source"]["ml1_report_validation"] == "missing"
     assert report["source"]["source_status_summary"]["blockers"] == report["blockers"]
+    assert report["source"]["source_status_summary"]["ml3_agent_side_evidence_present"] is False
     assert next(check for check in report["checks"] if check["name"] == "ml1_benchmark_report_candidate_passed")["passed"] is False
     assert report["operator_sequence"][1]["required_env"]["TAMANDUA_ALLOW_ML_PIPELINE_REPLAY"] == "1"
     assert report["operator_sequence"][1]["guard_set_command"] == "$env:TAMANDUA_ALLOW_ML_PIPELINE_REPLAY = '1'"
@@ -130,6 +139,7 @@ def test_build_report_ready_when_replay_dependencies_exist(tmp_path: Path, monke
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "ml3": tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        "ml3_agent_side": tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
         "ml4": tmp_path / "ml-prod-candidate-v1-ml4-api.json",
         "outcomes": tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -137,6 +147,7 @@ def test_build_report_ready_when_replay_dependencies_exist(tmp_path: Path, monke
     }
     paths["ml1"].write_text(json.dumps(benchmark_report("ML-1")), encoding="utf-8")
     paths["ml3"].write_text(json.dumps(benchmark_report("ML-3")), encoding="utf-8")
+    paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     paths["ml4"].write_text(json.dumps(benchmark_report("ML-4")), encoding="utf-8")
     paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
     paths["contract"].write_text("{}", encoding="utf-8")
@@ -156,6 +167,7 @@ def test_build_report_ready_when_replay_dependencies_exist(tmp_path: Path, monke
         model_contract=paths["contract"],
         model_card=paths["card"],
         ml3_report=paths["ml3"],
+        ml3_agent_side_evidence=paths["ml3_agent_side"],
         ml4_report=paths["ml4"],
         replay_outcomes=paths["outcomes"],
         launcher=launcher,
@@ -175,6 +187,8 @@ def test_build_report_ready_when_replay_dependencies_exist(tmp_path: Path, monke
     assert report["source"]["source_status_summary"]["ml1_model_contract_present"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_valid"] is True
     assert report["source"]["source_status_summary"]["ml1_model_card_references_contract"] is True
+    assert report["source"]["source_status_summary"]["ml3_agent_side_evidence_quality_gate_passed"] is True
+    assert report["source"]["source_status_summary"]["ml3_agent_side_evidence_win_template_attached"] is True
     assert report["source"]["source_status_summary"]["required_inputs_present"] == 3
     assert "-Execute" not in report["operator_sequence"][0]["command"]
     assert "-Execute" in report["operator_sequence"][1]["command"]
@@ -192,6 +206,7 @@ def test_build_report_blocks_when_wave2_parity_guard_proof_mismatches(tmp_path: 
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "ml3": tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        "ml3_agent_side": tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
         "ml4": tmp_path / "ml-prod-candidate-v1-ml4-api.json",
         "outcomes": tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -199,6 +214,7 @@ def test_build_report_blocks_when_wave2_parity_guard_proof_mismatches(tmp_path: 
     }
     for lane, key in [("ML-1", "ml1"), ("ML-3", "ml3"), ("ML-4", "ml4")]:
         paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
+    paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
     paths["contract"].write_text("{}", encoding="utf-8")
     paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
@@ -217,6 +233,7 @@ def test_build_report_blocks_when_wave2_parity_guard_proof_mismatches(tmp_path: 
         model_contract=paths["contract"],
         model_card=paths["card"],
         ml3_report=paths["ml3"],
+        ml3_agent_side_evidence=paths["ml3_agent_side"],
         ml4_report=paths["ml4"],
         replay_outcomes=paths["outcomes"],
         launcher=launcher,
@@ -237,6 +254,7 @@ def test_build_report_blocks_when_wave2_service_guards_are_set(tmp_path: Path, m
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "ml3": tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        "ml3_agent_side": tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
         "ml4": tmp_path / "ml-prod-candidate-v1-ml4-api.json",
         "outcomes": tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -244,6 +262,7 @@ def test_build_report_blocks_when_wave2_service_guards_are_set(tmp_path: Path, m
     }
     for lane, key in [("ML-1", "ml1"), ("ML-3", "ml3"), ("ML-4", "ml4")]:
         paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
+    paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
     paths["contract"].write_text("{}", encoding="utf-8")
     paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
@@ -262,6 +281,7 @@ def test_build_report_blocks_when_wave2_service_guards_are_set(tmp_path: Path, m
         model_contract=paths["contract"],
         model_card=paths["card"],
         ml3_report=paths["ml3"],
+        ml3_agent_side_evidence=paths["ml3_agent_side"],
         ml4_report=paths["ml4"],
         replay_outcomes=paths["outcomes"],
         launcher=launcher,
@@ -282,6 +302,7 @@ def test_build_report_blocks_replay_outcomes_with_raw_samples(tmp_path: Path, mo
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "ml3": tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        "ml3_agent_side": tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
         "ml4": tmp_path / "ml-prod-candidate-v1-ml4-api.json",
         "outcomes": tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -289,6 +310,7 @@ def test_build_report_blocks_replay_outcomes_with_raw_samples(tmp_path: Path, mo
     }
     for lane, key in [("ML-1", "ml1"), ("ML-3", "ml3"), ("ML-4", "ml4")]:
         paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
+    paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     outcomes = replay_outcomes()
     outcomes["samples"][0]["binary_content"] = "base64-raw-sample"
     paths["outcomes"].write_text(json.dumps(outcomes), encoding="utf-8")
@@ -309,6 +331,7 @@ def test_build_report_blocks_replay_outcomes_with_raw_samples(tmp_path: Path, mo
         model_contract=paths["contract"],
         model_card=paths["card"],
         ml3_report=paths["ml3"],
+        ml3_agent_side_evidence=paths["ml3_agent_side"],
         ml4_report=paths["ml4"],
         replay_outcomes=paths["outcomes"],
         launcher=launcher,

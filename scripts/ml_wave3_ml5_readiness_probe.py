@@ -48,6 +48,7 @@ DEFAULT_ML1_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml1.json"
 DEFAULT_MODEL_CONTRACT = DEFAULT_RUNS / "ml-prod-candidate-v1-model-contract.json"
 DEFAULT_MODEL_CARD = DEFAULT_RUNS / "ml-prod-candidate-v1-model-card.md"
 DEFAULT_ML3_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml3-agent-parity.json"
+DEFAULT_ML3_AGENT_SIDE_EVIDENCE = DEFAULT_RUNS / "20260620T-ml3-agent-parity-with-win-template.json"
 DEFAULT_ML4_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml4-api.json"
 DEFAULT_REPLAY_OUTCOMES = DEFAULT_RUNS / "ml-prod-candidate-v1-ml5-replay-outcomes.json"
 DEFAULT_LAUNCHER = DEFAULT_HANDOFF / "wave_3_ml5_pipeline_launcher.ps1"
@@ -259,6 +260,63 @@ def add_benchmark_dependency(
             add_check(checks, f"{quality_check_name}_candidate_dataset", False, str(path))
 
 
+def inspect_agent_side_evidence(
+    *,
+    checks: list[dict[str, Any]],
+    path: Path,
+    source_validations: dict[str, str],
+) -> dict[str, Any]:
+    source_validations["ml3_agent_side_evidence_validation"] = "missing"
+    summary = {
+        "ml3_agent_side_evidence_present": path.exists(),
+        "ml3_agent_side_evidence_valid": False,
+        "ml3_agent_side_evidence_quality_gate_passed": False,
+        "ml3_agent_side_evidence_sample_count": 0,
+        "ml3_agent_side_evidence_win_template_attached": False,
+    }
+    add_check(checks, "ml3_agent_side_evidence_present", path.exists(), str(path))
+    if not path.exists():
+        add_check(checks, "ml3_agent_side_evidence_valid", False, str(path))
+        add_check(checks, "ml3_agent_side_evidence_quality_gate_passed", False, str(path))
+        add_check(checks, "ml3_agent_side_evidence_win_template_attached", False, str(path))
+        return summary
+
+    passed, detail, mode = validate_artifact(path, BENCHMARK_SCHEMA, validate_benchmark_report)
+    source_validations["ml3_agent_side_evidence_validation"] = mode
+    summary["ml3_agent_side_evidence_valid"] = passed
+    add_check(checks, "ml3_agent_side_evidence_valid", passed, detail)
+    try:
+        report = load_json(path)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        add_check(checks, "ml3_agent_side_evidence_quality_gate_passed", False, str(exc))
+        add_check(checks, "ml3_agent_side_evidence_win_template_attached", False, str(exc))
+        return summary
+
+    dataset = report.get("dataset") if isinstance(report.get("dataset"), dict) else {}
+    counts = dataset.get("sample_counts") if isinstance(dataset.get("sample_counts"), dict) else {}
+    sample_count = counts.get("total") if isinstance(counts.get("total"), int) else 0
+    quality_gate = report.get("quality_gate") if isinstance(report.get("quality_gate"), dict) else {}
+    checks_payload = quality_gate.get("checks") if isinstance(quality_gate.get("checks"), list) else []
+    win_template_attached = any(
+        isinstance(item, dict)
+        and item.get("name") == "win_template_ml_probe"
+        and item.get("status") == "pass"
+        for item in checks_payload
+    )
+    quality_passed = report.get("lane") == "ML-3" and quality_gate.get("status") == "pass" and sample_count > 0
+    summary["ml3_agent_side_evidence_quality_gate_passed"] = quality_passed
+    summary["ml3_agent_side_evidence_sample_count"] = sample_count
+    summary["ml3_agent_side_evidence_win_template_attached"] = win_template_attached
+    add_check(
+        checks,
+        "ml3_agent_side_evidence_quality_gate_passed",
+        quality_passed,
+        f"lane={report.get('lane')} gate={quality_gate.get('status')} samples={sample_count}",
+    )
+    add_check(checks, "ml3_agent_side_evidence_win_template_attached", win_template_attached, str(path))
+    return summary
+
+
 def inspect_benchmark_report(
     path: Path,
     *,
@@ -344,6 +402,7 @@ def build_report(
     model_contract: Path,
     model_card: Path,
     ml3_report: Path,
+    ml3_agent_side_evidence: Path,
     ml4_report: Path,
     replay_outcomes: Path,
     launcher: Path,
@@ -475,6 +534,11 @@ def build_report(
         source_validations=source_validations,
         validation_key="ml3_report_validation",
     )
+    agent_side_summary = inspect_agent_side_evidence(
+        checks=checks,
+        path=ml3_agent_side_evidence,
+        source_validations=source_validations,
+    )
     add_benchmark_dependency(
         checks=checks,
         blockers=blockers,
@@ -553,6 +617,7 @@ def build_report(
             "model_contract": str(model_contract),
             "model_card": str(model_card),
             "ml3_report": str(ml3_report),
+            "ml3_agent_side_evidence": str(ml3_agent_side_evidence),
             "ml4_report": str(ml4_report),
             "replay_outcomes": str(replay_outcomes),
             "launcher": str(launcher),
@@ -571,6 +636,8 @@ def build_report(
             "ml1_model_card": str(model_card),
             "ml3_report": str(ml3_report),
             "ml3_report_validation": source_validations["ml3_report_validation"],
+            "ml3_agent_side_evidence": str(ml3_agent_side_evidence),
+            "ml3_agent_side_evidence_validation": source_validations["ml3_agent_side_evidence_validation"],
             "ml4_report": str(ml4_report),
             "ml4_report_validation": source_validations["ml4_report_validation"],
             "replay_outcomes": str(replay_outcomes),
@@ -587,6 +654,7 @@ def build_report(
                 "ml1_model_contract_valid": source_validations["ml1_model_contract_validation"] == "jsonschema+built-in",
                 **model_card_summary,
                 "ml3_agent_parity_report_present": ml3_report.exists(),
+                **agent_side_summary,
                 "ml4_service_report_present": ml4_report.exists(),
                 "ml5_replay_outcomes_present": replay_exists,
                 **replay_summary,
@@ -670,6 +738,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model-contract", type=Path, default=DEFAULT_MODEL_CONTRACT)
     parser.add_argument("--model-card", type=Path, default=DEFAULT_MODEL_CARD)
     parser.add_argument("--ml3-report", type=Path, default=DEFAULT_ML3_REPORT)
+    parser.add_argument("--ml3-agent-side-evidence", type=Path, default=DEFAULT_ML3_AGENT_SIDE_EVIDENCE)
     parser.add_argument("--ml4-report", type=Path, default=DEFAULT_ML4_REPORT)
     parser.add_argument("--replay-outcomes", type=Path, default=DEFAULT_REPLAY_OUTCOMES)
     parser.add_argument("--launcher", type=Path, default=DEFAULT_LAUNCHER)
@@ -690,6 +759,7 @@ def main() -> int:
         model_contract=args.model_contract,
         model_card=args.model_card,
         ml3_report=args.ml3_report,
+        ml3_agent_side_evidence=args.ml3_agent_side_evidence,
         ml4_report=args.ml4_report,
         replay_outcomes=args.replay_outcomes,
         launcher=args.launcher,
