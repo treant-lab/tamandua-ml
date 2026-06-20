@@ -29,6 +29,7 @@ PLACEHOLDERS = {
     "TAMANDUA_ML_DATA_ROOT": "<external-isolated-malware-lab-data-root>",
     "TAMANDUA_ML_API_KEY": "<ml-service-api-key>",
     "TAMANDUA_ML_TRAINING_CUTOFF": "<candidate-training-cutoff-iso8601>",
+    "VIRUSSHARE_API_KEY": "<virusshare-api-key>",
 }
 
 WAVE_REQUIRED_LAUNCHERS = {
@@ -69,6 +70,7 @@ PACKAGE_EXECUTION_GUARDS = {
 DATASET_MANIFEST_ARTIFACT = "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json"
 ACQUISITION_RECEIPT_ARTIFACT = "docs/benchmarks/runs/20260604T-ml-wave1-acquisition-receipt.json"
 MANIFEST_PUBLISH_GUARD = "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH"
+VIRUSSHARE_SOURCE_DECISION_API_VERSION = "tamandua.io/ml-wave1-source-decision/v1"
 
 
 def evidence_state_from_status(status: str) -> str:
@@ -211,6 +213,73 @@ def publish_dataset_manifest_validation_command(production_manifest: Path, hando
     )
 
 
+def load_source_decision(path: Path | None) -> dict[str, Any] | None:
+    if path is None or not path.exists():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if data.get("api_version") != VIRUSSHARE_SOURCE_DECISION_API_VERSION:
+        return None
+    if data.get("kind") != "MLWave1SourceDecision":
+        return None
+    return data
+
+
+def source_decision_selects_virusshare(source_decision: dict[str, Any] | None) -> bool:
+    if not source_decision:
+        return False
+    summary = source_decision.get("source_status_summary", {})
+    return summary.get("selected_route") == "virusshare_fallback"
+
+
+def apply_source_decision_to_launch_action(action: dict[str, Any], source_decision: dict[str, Any] | None) -> dict[str, Any]:
+    if not source_decision_selects_virusshare(source_decision):
+        return action
+    if action.get("package_id") != "ml_data_governed_acquisition" or int(action.get("wave", -1)) != 1:
+        return action
+
+    assert source_decision is not None
+    summary = source_decision.get("source_status_summary", {})
+    status = str(summary.get("decision_status", ""))
+    if status == "ready_for_guarded_virusshare_fallback":
+        validation_command = (
+            ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\"
+            "wave_1_virusshare_fallback_acquisition_launcher.ps1"
+        )
+    else:
+        validation_command = (
+            ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\"
+            "wave_1_virusshare_fallback_readiness_launcher.ps1"
+        )
+
+    overridden = dict(action)
+    overridden.update(
+        {
+            "package_id": "ml_data_virusshare_fallback",
+            "source_decision_status": status,
+            "source_decision_ref": str(source_decision.get("source", {}).get("virusshare_fallback_readiness", "")),
+            "validation_command": validation_command,
+            "execute_command": (
+                ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\"
+                "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute"
+            ),
+            "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+            "required_env": ["TAMANDUA_ML_DATA_ROOT", "VIRUSSHARE_API_KEY"],
+            "claim_boundary": (
+                "Source-decision route: VirusShare fallback acquisition only. "
+                "Secrets stay in process env and raw malware stays outside Git."
+            ),
+            "description": (
+                "Run source-aware VirusShare fallback readiness/acquisition in the isolated lab; "
+                "MalwareBazaar route is historical unless a new source decision selects it."
+            ),
+        }
+    )
+    return overridden
+
+
 def acquisition_receipt_ready() -> bool:
     receipt_path = ROOT / ACQUISITION_RECEIPT_ARTIFACT
     if not receipt_path.exists():
@@ -228,6 +297,7 @@ def build_next_actions(
     package_statuses: list[dict[str, Any]],
     handoff_dir: Path,
     environ: dict[str, str],
+    source_decision: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     packages_by_id = {package["package_id"]: package for package in plan["packages"]}
     emitted_env: set[str] = set()
@@ -290,7 +360,7 @@ def build_next_actions(
                 "execute_guard_env": PACKAGE_EXECUTION_GUARDS.get(package["package_id"]),
                 "claim_boundary": package["claim_boundary"],
             }
-            actions.append(action)
+            actions.append(apply_source_decision_to_launch_action(action, source_decision))
             continue
 
         for blocker in package_status["blockers"]:
@@ -363,8 +433,10 @@ def build_status(
     handoff_dir: Path,
     environ: dict[str, str] | None = None,
     report_id: str = "ml_execution_status",
+    source_decision_path: Path | None = None,
 ) -> dict[str, Any]:
     env = environ if environ is not None else dict(os.environ)
+    source_decision = load_source_decision(source_decision_path)
     plan = build_plan(env)
     packages_by_id = {package["package_id"]: package for package in plan["packages"]}
     package_statuses = []
@@ -411,7 +483,10 @@ def build_status(
             }
         )
 
-    required_env = sorted({name for package in plan["packages"] for name in package["required_env"]})
+    required_env_names = {name for package in plan["packages"] for name in package["required_env"]}
+    if source_decision_selects_virusshare(source_decision):
+        required_env_names.add("VIRUSSHARE_API_KEY")
+    required_env = sorted(required_env_names)
     return {
         "api_version": "tamandua.io/ml-execution-status/v1",
         "kind": "MLExecutionStatus",
@@ -424,10 +499,20 @@ def build_status(
         "source_plan": {
             "status_counts": plan["status_counts"],
             "handoff_dir": str(handoff_dir),
+            "source_decision_ref": str(source_decision_path) if source_decision else None,
+            "source_decision_route": (
+                source_decision.get("source_status_summary", {}).get("selected_route") if source_decision else None
+            ),
         },
         "required_env": [env_state(name, env) for name in required_env],
         "global_launchers": global_launcher_state(handoff_dir),
-        "next_actions": build_next_actions(plan=plan, package_statuses=package_statuses, handoff_dir=handoff_dir, environ=env),
+        "next_actions": build_next_actions(
+            plan=plan,
+            package_statuses=package_statuses,
+            handoff_dir=handoff_dir,
+            environ=env,
+            source_decision=source_decision,
+        ),
         "waves": wave_statuses,
         "packages": package_statuses,
     }
@@ -554,6 +639,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output", required=True)
     parser.add_argument("--markdown-output", default=None)
     parser.add_argument("--report-id", default="ml_execution_status")
+    parser.add_argument("--source-decision", default=None)
     return parser.parse_args()
 
 
@@ -562,6 +648,7 @@ def main() -> int:
     status = build_status(
         handoff_dir=Path(args.handoff_dir),
         report_id=args.report_id,
+        source_decision_path=Path(args.source_decision) if args.source_decision else None,
     )
     write_status(status, Path(args.output), Path(args.markdown_output) if args.markdown_output else None)
     return 0

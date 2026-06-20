@@ -74,6 +74,83 @@ def test_status_emits_next_actions_for_ready_package_and_missing_env(tmp_path: P
     assert cutoff_action["placeholder"] == "<candidate-training-cutoff-iso8601>"
 
 
+def test_status_applies_virusshare_source_decision_to_wave1_next_action(tmp_path: Path) -> None:
+    write_handoff(build_plan(environ={}), tmp_path)
+    external_root = tmp_path / "external-ml-data"
+    source_decision = tmp_path / "source-decision.json"
+    source_decision.write_text(
+        json.dumps(
+            {
+                "api_version": "tamandua.io/ml-wave1-source-decision/v1",
+                "kind": "MLWave1SourceDecision",
+                "source": {
+                    "virusshare_fallback_readiness": (
+                        "docs/benchmarks/runs/20260620T-ml-virusshare-fallback-readiness-secret-hardened.json"
+                    )
+                },
+                "source_status_summary": {
+                    "selected_route": "virusshare_fallback",
+                    "decision_status": "waiting_for_usable_virusshare_secret",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    status = build_status(
+        handoff_dir=tmp_path,
+        environ={
+            "TAMANDUA_ML_DATA_ROOT": str(external_root),
+            "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key",
+        },
+        source_decision_path=source_decision,
+    )
+
+    launch_action = next(action for action in status["next_actions"] if action["action_type"] == "launch_package")
+    virusshare_env = next(item for item in status["required_env"] if item["name"] == "VIRUSSHARE_API_KEY")
+
+    assert status["source_plan"]["source_decision_route"] == "virusshare_fallback"
+    assert launch_action["package_id"] == "ml_data_virusshare_fallback"
+    assert launch_action["source_decision_status"] == "waiting_for_usable_virusshare_secret"
+    assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in launch_action["validation_command"]
+    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute" in launch_action["execute_command"]
+    assert launch_action["required_env"] == ["TAMANDUA_ML_DATA_ROOT", "VIRUSSHARE_API_KEY"]
+    assert virusshare_env["present"] is False
+    assert "wave_1_real_acquisition_launcher.ps1" not in launch_action["validation_command"]
+
+
+def test_status_uses_virusshare_acquisition_validation_when_source_decision_ready(tmp_path: Path) -> None:
+    write_handoff(build_plan(environ={}), tmp_path)
+    source_decision = tmp_path / "source-decision.json"
+    source_decision.write_text(
+        json.dumps(
+            {
+                "api_version": "tamandua.io/ml-wave1-source-decision/v1",
+                "kind": "MLWave1SourceDecision",
+                "source_status_summary": {
+                    "selected_route": "virusshare_fallback",
+                    "decision_status": "ready_for_guarded_virusshare_fallback",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    status = build_status(
+        handoff_dir=tmp_path,
+        environ={
+            "TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data"),
+            "TAMANDUA_MALWAREBAZAAR_AUTH_KEY": "redacted-test-key",
+        },
+        source_decision_path=source_decision,
+    )
+
+    launch_action = next(action for action in status["next_actions"] if action["action_type"] == "launch_package")
+
+    assert launch_action["package_id"] == "ml_data_virusshare_fallback"
+    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1" in launch_action["validation_command"]
+
+
 def test_status_emits_post_acquisition_refresh_before_manifest_publish_when_receipt_not_ready(tmp_path: Path, monkeypatch) -> None:
     published_manifest = tmp_path / "published" / "ml-prod-candidate-v1-dataset-manifest.json"
     monkeypatch.setattr(status_module, "DATASET_MANIFEST_ARTIFACT", str(published_manifest))
