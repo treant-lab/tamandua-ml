@@ -50,13 +50,13 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_QUEUE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json"
+DEFAULT_QUEUE = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json"
 DEFAULT_BUNDLE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-bundle.json"
 DEFAULT_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
 DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET = (
-    DEFAULT_RUNS / "20260620T2345Z-ml-next-gate-authorization-secret-readiness.json"
+    DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json"
 )
-DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.json"
+DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260621T-ml-next-operator-post-win-template-gate-threading-packet.json"
 DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO = (
     DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.json"
 )
@@ -544,9 +544,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--next-gate-authorization-packet", type=Path, default=DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET)
     parser.add_argument("--next-operator-packet", type=Path, default=DEFAULT_NEXT_OPERATOR_PACKET)
     parser.add_argument("--ml2-ml3-agent-smoke-go-no-go", type=Path, default=DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-validation-status.md")
-    parser.add_argument("--report-id", default="20260604T_ml_benchmark_unblock_validation_status")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.md")
+    parser.add_argument("--report-id", default="20260621T_ml_benchmark_unblock_validation_status_post_win_template_gate_threading")
     return parser.parse_args()
 
 

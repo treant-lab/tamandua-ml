@@ -712,9 +712,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bundle", type=Path, default=DEFAULT_BUNDLE)
     parser.add_argument("--consistency", type=Path, default=DEFAULT_CONSISTENCY)
     parser.add_argument("--platform-readiness-audit", type=Path, default=DEFAULT_PLATFORM_READINESS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.md")
-    parser.add_argument("--report-id", default="20260604T_ml_benchmark_unblock_queue")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.md")
+    parser.add_argument("--report-id", default="20260621T_ml_benchmark_unblock_queue_post_win_template_gate_threading")
     return parser.parse_args()
 
 

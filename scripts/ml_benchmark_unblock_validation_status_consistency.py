@@ -37,8 +37,8 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_QUEUE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-onnx-runtime.json"
+DEFAULT_QUEUE = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json"
 DEFAULT_HANDOFF_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 GOAL_STATUS_FIELDS = [
@@ -510,14 +510,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-consistency-post-onnx-runtime.json",
+        default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-consistency-post-win-template-gate-threading.json",
     )
     parser.add_argument(
         "--markdown-output",
         type=Path,
-        default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-consistency-post-onnx-runtime.md",
+        default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-consistency-post-win-template-gate-threading.md",
     )
-    parser.add_argument("--report-id", default="20260621T_ml_benchmark_unblock_validation_status_consistency_post_onnx_runtime")
+    parser.add_argument("--report-id", default="20260621T_ml_benchmark_unblock_validation_status_consistency_post_win_template_gate_threading")
     return parser.parse_args()
 
 
