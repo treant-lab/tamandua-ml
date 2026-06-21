@@ -67,7 +67,7 @@ DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-pos
 DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json"
 DEFAULT_UNBLOCK_VALIDATION_STATUS = DEFAULT_RUNS / "20260604T-ml-unblock-validation-status.json"
 DEFAULT_PRELAB_COVERAGE = DEFAULT_RUNS / "20260604T-ml-prelab-contract-coverage.json"
-DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T0300Z-ml-next-action-governed-lab-root.run.json"
+DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json"
 DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-platform-onnx-runtime.json"
 DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-platform-onnx-runtime.md"
 

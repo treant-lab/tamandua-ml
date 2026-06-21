@@ -12,8 +12,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RUNS = ROOT / "docs" / "benchmarks" / "runs"
-DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260620T2345Z-ml-next-gate-authorization-secret-readiness.json"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.json"
+DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-platform-onnx-runtime-governed.json"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-next-operator-post-platform-onnx-runtime-packet.json"
 DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.md"
 
 

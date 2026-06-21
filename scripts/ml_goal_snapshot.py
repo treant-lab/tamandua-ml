@@ -25,7 +25,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-readiness-refresh.json"
+DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-platform-onnx-runtime.json"
 DEFAULT_HANDOFF_DIR = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 
 GOAL_SNAPSHOT: dict[str, Any] = {
