@@ -48,7 +48,7 @@ def fake_requirements() -> list[dict]:
             guard="TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
             evidence_refs=["w1_transcript.json", "w1_receipt.json"],
             evidence_items=[
-                {"ref": "w1_transcript.json", "type": "file", "present": True, "usable": False, "status": "invalid_content"},
+                {"ref": "w1_transcript.json", "type": "file", "present": False, "usable": False, "status": "missing"},
                 {"ref": "w1_receipt.json", "type": "file", "present": True, "usable": False, "status": "blocked_artifact"},
             ],
         ),
