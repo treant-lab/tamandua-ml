@@ -63,6 +63,16 @@ def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def same_resolved_path(left: str | Path, right: str | Path) -> bool:
+    left_path = Path(left)
+    right_path = Path(right)
+    if not left_path.is_absolute():
+        left_path = ROOT / left_path
+    if not right_path.is_absolute():
+        right_path = ROOT / right_path
+    return left_path.resolve() == right_path.resolve()
+
+
 def _brief_step(brief: dict[str, Any], mode: str) -> dict[str, Any]:
     for step in brief.get("operator_sequence", []):
         if isinstance(step, dict) and step.get("mode") == mode:
@@ -585,7 +595,7 @@ def build_report(
         {
             "name": "master_summary_links_validation_run",
             "passed": (
-                summary["next_gate_validation_run"] == str(next_action_validation_run_path)
+                same_resolved_path(str(summary["next_gate_validation_run"]), next_action_validation_run_path)
                 and summary["next_gate_validation_run_ready"] is True
                 and summary["next_gate_validation_run_guard_absent"] is True
                 and summary["next_gate_validation_run_no_real_operation_evidence"] is True
