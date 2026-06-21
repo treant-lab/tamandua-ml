@@ -705,6 +705,11 @@ def test_wave_1_preflight_is_no_execution_and_checks_data_root() -> None:
     preflight = render_wave_preflight(plan, 1)
 
     assert "TAMANDUA_ML_DATA_ROOT_outside_repo" in preflight
+    assert "TAMANDUA_ML_DATA_ROOT_exists" in preflight
+    assert "TAMANDUA_ML_DATA_ROOT_writable" in preflight
+    assert "TAMANDUA_ML_DATA_ROOT_free_space_gb" in preflight
+    assert "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD_unset" in preflight
+    assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION_ready_for_execute" in preflight
     assert "vx_inventory_only" in preflight
     assert "missing_or_placeholder" in preflight
     assert "$repoPrefix = $resolvedRepoRoot + [System.IO.Path]::DirectorySeparatorChar" in preflight
@@ -1151,7 +1156,7 @@ def test_ml_prelab_validation_launcher_runs_only_no_execution_sweeps() -> None:
     assert "--ml-mirror-publication-audit docs\\benchmarks\\runs\\20260620T-ml-mirror-publication-audit.json" in launcher
     assert "--server-frontend-publication-audit docs\\benchmarks\\runs\\20260620T-server-frontend-publication-audit.json" in launcher
     assert "--ml-goal-snapshot docs\\benchmarks\\runs\\20260604T-ml-goal-snapshot.json" in launcher
-    assert "--ml-next-gate-authorization-packet docs\\benchmarks\\runs\\20260604T-ml-next-gate-authorization-packet.json" in launcher
+    assert "--ml-next-gate-authorization-packet docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json" in launcher
     assert "--dataset-manifest-publish-probe docs\\benchmarks\\runs\\20260604T-ml-dataset-manifest-publish-probe.json" in launcher
     assert "--manifest-publish-transition docs\\benchmarks\\runs\\20260604T-ml-manifest-publish-transition-probe.json" in launcher
     assert "--wave1-go-no-go docs\\benchmarks\\runs\\20260604T-ml-wave1-go-no-go.json" in launcher

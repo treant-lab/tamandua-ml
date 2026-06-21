@@ -3026,6 +3026,32 @@ def render_wave_preflight(plan: dict[str, Any], wave_number: int) -> str:
                     "    $dataRootOutsideRepo = -not $dataRootInsideRepo",
                     "}",
                     "Add-Check -Name 'env:TAMANDUA_ML_DATA_ROOT_outside_repo' -Passed $dataRootOutsideRepo -Detail $(if ($dataRootOutsideRepo) { 'outside_repo' } else { 'missing_or_inside_repo' })",
+                    "$dataRootExists = $false",
+                    "$dataRootWritable = $false",
+                    "$dataRootFreeSpaceGb = 0",
+                    "if ($dataRootOutsideRepo) {",
+                    "    $dataRootExists = Test-Path -LiteralPath $resolvedDataRoot",
+                    "    if ($dataRootExists) {",
+                    "        try {",
+                    "            $probePath = Join-Path $resolvedDataRoot '.tamandua-wave-preflight-write-test'",
+                    "            Set-Content -LiteralPath $probePath -Value 'tamandua-wave-preflight' -Encoding ASCII",
+                    "            Remove-Item -LiteralPath $probePath -Force",
+                    "            $dataRootWritable = $true",
+                    "        } catch {",
+                    "            $dataRootWritable = $false",
+                    "        }",
+                    "        try {",
+                    "            $rootPath = [System.IO.Path]::GetPathRoot($resolvedDataRoot)",
+                    "            $drive = [System.IO.DriveInfo]::new($rootPath)",
+                    "            $dataRootFreeSpaceGb = [math]::Round($drive.AvailableFreeSpace / 1GB, 2)",
+                    "        } catch {",
+                    "            $dataRootFreeSpaceGb = 0",
+                    "        }",
+                    "    }",
+                    "}",
+                    "Add-Check -Name 'env:TAMANDUA_ML_DATA_ROOT_exists' -Passed $dataRootExists -Detail $(if ($dataRootExists) { 'exists' } else { 'missing_or_unresolved' })",
+                    "Add-Check -Name 'env:TAMANDUA_ML_DATA_ROOT_writable' -Passed $dataRootWritable -Detail $(if ($dataRootWritable) { 'writable' } else { 'not_writable' })",
+                    "Add-Check -Name 'env:TAMANDUA_ML_DATA_ROOT_free_space_gb' -Passed ($dataRootFreeSpaceGb -ge 50) -Detail ([string]$dataRootFreeSpaceGb)",
                 ]
             )
 
@@ -3054,7 +3080,15 @@ def render_wave_preflight(plan: dict[str, Any], wave_number: int) -> str:
         )
 
     if wave_number == 1:
-        lines.append("Add-Check -Name 'vx_inventory_only' -Passed $true -Detail 'wave_1 command set does not include archive download mode; VX archive downloads require TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD=1'")
+        lines.extend(
+            [
+                "$vxDownloadGuard = [Environment]::GetEnvironmentVariable('TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD', 'Process')",
+                "Add-Check -Name 'env:TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD_unset' -Passed ([string]::IsNullOrWhiteSpace($vxDownloadGuard)) -Detail $(if ([string]::IsNullOrWhiteSpace($vxDownloadGuard)) { 'unset' } else { 'set_refusing_metadata_only_wave' })",
+                "$realAcquisitionGuard = [Environment]::GetEnvironmentVariable('TAMANDUA_ALLOW_ML_REAL_ACQUISITION', 'Process')",
+                "Add-Check -Name 'env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION_ready_for_execute' -Passed ($realAcquisitionGuard -eq '1') -Detail $(if ($realAcquisitionGuard -eq '1') { 'ready' } else { 'missing_or_not_1' })",
+                "Add-Check -Name 'vx_inventory_only' -Passed $true -Detail 'wave_1 command set does not include archive download mode; VX archive downloads require TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD=1'",
+            ]
+        )
 
     lines.extend(
         [
