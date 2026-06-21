@@ -35,7 +35,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_PLAN = DEFAULT_RUNS / "20260604T-ml-execution-plan.json"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.json"
+DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-readiness-refresh.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 
 
@@ -378,9 +378,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
     parser.add_argument("--master-handoff", type=Path, default=DEFAULT_MASTER_HANDOFF)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-parallel-work-packages.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-parallel-work-packages.md")
-    parser.add_argument("--report-id", default="20260604T_ml_parallel_work_packages")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_RUNS / "20260621T-ml-parallel-work-packages-post-readiness-refresh.json",
+    )
+    parser.add_argument(
+        "--markdown-output",
+        type=Path,
+        default=DEFAULT_RUNS / "20260621T-ml-parallel-work-packages-post-readiness-refresh.md",
+    )
+    parser.add_argument("--report-id", default="20260621T_ml_parallel_work_packages_post_readiness_refresh")
     return parser.parse_args()
 
 

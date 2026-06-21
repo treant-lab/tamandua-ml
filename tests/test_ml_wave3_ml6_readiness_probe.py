@@ -72,10 +72,42 @@ def write_ml1_readiness(path: Path, *, ready: bool = True, mismatch_count: int =
     )
 
 
+def write_ml5_readiness(path: Path, *, ready: bool = True) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "ready_for_ml5_pipeline_replay": ready,
+                "blockers": [] if ready else ["blocked"],
+                "source": {
+                    "source_status_summary": {
+                        "goal_complete": False,
+                        "completion_state": "partial_evidence",
+                        "goal_missing_requirements": 9,
+                        "goal_required_evidence_total": 16,
+                        "goal_present_required_evidence": 5,
+                        "goal_usable_required_evidence": 1,
+                        "goal_missing_required_evidence": 11,
+                        "goal_unusable_present_required_evidence": 4,
+                        "next_unproven_requirement_id": "wave1_governed_acquisition",
+                        "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+                        "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+                        "missing_requirement_ids": ["wave1_governed_acquisition"],
+                        "evidence_status_summary": {"missing": 11},
+                        "next_unproven_requirement": {"id": "wave1_governed_acquisition"},
+                    }
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
 def test_build_report_blocks_on_missing_holdout_dependencies(tmp_path: Path, monkeypatch) -> None:
     launcher = tmp_path / "wave_3_ml6_holdout_launcher.ps1"
     launcher.write_text("Write-Host validation", encoding="utf-8")
     ml1_readiness = tmp_path / "ml1-readiness.json"
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness, ready=False)
     vx_inventory = tmp_path / "ml-vx-inthewild-inventory.json"
     vx_inventory.write_text(json.dumps(vx_inventory_payload()), encoding="utf-8")
 
@@ -88,6 +120,7 @@ def test_build_report_blocks_on_missing_holdout_dependencies(tmp_path: Path, mon
         report_id="test",
         status_path=tmp_path / "status.json",
         ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
         ml1_report=tmp_path / "ml-prod-candidate-v1-ml1.json",
         model_contract=tmp_path / "ml-prod-candidate-v1-model-contract.json",
         model_card=tmp_path / "ml-prod-candidate-v1-model-card.md",
@@ -121,6 +154,8 @@ def test_build_report_ready_when_holdout_dependencies_exist(tmp_path: Path, monk
     launcher.write_text("Write-Host validation", encoding="utf-8")
     ml1_readiness = tmp_path / "ml1-readiness.json"
     write_ml1_readiness(ml1_readiness)
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness)
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -143,6 +178,7 @@ def test_build_report_ready_when_holdout_dependencies_exist(tmp_path: Path, monk
         report_id="test",
         status_path=tmp_path / "status.json",
         ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
         ml1_report=paths["ml1"],
         model_contract=paths["contract"],
         model_card=paths["card"],
@@ -175,6 +211,8 @@ def test_build_report_blocks_when_ml1_lab_guard_proof_mismatches(tmp_path: Path,
     launcher.write_text("Write-Host validation", encoding="utf-8")
     ml1_readiness = tmp_path / "ml1-readiness.json"
     write_ml1_readiness(ml1_readiness, mismatch_count=1)
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness)
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -197,6 +235,7 @@ def test_build_report_blocks_when_ml1_lab_guard_proof_mismatches(tmp_path: Path,
         report_id="test",
         status_path=tmp_path / "status.json",
         ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
         ml1_report=paths["ml1"],
         model_contract=paths["contract"],
         model_card=paths["card"],
@@ -215,6 +254,8 @@ def test_build_report_blocks_when_ml1_lab_guards_are_set(tmp_path: Path, monkeyp
     launcher.write_text("Write-Host validation", encoding="utf-8")
     ml1_readiness = tmp_path / "ml1-readiness.json"
     write_ml1_readiness(ml1_readiness, guards_unset=False)
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness)
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -237,6 +278,7 @@ def test_build_report_blocks_when_ml1_lab_guards_are_set(tmp_path: Path, monkeyp
         report_id="test",
         status_path=tmp_path / "status.json",
         ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
         ml1_report=paths["ml1"],
         model_contract=paths["contract"],
         model_card=paths["card"],
@@ -255,6 +297,8 @@ def test_build_report_blocks_when_vx_inventory_is_marked_training(tmp_path: Path
     launcher.write_text("Write-Host validation", encoding="utf-8")
     ml1_readiness = tmp_path / "ml1-readiness.json"
     write_ml1_readiness(ml1_readiness)
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness)
     paths = {
         "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
         "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
@@ -277,6 +321,7 @@ def test_build_report_blocks_when_vx_inventory_is_marked_training(tmp_path: Path
         report_id="test",
         status_path=tmp_path / "status.json",
         ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
         ml1_report=paths["ml1"],
         model_contract=paths["contract"],
         model_card=paths["card"],

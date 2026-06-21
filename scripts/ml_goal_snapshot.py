@@ -25,7 +25,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-master-handoff.json"
+DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-readiness-refresh.json"
 DEFAULT_HANDOFF_DIR = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 
 GOAL_SNAPSHOT: dict[str, Any] = {
@@ -350,7 +350,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build a no-execution ML goal snapshot")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--markdown-output", type=Path, default=None)
-    parser.add_argument("--report-id", default="20260604T_ml_goal_snapshot")
+    parser.add_argument("--report-id", default="20260621T_ml_goal_snapshot_post_readiness_refresh")
     parser.add_argument("--master-handoff", type=Path, default=DEFAULT_MASTER_HANDOFF)
     return parser.parse_args()
 
