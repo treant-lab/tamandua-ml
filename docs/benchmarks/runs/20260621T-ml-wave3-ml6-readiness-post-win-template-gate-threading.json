@@ -1,0 +1,319 @@
+{
+  "api_version": "tamandua.io/ml-wave3-ml6-readiness-probe/v1",
+  "kind": "MLWave3ML6ReadinessProbe",
+  "metadata": {
+    "report_id": "20260621T_ml_wave3_ml6_readiness_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T06:07:58.428360+00:00",
+    "created_by": "tamandua-ml-wave3-ml6-readiness-probe",
+    "claim_boundary": "No-execution ML-6 readiness probe only. Does not build fixtures, run holdout benchmarks, train models, run inference, or contact live services."
+  },
+  "configuration": {
+    "status_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+    "wave2_ml1_readiness_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+    "wave3_ml5_readiness_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "model_contract": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+    "model_card": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+    "vx_inventory": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json",
+    "holdout_outcomes": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+    "launcher": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml6_holdout_launcher.ps1"
+  },
+  "source": {
+    "execution_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+    "execution_status_validation": "jsonschema+built-in",
+    "wave2_ml1_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+    "wave2_ml1_readiness_validation": "jsonschema+built-in",
+    "wave3_ml5_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json",
+    "wave3_ml5_readiness_validation": "jsonschema+built-in",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "ml1_report_validation": "missing",
+    "ml1_model_contract": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+    "ml1_model_contract_validation": "missing",
+    "ml1_model_card": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+    "vx_inventory": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json",
+    "vx_inventory_validation": "jsonschema+built-in",
+    "holdout_outcomes": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+    "source_status_summary": {
+      "goal_complete": false,
+      "completion_state": "partial_evidence",
+      "goal_missing_requirements": 9,
+      "goal_required_evidence_total": 16,
+      "goal_present_required_evidence": 4,
+      "goal_usable_required_evidence": 1,
+      "goal_missing_required_evidence": 12,
+      "goal_unusable_present_required_evidence": 3,
+      "next_unproven_requirement_id": "wave1_governed_acquisition",
+      "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+      "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "missing_requirement_ids": [
+        "wave1_governed_acquisition",
+        "wave1_sanitized_manifest",
+        "ml1_model_quality",
+        "ml1_model_contract_and_card",
+        "ml2_pytorch_onnx_parity",
+        "ml3_agent_onnx_parity",
+        "ml4_service_benchmark",
+        "ml5_tamandua_replay",
+        "ml6_cross_time_holdout"
+      ],
+      "evidence_status_summary": {
+        "total_required_evidence": 16,
+        "present_required_evidence": 4,
+        "usable_required_evidence": 1,
+        "missing_required_evidence": 12,
+        "unusable_present_required_evidence": 3,
+        "by_status": {
+          "blocked_artifact": 3,
+          "missing": 12,
+          "usable": 1
+        }
+      },
+      "next_unproven_requirement": {
+        "id": "wave1_governed_acquisition",
+        "phase": "01-wave1-manifest-publication",
+        "phase_state": "ready_validation_only",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+        "pending_targets": [
+          "manifest_publish_receipt_incomplete",
+          "missing_canonical_dataset_manifest"
+        ],
+        "required_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ],
+        "missing_or_unusable_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ]
+      },
+      "wave3_ml5_ready_for_pipeline_replay": false,
+      "wave2_ml1_ready_for_candidate": false,
+      "wave2_ml1_lab_guard_proof_mismatch_count": 0,
+      "wave2_ml1_ml_lab_standby_guards_unset": true,
+      "ml1_benchmark_report_present": false,
+      "ml1_model_contract_present": false,
+      "ml1_model_contract_valid": false,
+      "ml1_model_contract_quality_gate_status": "",
+      "ml1_model_contract_quality_gate_passed": false,
+      "ml1_model_card_present": false,
+      "ml1_model_card_nonempty": false,
+      "ml1_model_card_references_contract": false,
+      "ml1_model_card_readiness": "",
+      "ml1_model_card_readiness_production_candidate": false,
+      "training_cutoff_present": false,
+      "training_cutoff_iso8601": false,
+      "vx_inventory_present": true,
+      "vx_inventory_contract_valid": true,
+      "vx_inventory_archive_count": 10,
+      "vx_inventory_role": "holdout_candidate",
+      "vx_inventory_used_in_training": false,
+      "vx_inventory_metadata_only": true,
+      "ml6_holdout_prediction_outcomes_present": false,
+      "ml6_launcher_exists": true,
+      "required_input_count": 3,
+      "required_inputs_present": 3,
+      "blocker_count": 7,
+      "blockers": [
+        "wave3_ml5_readiness_blocked",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+        "missing_ml6_holdout_prediction_outcomes"
+      ]
+    }
+  },
+  "ready_for_ml6_holdout": false,
+  "blockers": [
+    "wave3_ml5_readiness_blocked",
+    "wave2_ml1_readiness_blocked",
+    "missing_ml1_benchmark_report",
+    "missing_ml1_model_contract",
+    "missing_ml1_model_card",
+    "missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+    "missing_ml6_holdout_prediction_outcomes"
+  ],
+  "checks": [
+    {
+      "name": "execution_status_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json (jsonschema+built-in)"
+    },
+    {
+      "name": "wave2_ml1_readiness_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json (jsonschema+built-in)"
+    },
+    {
+      "name": "wave3_ml5_readiness_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json (jsonschema+built-in)"
+    },
+    {
+      "name": "wave3_ml5_ready_for_pipeline_replay",
+      "passed": false,
+      "detail": "['wave2_ml2_ml3_readiness_blocked', 'wave2_ml4_readiness_blocked', 'missing_ml1_benchmark_report', 'missing_ml1_model_contract', 'missing_ml1_model_card', 'missing_ml3_agent_parity_report', 'missing_ml4_service_report', 'missing_ml5_replay_outcomes']"
+    },
+    {
+      "name": "wave2_ml1_ready_for_candidate",
+      "passed": false,
+      "detail": "['manifest_publish_receipt_incomplete', 'missing_canonical_dataset_manifest']"
+    },
+    {
+      "name": "wave2_ml1_lab_guard_proof_clean",
+      "passed": true,
+      "detail": "ml_execution_master_handoff_lab_guard_proof_mismatch_count=0"
+    },
+    {
+      "name": "wave2_ml1_ml_lab_standby_guards_unset",
+      "passed": true,
+      "detail": "ml_execution_master_handoff_ml_lab_standby_guards_unset=True"
+    },
+    {
+      "name": "ml1_benchmark_report_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_lane_is_ml1",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_dataset_candidate",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_quality_gate_passed",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_has_malware_goodware_samples",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_model_contract_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_contract_valid",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_contract_quality_gate_passed",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_card_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+    },
+    {
+      "name": "ml1_model_card_nonempty",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+    },
+    {
+      "name": "ml1_model_card_references_contract",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_card_readiness_production_candidate",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+    },
+    {
+      "name": "training_cutoff_present",
+      "passed": false,
+      "detail": "missing_or_placeholder"
+    },
+    {
+      "name": "training_cutoff_iso8601",
+      "passed": false,
+      "detail": "missing_or_placeholder"
+    },
+    {
+      "name": "vx_inventory_present",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json"
+    },
+    {
+      "name": "vx_inventory_contract_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json (jsonschema+built-in)"
+    },
+    {
+      "name": "vx_inventory_holdout_role",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json"
+    },
+    {
+      "name": "vx_inventory_excludes_training",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json"
+    },
+    {
+      "name": "vx_inventory_metadata_only",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json"
+    },
+    {
+      "name": "vx_inventory_archive_count_positive",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json"
+    },
+    {
+      "name": "ml6_holdout_prediction_outcomes_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json"
+    },
+    {
+      "name": "ml6_launcher_exists",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml6_holdout_launcher.ps1"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_ml/scripts/build_ml6_holdout_fixture.py",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_ml\\scripts\\build_ml6_holdout_fixture.py"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_ml/scripts/ml6_holdout_robustness_benchmark.py",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_ml\\scripts\\ml6_holdout_robustness_benchmark.py"
+    },
+    {
+      "name": "required_input_exists:schemas/ml6_holdout_prediction_fixture_v1.schema.json",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\schemas\\ml6_holdout_prediction_fixture_v1.schema.json"
+    }
+  ],
+  "operator_sequence": [
+    {
+      "step": 1,
+      "mode": "validation_only",
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml6_holdout_launcher.ps1'",
+      "claim_boundary": "Validates ML-6 prerequisites and prints fixture/holdout commands without running them."
+    },
+    {
+      "step": 2,
+      "mode": "execute",
+      "guard_set_command": "$env:TAMANDUA_ALLOW_ML_HOLDOUT = '1'",
+      "required_env": {
+        "TAMANDUA_ML_TRAINING_CUTOFF": "<candidate-training-cutoff-iso8601>",
+        "TAMANDUA_ALLOW_ML_HOLDOUT": "1"
+      },
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml6_holdout_launcher.ps1' -Execute",
+      "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_HOLDOUT -ErrorAction SilentlyContinue",
+      "claim_boundary": "Builds ML-6 holdout fixture, validates it, and runs the governed holdout robustness benchmark."
+    }
+  ]
+}

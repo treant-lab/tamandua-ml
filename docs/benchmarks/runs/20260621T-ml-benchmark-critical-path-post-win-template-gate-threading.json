@@ -1,0 +1,1700 @@
+{
+  "api_version": "tamandua.io/ml-benchmark-critical-path/v1",
+  "kind": "MLBenchmarkCriticalPath",
+  "metadata": {
+    "report_id": "20260621T_ml_benchmark_critical_path_post_onnx_runtime",
+    "generated_at": "2026-06-21T06:08:58.082379+00:00",
+    "created_by": "tamandua-ml-benchmark-critical-path",
+    "claim_boundary": "No-execution ML benchmark critical path only. It orders existing blockers without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
+  },
+  "source": {
+    "benchmark_lane_rollup": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-lane-rollup-post-win-template-gate-threading.json",
+    "benchmark_lane_rollup_validation": "jsonschema+built-in",
+    "benchmark_unblock_validation_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json",
+    "benchmark_unblock_validation_status_validation": "jsonschema+built-in",
+    "source_alignment": {
+      "critical_path_status_matches_rollup_status": true,
+      "rollup_source_alignment_verified": true
+    },
+    "source_status_summary": {
+      "benchmark_lane_rollup_validation": "jsonschema+built-in",
+      "benchmark_unblock_validation_status_validation": "jsonschema+built-in",
+      "rollup_validated": true,
+      "status_validated": true,
+      "source_alignment_verified": true,
+      "rollup_pending_items": 40,
+      "status_pending_items": 40,
+      "pending_items": 40,
+      "pending_by_category": {
+        "dependency": 7,
+        "artifact": 22,
+        "env": 2,
+        "other": 9
+      },
+      "resolved_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 0
+      },
+      "upstream_ready_validation_only": 1,
+      "upstream_blocked": 5,
+      "contract_packets_all_validated": true,
+      "contract_packets_validated": 3,
+      "next_operator_publication_decision": "hold_do_not_push",
+      "ml2_ml3_agent_smoke_unblocks_production": false,
+      "pending_item_ids": [
+        "ml-benchmark-unblock-001",
+        "ml-benchmark-unblock-002",
+        "ml-benchmark-unblock-003",
+        "ml-benchmark-unblock-004",
+        "ml-benchmark-unblock-005",
+        "ml-benchmark-unblock-006",
+        "ml-benchmark-unblock-007",
+        "ml-benchmark-unblock-008",
+        "ml-benchmark-unblock-009",
+        "ml-benchmark-unblock-010",
+        "ml-benchmark-unblock-011",
+        "ml-benchmark-unblock-012",
+        "ml-benchmark-unblock-013",
+        "ml-benchmark-unblock-014",
+        "ml-benchmark-unblock-015",
+        "ml-benchmark-unblock-016",
+        "ml-benchmark-unblock-017",
+        "ml-benchmark-unblock-018",
+        "ml-benchmark-unblock-019",
+        "ml-benchmark-unblock-020",
+        "ml-benchmark-unblock-021",
+        "ml-benchmark-unblock-022",
+        "ml-benchmark-unblock-023",
+        "ml-benchmark-unblock-024",
+        "ml-benchmark-unblock-025",
+        "ml-benchmark-unblock-026",
+        "ml-benchmark-unblock-027",
+        "ml-benchmark-unblock-028",
+        "ml-benchmark-unblock-029",
+        "ml-benchmark-unblock-030",
+        "ml-benchmark-unblock-031",
+        "ml-benchmark-unblock-032",
+        "ml-benchmark-unblock-033",
+        "ml-benchmark-unblock-034",
+        "ml-benchmark-unblock-035",
+        "ml-benchmark-unblock-036",
+        "ml-benchmark-unblock-037",
+        "ml-benchmark-unblock-038",
+        "ml-benchmark-unblock-039",
+        "ml-benchmark-unblock-040"
+      ],
+      "pending_items_covered": 40,
+      "covered_pending_item_ids": [
+        "ml-benchmark-unblock-001",
+        "ml-benchmark-unblock-002",
+        "ml-benchmark-unblock-003",
+        "ml-benchmark-unblock-004",
+        "ml-benchmark-unblock-005",
+        "ml-benchmark-unblock-006",
+        "ml-benchmark-unblock-007",
+        "ml-benchmark-unblock-008",
+        "ml-benchmark-unblock-009",
+        "ml-benchmark-unblock-010",
+        "ml-benchmark-unblock-011",
+        "ml-benchmark-unblock-012",
+        "ml-benchmark-unblock-013",
+        "ml-benchmark-unblock-014",
+        "ml-benchmark-unblock-015",
+        "ml-benchmark-unblock-016",
+        "ml-benchmark-unblock-017",
+        "ml-benchmark-unblock-018",
+        "ml-benchmark-unblock-019",
+        "ml-benchmark-unblock-020",
+        "ml-benchmark-unblock-021",
+        "ml-benchmark-unblock-022",
+        "ml-benchmark-unblock-023",
+        "ml-benchmark-unblock-024",
+        "ml-benchmark-unblock-025",
+        "ml-benchmark-unblock-026",
+        "ml-benchmark-unblock-027",
+        "ml-benchmark-unblock-028",
+        "ml-benchmark-unblock-029",
+        "ml-benchmark-unblock-030",
+        "ml-benchmark-unblock-031",
+        "ml-benchmark-unblock-032",
+        "ml-benchmark-unblock-033",
+        "ml-benchmark-unblock-034",
+        "ml-benchmark-unblock-035",
+        "ml-benchmark-unblock-036",
+        "ml-benchmark-unblock-037",
+        "ml-benchmark-unblock-038",
+        "ml-benchmark-unblock-039",
+        "ml-benchmark-unblock-040"
+      ],
+      "critical_path_steps": 22,
+      "critical_path_targets": 22,
+      "phase_count": 6,
+      "phase_ids": [
+        "01-wave1-manifest-publication",
+        "02-ml1-candidate-quality",
+        "03-onnx-agent-parity",
+        "04-service-benchmark",
+        "05-platform-replay",
+        "06-cross-time-holdout"
+      ],
+      "lanes_impacted": 6,
+      "impacted_lane_ids": [
+        "ML-1",
+        "ML-2",
+        "ML-3",
+        "ML-4",
+        "ML-5",
+        "ML-6"
+      ],
+      "evidence_path_count": 59,
+      "evidence_item_count": 59,
+      "evidence_usable_for_goal": 0,
+      "resolution_plan_count": 22,
+      "resolution_command_available_count": 22,
+      "steps_with_resolution_command": 22,
+      "standalone_detection_surface_covered": true,
+      "agent_onnx_detection_surface_covered": true,
+      "tamandua_detection_surface_covered": true,
+      "benchmark_detection_surface_contract_ready": true,
+      "goal_complete": false,
+      "completion_state": "partial_evidence",
+      "goal_missing_requirements": 9,
+      "goal_required_evidence_total": 16,
+      "goal_present_required_evidence": 4,
+      "goal_usable_required_evidence": 1,
+      "goal_missing_required_evidence": 12,
+      "goal_unusable_present_required_evidence": 3,
+      "next_unproven_requirement_id": "wave1_governed_acquisition",
+      "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+      "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "missing_requirement_ids": [
+        "wave1_governed_acquisition",
+        "wave1_sanitized_manifest",
+        "ml1_model_quality",
+        "ml1_model_contract_and_card",
+        "ml2_pytorch_onnx_parity",
+        "ml3_agent_onnx_parity",
+        "ml4_service_benchmark",
+        "ml5_tamandua_replay",
+        "ml6_cross_time_holdout"
+      ],
+      "evidence_status_summary": {
+        "total_required_evidence": 16,
+        "present_required_evidence": 4,
+        "usable_required_evidence": 1,
+        "missing_required_evidence": 12,
+        "unusable_present_required_evidence": 3,
+        "by_status": {
+          "blocked_artifact": 3,
+          "missing": 12,
+          "usable": 1
+        }
+      },
+      "next_unproven_requirement": {
+        "id": "wave1_governed_acquisition",
+        "phase": "01-wave1-manifest-publication",
+        "phase_state": "ready_validation_only",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+        "pending_targets": [
+          "manifest_publish_receipt_incomplete",
+          "missing_canonical_dataset_manifest"
+        ],
+        "required_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ],
+        "missing_or_unusable_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ]
+      }
+    }
+  },
+  "summary": {
+    "total_steps": 22,
+    "pending_items_covered": 40,
+    "pending_by_category": {
+      "dependency": 7,
+      "artifact": 22,
+      "env": 2,
+      "other": 9
+    },
+    "resolved_by_category": {
+      "dependency": 0,
+      "artifact": 0,
+      "env": 0,
+      "other": 0
+    },
+    "upstream_ready_validation_only": 1,
+    "upstream_blocked": 5,
+    "contract_packets_all_validated": true,
+    "contract_packets_validated": 3,
+    "next_operator_publication_decision": "hold_do_not_push",
+    "ml2_ml3_agent_smoke_unblocks_production": false,
+    "lanes_impacted": 6,
+    "evidence_item_count": 59,
+    "evidence_usable_for_goal": 0,
+    "resolution_plan_count": 22,
+    "resolution_command_available_count": 22,
+    "steps_with_resolution_command": 22,
+    "standalone_detection_surface_covered": true,
+    "agent_onnx_detection_surface_covered": true,
+    "tamandua_detection_surface_covered": true,
+    "benchmark_detection_surface_contract_ready": true,
+    "goal_complete": false,
+    "completion_state": "partial_evidence",
+    "goal_usable_required_evidence": 1,
+    "goal_required_evidence_total": 16,
+    "next_unproven_requirement_id": "wave1_governed_acquisition",
+    "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+    "first_phase": "01-wave1-manifest-publication",
+    "last_phase": "06-cross-time-holdout"
+  },
+  "critical_path": [
+    {
+      "step": 1,
+      "phase": "01-wave1-manifest-publication",
+      "category": "dependency",
+      "pending_by_category": {
+        "dependency": 1,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "manifest_publish_receipt_incomplete",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-001",
+        "ml-benchmark-unblock-033"
+      ],
+      "impacted_lanes": [
+        "ML-1"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-acquisition-receipt.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-guarded-run-command-packet.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-lab-run-intake.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-operator-go-no-go-summary.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-operator-handoff-index.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-pre-execution-checklist.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-acquisition-receipt.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-guarded-run-command-packet.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-lab-run-intake.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+          "present": true,
+          "evidence_status": "blocked_artifact",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-operator-go-no-go-summary.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-operator-handoff-index.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-pre-execution-checklist.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json",
+          "present": true,
+          "evidence_status": "template_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 11,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave1_governed_acquisition",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+          "operator_note": "Run Wave 1 validation-only first. Guarded execute is allowed only in the isolated lab with the real acquisition guard set; post-acquisition refresh and guarded manifest publication remain governed by the Wave 1 operator sequence. Keep TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD unset; VX/InTheWild remains metadata-only holdout_candidate context and must not enter train/validation/test splits.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-001",
+            "ml-benchmark-unblock-033"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Complete Wave 1 acquisition receipt and sanitized manifest publication before any candidate benchmark.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 2,
+      "phase": "01-wave1-manifest-publication",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 1,
+        "env": 0,
+        "other": 1
+      },
+      "target": "missing_canonical_dataset_manifest",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-008",
+        "ml-benchmark-unblock-034"
+      ],
+      "impacted_lanes": [
+        "ML-1"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-acquisition-receipt.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-guarded-run-command-packet.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-lab-run-intake.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-operator-go-no-go-summary.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-operator-handoff-index.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-pre-execution-checklist.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+        "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-acquisition-receipt.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-guarded-run-command-packet.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-lab-run-intake.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+          "present": true,
+          "evidence_status": "blocked_artifact",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-operator-go-no-go-summary.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-operator-handoff-index.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-pre-execution-checklist.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json",
+          "present": true,
+          "evidence_status": "template_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 11,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave1_governed_acquisition",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+          "operator_note": "Run Wave 1 validation-only first. Guarded execute is allowed only in the isolated lab with the real acquisition guard set; post-acquisition refresh and guarded manifest publication remain governed by the Wave 1 operator sequence. Keep TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD unset; VX/InTheWild remains metadata-only holdout_candidate context and must not enter train/validation/test splits.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-008",
+            "ml-benchmark-unblock-034"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Publish the canonical sanitized dataset manifest consumed by ML-1.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 3,
+      "phase": "02-ml1-candidate-quality",
+      "category": "dependency",
+      "pending_by_category": {
+        "dependency": 4,
+        "artifact": 0,
+        "env": 0,
+        "other": 0
+      },
+      "target": "wave2_ml1_readiness_blocked",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-002",
+        "ml-benchmark-unblock-003",
+        "ml-benchmark-unblock-004",
+        "ml-benchmark-unblock-007"
+      ],
+      "impacted_lanes": [
+        "ML-2",
+        "ML-3",
+        "ML-4",
+        "ML-6"
+      ],
+      "lane_count": 4,
+      "evidence_paths": [
+        "docs/benchmarks/runs/20260604T-ml-wave2-ml1-readiness-probe.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave2-ml1-readiness-probe.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml1_candidate",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+          "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml1_readiness_blocked`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-002",
+            "ml-benchmark-unblock-003",
+            "ml-benchmark-unblock-004",
+            "ml-benchmark-unblock-007"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Clear ML-1 readiness so candidate quality can be measured once, then reused downstream.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 4,
+      "phase": "02-ml1-candidate-quality",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 5,
+        "env": 0,
+        "other": 1
+      },
+      "target": "missing_ml1_benchmark_report",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-011",
+        "ml-benchmark-unblock-015",
+        "ml-benchmark-unblock-017",
+        "ml-benchmark-unblock-020",
+        "ml-benchmark-unblock-026",
+        "ml-benchmark-unblock-032"
+      ],
+      "impacted_lanes": [
+        "ML-1",
+        "ML-2",
+        "ML-3",
+        "ML-4",
+        "ML-5",
+        "ML-6"
+      ],
+      "lane_count": 6,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml1.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-card.md",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml1.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-model-card.md",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 3,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml1_candidate",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+          "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Produce `ml-prod-candidate-v1-ml1.json` with lane ML-1, dataset_id `ml-prod-candidate-v1`, canonical manifest ref, malware/goodware sample coverage, and quality_gate.status=pass.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-011",
+            "ml-benchmark-unblock-015",
+            "ml-benchmark-unblock-017",
+            "ml-benchmark-unblock-020",
+            "ml-benchmark-unblock-026"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Produce the governed ML-1 report; it unblocks parity, service, replay, and holdout lanes.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 5,
+      "phase": "02-ml1-candidate-quality",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 5,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_ml1_model_contract",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-012",
+        "ml-benchmark-unblock-016",
+        "ml-benchmark-unblock-019",
+        "ml-benchmark-unblock-022",
+        "ml-benchmark-unblock-028"
+      ],
+      "impacted_lanes": [
+        "ML-2",
+        "ML-3",
+        "ML-4",
+        "ML-5",
+        "ML-6"
+      ],
+      "lane_count": 5,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "ml1_model_contract_builder",
+          "command_available": true,
+          "validation_command": "python apps\\tamandua_ml\\scripts\\generate_model_contract.py --benchmark-report docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json --dataset-manifest docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json --onnx-model docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx --output docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+          "execute_command": null,
+          "execute_guard_env": null,
+          "operator_note": "Run the ml1_model_contract_builder launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `None` is set in the isolated lab. Produce `ml-prod-candidate-v1-model-contract.json` from the canonical ML-1 benchmark, dataset manifest, and ONNX artifact; the contract must validate against schemas/ml_model_contract_v1.schema.json.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-012",
+            "ml-benchmark-unblock-016",
+            "ml-benchmark-unblock-019",
+            "ml-benchmark-unblock-022",
+            "ml-benchmark-unblock-028"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Generate the ML-1 model contract from the governed benchmark, dataset manifest, and ONNX artifact.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 6,
+      "phase": "02-ml1-candidate-quality",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 3,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_ml1_model_card",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-018",
+        "ml-benchmark-unblock-021",
+        "ml-benchmark-unblock-027"
+      ],
+      "impacted_lanes": [
+        "ML-4",
+        "ML-5",
+        "ML-6"
+      ],
+      "lane_count": 3,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-card.md"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-model-card.md",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "ml1_model_card_builder",
+          "command_available": true,
+          "validation_command": "python apps\\tamandua_ml\\scripts\\generate_model_card.py --benchmark-report docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json --dataset-manifest docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json --model-contract docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json --output docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+          "execute_command": null,
+          "execute_guard_env": null,
+          "operator_note": "Run the ml1_model_card_builder launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `None` is set in the isolated lab. Produce `ml-prod-candidate-v1-model-card.md` from the canonical ML-1 benchmark, dataset manifest, and generated model contract; the card must reference the candidate contract and readiness.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-018",
+            "ml-benchmark-unblock-021",
+            "ml-benchmark-unblock-027"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Generate the ML-1 model card from the governed benchmark, dataset manifest, and candidate model contract.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 7,
+      "phase": "03-onnx-agent-parity",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 2,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_candidate_onnx_model",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-010",
+        "ml-benchmark-unblock-014"
+      ],
+      "impacted_lanes": [
+        "ML-2",
+        "ML-3"
+      ],
+      "lane_count": 2,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml1_candidate",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+          "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Export canonical `ml-prod-candidate-v1-artifacts/malware_smell.onnx`; ML-2/ML-3 readiness records nonzero byte size, lowercase SHA-256, and canonical artifact path before parity can run.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-010",
+            "ml-benchmark-unblock-014"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Export the candidate ONNX artifact needed by ML-2 and ML-3.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 8,
+      "phase": "03-onnx-agent-parity",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 2,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_candidate_onnx_metadata",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-009",
+        "ml-benchmark-unblock-013"
+      ],
+      "impacted_lanes": [
+        "ML-2",
+        "ML-3"
+      ],
+      "lane_count": 2,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml1_candidate",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+          "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Export canonical `ml-prod-candidate-v1-artifacts/malware_smell.json` beside the ONNX model; the sidecar must reference `ml-prod-candidate-v1-model-contract.json`, use malware_smell_onnx, and record input/output/preprocessing contract fields before ML-2/ML-3 parity can run.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-009",
+            "ml-benchmark-unblock-013"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Export the candidate ONNX metadata sidecar that binds ML-2/ML-3 parity to the generated model contract.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 9,
+      "phase": "03-onnx-agent-parity",
+      "category": "dependency",
+      "pending_by_category": {
+        "dependency": 1,
+        "artifact": 0,
+        "env": 0,
+        "other": 0
+      },
+      "target": "wave2_ml2_ml3_readiness_blocked",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-005"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/20260604T-ml-wave2-ml2-ml3-readiness-probe.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave2-ml2-ml3-readiness-probe.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml2_ml3_parity",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+          "operator_note": "Run the wave2_ml2_ml3_parity launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PARITY` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml2_ml3_readiness_blocked`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-005"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Clear parity readiness before full platform replay can depend on agent evidence.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 10,
+      "phase": "03-onnx-agent-parity",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 1,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_ml3_agent_parity_report",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-023"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/20260620T-ml3-agent-parity-with-win-template.json",
+        "docs/benchmarks/runs/20260621T-ml3-agent-parity-with-win-template-local-inference.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/20260620T-ml3-agent-parity-with-win-template.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/20260621T-ml3-agent-parity-with-win-template-local-inference.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 3,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml2_ml3_parity",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+          "operator_note": "Run the wave2_ml2_ml3_parity launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PARITY` is set in the isolated lab. Produce canonical `ml-prod-candidate-v1-ml3-agent-parity.json`; the report must prove production-candidate fixture consumption, sample_count, verdict agreement, probability delta limits, and Rust agent ONNX parity evidence. `20260621T-ml3-agent-parity-with-win-template-local-inference.json` is useful synthetic agent-side evidence and records the current WIN-TEMPLATE false-positive candidate, but it does not satisfy this candidate artifact gate.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-023"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Produce the canonical production-candidate ML-3 agent parity report before ML-5 can claim platform replay quality; existing synthetic agent-side evidence is context only.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 11,
+      "phase": "03-onnx-agent-parity",
+      "category": "other",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "ml2_pytorch_onnx_parity",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-035"
+      ],
+      "impacted_lanes": [
+        "ML-2"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml2-parity.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml2-parity.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 3,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml2_ml3_parity",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+          "operator_note": "Run the wave2_ml2_ml3_parity launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PARITY` is set in the isolated lab. Resolve upstream benchmark blocker `ml2_pytorch_onnx_parity`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-035"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Complete PyTorch versus ONNX parity before agent or platform evidence can rely on the exported model.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 12,
+      "phase": "03-onnx-agent-parity",
+      "category": "other",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "ml3_agent_onnx_parity",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-036"
+      ],
+      "impacted_lanes": [
+        "ML-3"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/malware_smell.onnx",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 4,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml2_ml3_parity",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+          "operator_note": "Run the wave2_ml2_ml3_parity launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PARITY` is set in the isolated lab. Resolve upstream benchmark blocker `ml3_agent_onnx_parity`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-036"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Complete agent-side ONNX parity before platform replay can claim agent-linked ML evidence.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 13,
+      "phase": "04-service-benchmark",
+      "category": "env",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 1,
+        "other": 0
+      },
+      "target": "missing_env:TAMANDUA_ML_API_KEY",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-030"
+      ],
+      "impacted_lanes": [
+        "ML-4"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [],
+      "evidence_items": [],
+      "evidence_item_count": 0,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "ml4_api_key_env_validation",
+          "command_available": true,
+          "validation_command": "powershell -NoProfile -Command \"$value=[Environment]::GetEnvironmentVariable('TAMANDUA_ML_API_KEY','Process'); if ([string]::IsNullOrWhiteSpace($value) -or $value -eq '<ml-service-api-key>' -or $value.StartsWith('<')) { throw 'TAMANDUA_ML_API_KEY missing or placeholder' }; Write-Host 'TAMANDUA_ML_API_KEY present (value redacted)'\"",
+          "execute_command": null,
+          "execute_guard_env": null,
+          "operator_note": "Validate that TAMANDUA_ML_API_KEY is set out-of-band and is not the placeholder. The command redacts the value and does not write it to artifacts; do not inline the API key.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-030"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Provide API auth before guarded ML-4 live service benchmarking.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 14,
+      "phase": "04-service-benchmark",
+      "category": "dependency",
+      "pending_by_category": {
+        "dependency": 1,
+        "artifact": 0,
+        "env": 0,
+        "other": 0
+      },
+      "target": "wave2_ml4_readiness_blocked",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-006"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/20260604T-ml-wave2-ml4-readiness-probe.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/20260604T-ml-wave2-ml4-readiness-probe.json",
+          "present": true,
+          "evidence_status": "coordination_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml4_service",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_SERVICE_BENCH",
+          "operator_note": "Run the wave2_ml4_service launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_SERVICE_BENCH` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml4_readiness_blocked`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-006"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Clear service readiness before ML-5 can depend on service evidence.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 15,
+      "phase": "04-service-benchmark",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 1,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_ml4_service_report",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-024"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml4_service",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_SERVICE_BENCH",
+          "operator_note": "Run the wave2_ml4_service launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_SERVICE_BENCH` is set in the isolated lab. Produce `ml-prod-candidate-v1-ml4-api.json` from the guarded FastAPI benchmark with a clean http/https base URL origin, API auth, ML-1 candidate evidence, and quality_gate.status=pass.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-024"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Produce service benchmark evidence before ML-5 replay.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 16,
+      "phase": "04-service-benchmark",
+      "category": "other",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "ml4_service_benchmark",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-037"
+      ],
+      "impacted_lanes": [
+        "ML-4"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave2_ml4_service",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_SERVICE_BENCH",
+          "operator_note": "Run the wave2_ml4_service launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_SERVICE_BENCH` is set in the isolated lab. Resolve upstream benchmark blocker `ml4_service_benchmark`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-037"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Complete the live service benchmark before platform replay can depend on service evidence.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 17,
+      "phase": "05-platform-replay",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 1,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_ml5_replay_outcomes",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-025"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.template.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.template.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.template.json",
+          "present": true,
+          "evidence_status": "template_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.template.json",
+          "present": true,
+          "evidence_status": "template_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 4,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "ml5_outcome_builder",
+          "command_available": true,
+          "validation_command": "python apps\\tamandua_ml\\scripts\\build_ml_replay_holdout_outcomes.py --kind ml5 --input docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-replay-results.json --output docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-replay-outcomes.json --dataset-id ml-prod-candidate-v1 --model-report-ref docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json --ml-service-report-ref docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml4-api.json --agent-parity-report-ref docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml3-agent-parity.json",
+          "execute_command": null,
+          "execute_guard_env": null,
+          "operator_note": "Build metadata-only ML-5 replay outcomes from governed replay result metadata after ML-3 and ML-4 are green. The builder validates malicious/benign coverage, deterministic_detected/ml_detected verdicts, and raw-sample exclusion before writing the artifact.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-025"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Produce controlled replay outcomes before ML-5 benchmark execution.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 18,
+      "phase": "05-platform-replay",
+      "category": "other",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "ml5_pipeline_report",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-038"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeline.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeline.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 1,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave3_ml5_pipeline",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml5_pipeline_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml5_pipeline_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_PIPELINE_REPLAY",
+          "operator_note": "Run the wave3_ml5_pipeline launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PIPELINE_REPLAY` is set in the isolated lab. Resolve upstream benchmark blocker `ml5_pipeline_report`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-038"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Produce full Tamandua replay benchmark evidence before platform-level ML claims.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 19,
+      "phase": "05-platform-replay",
+      "category": "other",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "ml5_tamandua_replay",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-039"
+      ],
+      "impacted_lanes": [
+        "ML-5"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeline.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeline.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-outcomes.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay-results.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 3,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave3_ml5_pipeline",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml5_pipeline_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml5_pipeline_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_PIPELINE_REPLAY",
+          "operator_note": "Run the wave3_ml5_pipeline launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PIPELINE_REPLAY` is set in the isolated lab. Resolve upstream benchmark blocker `ml5_tamandua_replay`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-039"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Complete full Tamandua replay before platform-level ML claims.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 20,
+      "phase": "06-cross-time-holdout",
+      "category": "env",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 1,
+        "other": 0
+      },
+      "target": "missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-031"
+      ],
+      "impacted_lanes": [
+        "ML-6"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [],
+      "evidence_items": [],
+      "evidence_item_count": 0,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "ml6_training_cutoff_env_validation",
+          "command_available": true,
+          "validation_command": "powershell -NoProfile -Command \"$value=[Environment]::GetEnvironmentVariable('TAMANDUA_ML_TRAINING_CUTOFF','Process'); if ([string]::IsNullOrWhiteSpace($value) -or $value -eq '<candidate-training-cutoff-iso8601>' -or $value.StartsWith('<')) { throw 'TAMANDUA_ML_TRAINING_CUTOFF missing or placeholder' }; try { [DateTimeOffset]::Parse($value) | Out-Null } catch { throw 'TAMANDUA_ML_TRAINING_CUTOFF must be ISO-8601' }; Write-Host 'TAMANDUA_ML_TRAINING_CUTOFF present and parseable'\"",
+          "execute_command": null,
+          "execute_guard_env": null,
+          "operator_note": "Validate that TAMANDUA_ML_TRAINING_CUTOFF is set out-of-band, non-placeholder, and parseable as an ISO-8601 timestamp before ML-6 holdout.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-031"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Set the training cutoff before ML-6 holdout evaluation.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 21,
+      "phase": "06-cross-time-holdout",
+      "category": "artifact",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 1,
+        "env": 0,
+        "other": 0
+      },
+      "target": "missing_ml6_holdout_prediction_outcomes",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-029"
+      ],
+      "impacted_lanes": [
+        "ML-6"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.template.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-results.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-results.template.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.template.json",
+          "present": true,
+          "evidence_status": "template_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-results.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-results.template.json",
+          "present": true,
+          "evidence_status": "template_only",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 4,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "ml6_outcome_builder",
+          "command_available": true,
+          "validation_command": "python apps\\tamandua_ml\\scripts\\build_ml_replay_holdout_outcomes.py --kind ml6 --input docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout-results.json --output docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json --dataset-id ml-prod-candidate-v1 --training-cutoff $env:TAMANDUA_ML_TRAINING_CUTOFF --model-report-ref docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+          "execute_command": null,
+          "execute_guard_env": null,
+          "operator_note": "Build metadata-only ML-6 holdout prediction outcomes from governed holdout result metadata after the explicit ISO-8601 training cutoff is set. VX/InTheWild remains metadata-only holdout_candidate evidence and raw samples are excluded.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-029"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Produce holdout prediction outcomes before ML-6 benchmark execution.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    },
+    {
+      "step": 22,
+      "phase": "06-cross-time-holdout",
+      "category": "other",
+      "pending_by_category": {
+        "dependency": 0,
+        "artifact": 0,
+        "env": 0,
+        "other": 1
+      },
+      "target": "ml6_cross_time_holdout",
+      "pending_item_ids": [
+        "ml-benchmark-unblock-040"
+      ],
+      "impacted_lanes": [
+        "ML-6"
+      ],
+      "lane_count": 1,
+      "evidence_paths": [
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-predictions.json",
+        "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout.json"
+      ],
+      "evidence_items": [
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout-predictions.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        },
+        {
+          "path": "docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdout.json",
+          "present": false,
+          "evidence_status": "missing",
+          "evidence_usable_for_goal": false,
+          "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
+        }
+      ],
+      "evidence_item_count": 3,
+      "evidence_usable_for_goal": 0,
+      "resolution_plans": [
+        {
+          "kind": "wave3_ml6_holdout",
+          "command_available": true,
+          "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml6_holdout_launcher.ps1",
+          "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_3_ml6_holdout_launcher.ps1 -Execute",
+          "execute_guard_env": "TAMANDUA_ALLOW_ML_HOLDOUT",
+          "operator_note": "Run the wave3_ml6_holdout launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_HOLDOUT` is set in the isolated lab. Resolve upstream benchmark blocker `ml6_cross_time_holdout`.",
+          "source_pending_item_ids": [
+            "ml-benchmark-unblock-040"
+          ]
+        }
+      ],
+      "resolution_plan_count": 1,
+      "resolution_command_available_count": 1,
+      "why_now": "Complete cross-time holdout before robustness claims.",
+      "claim_boundary": "Coordination-only blocker ordering; this step is not execution evidence."
+    }
+  ]
+}

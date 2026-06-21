@@ -1,0 +1,125 @@
+{
+  "api_version": "tamandua.io/ml-next-operator-packet/v1",
+  "kind": "MLNextOperatorPacket",
+  "metadata": {
+    "report_id": "20260621T_ml_next_operator_post_win_template_gate_threading_packet",
+    "generated_at": "2026-06-21T06:09:13.533369+00:00",
+    "created_by": "tamandua-ml-next-operator-packet",
+    "claim_boundary": "No-execution operator digest only. It does not set guards, acquire samples, publish manifests, train models, export ONNX, run inference, run benchmarks, push mirrors, or contact live services."
+  },
+  "source_authorization_packet": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json",
+  "operator_decision": {
+    "package_id": "ml_data_governed_acquisition",
+    "ready_for_guarded_execution": false,
+    "authorized_for_guarded_execution": true,
+    "publication_decision": "hold_do_not_push",
+    "publication_reason": "VirusShare fallback remains blocked by missing usable lab secret and ML experimental release gate.",
+    "blockers": [
+      "virusshare_api_key_present",
+      "virusshare_api_key_not_placeholder"
+    ],
+    "failed_authorization_checks": []
+  },
+  "source_auth": {
+    "selected_route": "virusshare_fallback",
+    "env": "VIRUSSHARE_API_KEY",
+    "required_for_selected_route": true,
+    "present": false,
+    "value_redacted": "absent",
+    "operator_note": "Provide VIRUSSHARE_API_KEY from the isolated lab secret store, then rerun readiness and authorization. Do not paste the value into JSON, markdown, shell history, or mirror artifacts."
+  },
+  "pre_run_transcript_state": {
+    "pre_execution_contract_validation": "missing",
+    "pre_execution_contract_valid": false,
+    "pre_execution_contract_missing": true,
+    "acceptance_intake_contract_validation": "failed",
+    "acceptance_intake_contract_valid": false,
+    "valid_for_manifest_publish": false,
+    "operator_note": "Treat any existing Wave 1 transcript as stale or invalid until a fresh guarded acquisition transcript validates after execution; never use pre-run transcript evidence for manifest publication."
+  },
+  "commands": {
+    "validation": {
+      "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1",
+      "required_env": {},
+      "claim_boundary": "Validation-only readiness check; must not set execute guards."
+    },
+    "guarded_execute": {
+      "guard_set_command": "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'",
+      "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
+      "required_env": {
+        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ALLOW_ML_REAL_ACQUISITION": "1"
+      },
+      "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue",
+      "claim_boundary": "Run only inside the isolated malware lab after a real VirusShare API key is present."
+    },
+    "post_acquisition": {
+      "refresh_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_post_acquisition_refresh_launcher.ps1",
+      "manifest_guard_set_command": "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'",
+      "manifest_publish_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_manifest_publish_launcher.ps1 -Execute",
+      "manifest_guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH -ErrorAction SilentlyContinue",
+      "post_manifest_refresh_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_post_acquisition_refresh_launcher.ps1"
+    }
+  },
+  "safety_invariants": {
+    "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
+    "vx_archive_download_guard_must_remain_unset": true,
+    "vx_download_authorized_by_this_packet": false,
+    "vx_inventory_metadata_only": true,
+    "vx_samples_allowed_in_training_splits": false,
+    "raw_samples_allowed_in_git": false,
+    "data_root_must_be_outside_repo": true,
+    "source_mirror_code_and_metadata_only": true,
+    "trained_weights_release_artifact_only_after_ml_gates": true
+  },
+  "expected_evidence": [
+    "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
+    "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition.stdout.txt",
+    "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition.stderr.txt",
+    "docs/benchmarks/runs/20260604T-ml-wave1-manifest-publish-receipt.json",
+    "docs/benchmarks/runs/20260604T-ml-wave1-acceptance-checklist.json",
+    "docs/benchmarks/runs/20260604T-ml-dataset-manifest.json"
+  ],
+  "downstream_benchmark_surfaces": {
+    "standalone_model_detection": true,
+    "agent_onnx_detection": true,
+    "tamandua_platform_replay_detection": true,
+    "detection_surface_contract_ready": true,
+    "next_unproven_requirement": "wave1_governed_acquisition",
+    "pending_requirement_count": 9
+  },
+  "checks": [
+    {
+      "name": "source_authorization_packet_loaded",
+      "passed": true
+    },
+    {
+      "name": "validation_command_remains_validation_only",
+      "passed": true
+    },
+    {
+      "name": "execute_command_remains_guarded",
+      "passed": true
+    },
+    {
+      "name": "virusshare_secret_required_but_not_embedded",
+      "passed": false
+    },
+    {
+      "name": "vx_archives_not_authorized",
+      "passed": true
+    },
+    {
+      "name": "ml_mirror_publication_hold_preserved",
+      "passed": true
+    }
+  ],
+  "source_status_summary": {
+    "ready_for_guarded_execution": false,
+    "publication_decision": "hold_do_not_push",
+    "blocker_count": 2,
+    "failed_authorization_check_count": 0,
+    "passed_checks": 5,
+    "failed_checks": 1
+  }
+}

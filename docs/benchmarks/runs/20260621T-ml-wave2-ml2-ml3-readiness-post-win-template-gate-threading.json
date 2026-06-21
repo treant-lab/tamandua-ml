@@ -1,0 +1,366 @@
+{
+  "api_version": "tamandua.io/ml-wave2-ml2-ml3-readiness-probe/v1",
+  "kind": "MLWave2ML2ML3ReadinessProbe",
+  "metadata": {
+    "report_id": "20260621T_ml_wave2_ml2_ml3_readiness_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T06:06:33.206977+00:00",
+    "created_by": "tamandua-ml-wave2-ml2-ml3-readiness-probe",
+    "claim_boundary": "No-execution ML-2/ML-3 readiness probe only. Does not run ONNX parity, build fixtures, run cargo, train models, run inference, or contact live services."
+  },
+  "configuration": {
+    "status_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+    "wave2_ml1_readiness_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "model_contract": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+    "onnx_model": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+    "onnx_metadata": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.json",
+    "launcher": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1",
+    "data_root": "D:\\tamandua_ml_lab"
+  },
+  "source": {
+    "execution_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+    "execution_status_validation": "jsonschema+built-in",
+    "wave2_ml1_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+    "wave2_ml1_readiness_validation": "failed",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "ml1_report_validation": "missing",
+    "model_contract": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+    "ml1_model_contract_validation": "missing",
+    "onnx_model": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+    "onnx_metadata": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.json",
+    "source_status_summary": {
+      "goal_complete": false,
+      "completion_state": "partial_evidence",
+      "goal_missing_requirements": 9,
+      "goal_required_evidence_total": 16,
+      "goal_present_required_evidence": 4,
+      "goal_usable_required_evidence": 1,
+      "goal_missing_required_evidence": 12,
+      "goal_unusable_present_required_evidence": 3,
+      "next_unproven_requirement_id": "wave1_governed_acquisition",
+      "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+      "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "missing_requirement_ids": [
+        "wave1_governed_acquisition",
+        "wave1_sanitized_manifest",
+        "ml1_model_quality",
+        "ml1_model_contract_and_card",
+        "ml2_pytorch_onnx_parity",
+        "ml3_agent_onnx_parity",
+        "ml4_service_benchmark",
+        "ml5_tamandua_replay",
+        "ml6_cross_time_holdout"
+      ],
+      "evidence_status_summary": {
+        "total_required_evidence": 16,
+        "present_required_evidence": 4,
+        "usable_required_evidence": 1,
+        "missing_required_evidence": 12,
+        "unusable_present_required_evidence": 3,
+        "by_status": {
+          "blocked_artifact": 3,
+          "missing": 12,
+          "usable": 1
+        }
+      },
+      "next_unproven_requirement": {
+        "id": "wave1_governed_acquisition",
+        "phase": "01-wave1-manifest-publication",
+        "phase_state": "ready_validation_only",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+        "pending_targets": [
+          "manifest_publish_receipt_incomplete",
+          "missing_canonical_dataset_manifest"
+        ],
+        "required_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ],
+        "missing_or_unusable_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ]
+      },
+      "wave2_ml1_ready_for_candidate": false,
+      "wave2_ml1_lab_guard_proof_mismatch_count": 0,
+      "wave2_ml1_ml_lab_standby_guards_unset": true,
+      "ml1_benchmark_report_present": false,
+      "ml1_model_contract_present": false,
+      "ml1_model_contract_valid": false,
+      "ml1_model_contract_artifact_sha256": "",
+      "ml1_model_contract_artifact_size_bytes": 0,
+      "ml1_model_contract_artifact_sha256_matches_onnx": false,
+      "ml1_model_contract_artifact_size_matches_onnx": false,
+      "ml1_model_contract_metadata_sha256": "",
+      "ml1_model_contract_metadata_size_bytes": 0,
+      "ml1_model_contract_metadata_sha256_matches_sidecar": false,
+      "ml1_model_contract_metadata_size_matches_sidecar": false,
+      "candidate_onnx_model_present": false,
+      "candidate_onnx_model_nonempty": false,
+      "candidate_onnx_model_size_bytes": 0,
+      "candidate_onnx_model_sha256": "",
+      "candidate_onnx_model_canonical_path": true,
+      "candidate_onnx_metadata_present": false,
+      "candidate_onnx_metadata_sha256": "",
+      "candidate_onnx_metadata_contract_ref": "",
+      "candidate_onnx_metadata_model_contract_type": "",
+      "candidate_onnx_metadata_input_shape": [],
+      "candidate_onnx_metadata_num_classes": 0,
+      "candidate_onnx_metadata_opset_version": 0,
+      "candidate_onnx_metadata_io_names_valid": false,
+      "candidate_onnx_metadata_preprocessing_valid": false,
+      "candidate_onnx_metadata_interface_valid": false,
+      "rustc_version": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+      "rustc_minimum_version": "1.88.0",
+      "rustc_present_for_agent_onnx_parity": true,
+      "rustc_meets_minimum_for_agent_onnx_parity": true,
+      "ort_dylib_path": "C:\\Python310\\lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll",
+      "ort_dylib_version": "1.23.20251021.3.a83fc4d",
+      "ort_dylib_minimum_version": "1.23.0",
+      "ort_dylib_path_configured_for_agent_onnx_parity": true,
+      "ort_dylib_path_exists_for_agent_onnx_parity": true,
+      "ort_dylib_path_is_dll_for_agent_onnx_parity": true,
+      "ort_dylib_meets_minimum_for_agent_onnx_parity": true,
+      "ml2_ml3_launcher_exists": true,
+      "data_root_outside_repo": true,
+      "required_input_count": 5,
+      "required_inputs_present": 5,
+      "blocker_count": 6,
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_candidate_onnx_model",
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract"
+      ]
+    }
+  },
+  "ready_for_ml2_ml3_parity": false,
+  "blockers": [
+    "wave2_ml1_readiness_valid",
+    "wave2_ml1_readiness_blocked",
+    "missing_ml1_benchmark_report",
+    "missing_candidate_onnx_model",
+    "missing_candidate_onnx_metadata",
+    "missing_ml1_model_contract"
+  ],
+  "checks": [
+    {
+      "name": "execution_status_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json (jsonschema+built-in)"
+    },
+    {
+      "name": "wave2_ml1_readiness_valid",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.configuration.ml_execution_master_handoff_ref: must reference canonical master handoff"
+    },
+    {
+      "name": "wave2_ml1_ready_for_candidate",
+      "passed": false,
+      "detail": "['manifest_publish_receipt_incomplete', 'missing_canonical_dataset_manifest']"
+    },
+    {
+      "name": "wave2_ml1_lab_guard_proof_clean",
+      "passed": true,
+      "detail": "ml_execution_master_handoff_lab_guard_proof_mismatch_count=0"
+    },
+    {
+      "name": "wave2_ml1_ml_lab_standby_guards_unset",
+      "passed": true,
+      "detail": "ml_execution_master_handoff_ml_lab_standby_guards_unset=True"
+    },
+    {
+      "name": "ml1_benchmark_report_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_lane_is_ml1",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_dataset_candidate",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_quality_gate_passed",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_has_malware_goodware_samples",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "candidate_onnx_model_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx"
+    },
+    {
+      "name": "candidate_onnx_model_nonempty",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx"
+    },
+    {
+      "name": "candidate_onnx_model_canonical_path",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx"
+    },
+    {
+      "name": "candidate_onnx_model_sha256_recorded",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "candidate_onnx_metadata_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.json"
+    },
+    {
+      "name": "candidate_onnx_metadata_contract_ref_candidate",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "candidate_onnx_metadata_contract_type_valid",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "candidate_onnx_metadata_io_names_valid",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "candidate_onnx_metadata_preprocessing_valid",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "candidate_onnx_metadata_interface_valid",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "ml1_model_contract_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_contract_valid",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "ml1_model_contract_artifact_sha256_matches_onnx",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "ml1_model_contract_artifact_size_matches_onnx",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "ml1_model_contract_metadata_sha256_matches_sidecar",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "ml1_model_contract_metadata_size_matches_sidecar",
+      "passed": false,
+      "detail": "missing"
+    },
+    {
+      "name": "rustc_present_for_agent_onnx_parity",
+      "passed": true,
+      "detail": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    {
+      "name": "rustc_meets_minimum_for_agent_onnx_parity",
+      "passed": true,
+      "detail": "required>=1.88.0; observed=rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    {
+      "name": "ort_dylib_path_configured_for_agent_onnx_parity",
+      "passed": true,
+      "detail": "1.23.20251021.3.a83fc4d"
+    },
+    {
+      "name": "ort_dylib_path_exists_for_agent_onnx_parity",
+      "passed": true,
+      "detail": "C:\\Python310\\lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll"
+    },
+    {
+      "name": "ort_dylib_path_is_dll_for_agent_onnx_parity",
+      "passed": true,
+      "detail": "C:\\Python310\\lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll"
+    },
+    {
+      "name": "ort_dylib_meets_minimum_for_agent_onnx_parity",
+      "passed": true,
+      "detail": "required>=1.23.0; observed=1.23.20251021.3.a83fc4d"
+    },
+    {
+      "name": "ml2_ml3_launcher_exists",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1"
+    },
+    {
+      "name": "data_root_outside_repo",
+      "passed": true,
+      "detail": "D:\\tamandua_ml_lab"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_ml/scripts/onnx_parity.py",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_ml\\scripts\\onnx_parity.py"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_ml/scripts/build_agent_parity_fixture.py",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_ml\\scripts\\build_agent_parity_fixture.py"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_ml/scripts/ml3_agent_parity_report.py",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_ml\\scripts\\ml3_agent_parity_report.py"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_agent/tests/ml_agent_parity_fixture_contract.rs",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_agent\\tests\\ml_agent_parity_fixture_contract.rs"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_agent/src/bin/ml_agent_onnx_parity.rs",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_agent\\src\\bin\\ml_agent_onnx_parity.rs"
+    }
+  ],
+  "operator_sequence": [
+    {
+      "step": 1,
+      "mode": "validation_only",
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1'",
+      "claim_boundary": "Validates ML-2/ML-3 prerequisites and prints parity commands without running them."
+    },
+    {
+      "step": 2,
+      "mode": "execute",
+      "guard_set_command": "$env:TAMANDUA_ALLOW_ML_PARITY = '1'",
+      "required_env": {
+        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ALLOW_ML_PARITY": "1",
+        "ORT_DYLIB_PATH": "C:\\Python310\\lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll"
+      },
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1' -Execute",
+      "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue",
+      "claim_boundary": "Runs ML-2 ONNX parity plus ML-3 fixture contract/Rust agent parity commands."
+    }
+  ]
+}

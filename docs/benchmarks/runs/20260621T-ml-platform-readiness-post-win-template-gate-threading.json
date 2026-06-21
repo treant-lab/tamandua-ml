@@ -1,0 +1,745 @@
+{
+  "api_version": "tamandua.io/ml-platform-readiness-audit/v1",
+  "kind": "MLPlatformReadinessAudit",
+  "metadata": {
+    "report_id": "20260621T_ml_platform_readiness_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T06:08:07.015525+00:00",
+    "created_by": "tamandua-ml-platform-readiness-audit",
+    "claim_boundary": "No-execution ML platform readiness audit only. Does not acquire samples, train models, export ONNX, run inference, build fixtures, run benchmarks, or contact live services."
+  },
+  "source": {
+    "readiness_inputs": {
+      "wave1_go_no_go": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-go-no-go.json",
+      "wave2_ml1_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+      "wave2_ml2_ml3_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json",
+      "wave2_ml4_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml4-readiness-post-win-template-gate-threading.json",
+      "wave3_ml5_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json",
+      "wave3_ml6_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml6-readiness-post-win-template-gate-threading.json"
+    }
+  },
+  "production_candidate_ready": false,
+  "blockers": [
+    "ml1_candidate_not_ready",
+    "ml1_candidate:manifest_publish_receipt_incomplete",
+    "ml1_candidate:missing_canonical_dataset_manifest",
+    "ml2_ml3_parity_not_ready",
+    "ml2_ml3_parity:wave2_ml1_readiness_valid",
+    "ml2_ml3_parity:wave2_ml1_readiness_blocked",
+    "ml2_ml3_parity:missing_ml1_benchmark_report",
+    "ml2_ml3_parity:missing_candidate_onnx_model",
+    "ml2_ml3_parity:missing_candidate_onnx_metadata",
+    "ml2_ml3_parity:missing_ml1_model_contract",
+    "ml4_service_benchmark_not_ready",
+    "ml4_service_benchmark:wave2_ml1_readiness_valid",
+    "ml4_service_benchmark:wave2_ml1_readiness_blocked",
+    "ml4_service_benchmark:missing_ml1_benchmark_report",
+    "ml4_service_benchmark:missing_ml1_model_contract",
+    "ml4_service_benchmark:missing_ml1_model_card",
+    "ml4_service_benchmark:missing_env:TAMANDUA_ML_API_KEY",
+    "ml5_pipeline_replay_not_ready",
+    "ml5_pipeline_replay:wave2_ml2_ml3_readiness_blocked",
+    "ml5_pipeline_replay:wave2_ml4_readiness_blocked",
+    "ml5_pipeline_replay:missing_ml1_benchmark_report",
+    "ml5_pipeline_replay:missing_ml1_model_contract",
+    "ml5_pipeline_replay:missing_ml1_model_card",
+    "ml5_pipeline_replay:missing_ml3_agent_parity_report",
+    "ml5_pipeline_replay:missing_ml4_service_report",
+    "ml5_pipeline_replay:missing_ml5_replay_outcomes",
+    "ml6_cross_time_holdout_not_ready",
+    "ml6_cross_time_holdout:wave3_ml5_readiness_blocked",
+    "ml6_cross_time_holdout:wave2_ml1_readiness_blocked",
+    "ml6_cross_time_holdout:missing_ml1_benchmark_report",
+    "ml6_cross_time_holdout:missing_ml1_model_contract",
+    "ml6_cross_time_holdout:missing_ml1_model_card",
+    "ml6_cross_time_holdout:missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+    "ml6_cross_time_holdout:missing_ml6_holdout_prediction_outcomes",
+    "missing_artifact:wave1_acquisition_transcript",
+    "unusable_artifact:wave1_acquisition_receipt:blocked_artifact",
+    "unusable_artifact:wave1_manifest_publish_receipt:blocked_artifact",
+    "unusable_artifact:wave1_acceptance_checklist:blocked_artifact",
+    "missing_artifact:dataset_manifest",
+    "missing_artifact:ml1_report",
+    "missing_artifact:model_contract",
+    "missing_artifact:model_card",
+    "missing_artifact:onnx_model",
+    "missing_artifact:ml2_report",
+    "missing_artifact:ml3_agent_parity_report",
+    "missing_artifact:ml4_service_report",
+    "missing_artifact:ml5_pipeline_report",
+    "missing_artifact:ml6_holdout_report"
+  ],
+  "lane_states": [
+    {
+      "lane": "Wave 1",
+      "name": "guarded_real_acquisition",
+      "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-go-no-go.json",
+      "valid": true,
+      "ready": true,
+      "ready_field": "go_for_guarded_real_acquisition",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-go-no-go.json (jsonschema+built-in)",
+      "blockers": []
+    },
+    {
+      "lane": "Wave 2",
+      "name": "ml1_candidate",
+      "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+      "valid": true,
+      "ready": false,
+      "ready_field": "ready_for_ml1_candidate",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json (jsonschema+built-in)",
+      "blockers": [
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest"
+      ]
+    },
+    {
+      "lane": "Wave 2",
+      "name": "ml2_ml3_parity",
+      "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json",
+      "valid": true,
+      "ready": false,
+      "ready_field": "ready_for_ml2_ml3_parity",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json (jsonschema+built-in)",
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_candidate_onnx_model",
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract"
+      ]
+    },
+    {
+      "lane": "Wave 2",
+      "name": "ml4_service_benchmark",
+      "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml4-readiness-post-win-template-gate-threading.json",
+      "valid": true,
+      "ready": false,
+      "ready_field": "ready_for_ml4_service_benchmark",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml4-readiness-post-win-template-gate-threading.json (jsonschema+built-in)",
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_API_KEY"
+      ]
+    },
+    {
+      "lane": "Wave 3",
+      "name": "ml5_pipeline_replay",
+      "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json",
+      "valid": true,
+      "ready": false,
+      "ready_field": "ready_for_ml5_pipeline_replay",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json (jsonschema+built-in)",
+      "blockers": [
+        "wave2_ml2_ml3_readiness_blocked",
+        "wave2_ml4_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_ml3_agent_parity_report",
+        "missing_ml4_service_report",
+        "missing_ml5_replay_outcomes"
+      ]
+    },
+    {
+      "lane": "Wave 3",
+      "name": "ml6_cross_time_holdout",
+      "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml6-readiness-post-win-template-gate-threading.json",
+      "valid": true,
+      "ready": false,
+      "ready_field": "ready_for_ml6_holdout",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave3-ml6-readiness-post-win-template-gate-threading.json (jsonschema+built-in)",
+      "blockers": [
+        "wave3_ml5_readiness_blocked",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+        "missing_ml6_holdout_prediction_outcomes"
+      ]
+    }
+  ],
+  "required_artifacts": {
+    "wave1_acquisition_transcript": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "wave1_acquisition_receipt": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json",
+      "exists": true,
+      "usable": false,
+      "status": "blocked_artifact"
+    },
+    "wave1_manifest_publish_receipt": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-manifest-publish-receipt.json",
+      "exists": true,
+      "usable": false,
+      "status": "blocked_artifact"
+    },
+    "wave1_acceptance_checklist": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
+      "exists": true,
+      "usable": false,
+      "status": "blocked_artifact"
+    },
+    "dataset_manifest": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "ml1_report": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "model_contract": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "model_card": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "onnx_model": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "ml2_report": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml2-parity.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "ml3_agent_parity_report": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml3-agent-parity.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "ml4_service_report": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml4-api.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "ml5_pipeline_report": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-pipeline.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    },
+    "ml6_holdout_report": {
+      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout.json",
+      "exists": false,
+      "usable": false,
+      "status": "missing"
+    }
+  },
+  "completion_summary": {
+    "total_requirements": 10,
+    "proven": 1,
+    "incomplete": 0,
+    "missing": 9,
+    "goal_ready": false,
+    "goal_complete": false,
+    "completion_state": "partial_evidence",
+    "goal_missing_requirements": 9,
+    "goal_required_evidence_total": 16,
+    "goal_present_required_evidence": 4,
+    "goal_usable_required_evidence": 1,
+    "goal_missing_required_evidence": 12,
+    "goal_unusable_present_required_evidence": 3,
+    "next_unproven_requirement_id": "wave1_governed_acquisition",
+    "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+    "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+    "missing_requirement_ids": [
+      "wave1_governed_acquisition",
+      "wave1_sanitized_manifest",
+      "ml1_model_quality",
+      "ml1_model_contract_and_card",
+      "ml2_pytorch_onnx_parity",
+      "ml3_agent_onnx_parity",
+      "ml4_service_benchmark",
+      "ml5_tamandua_replay",
+      "ml6_cross_time_holdout"
+    ],
+    "evidence_status_summary": {
+      "total_required_evidence": 16,
+      "present_required_evidence": 4,
+      "usable_required_evidence": 1,
+      "missing_required_evidence": 12,
+      "unusable_present_required_evidence": 3,
+      "by_status": {
+        "missing": 12,
+        "blocked_artifact": 3,
+        "usable": 1
+      }
+    },
+    "next_unproven_requirement": {
+      "id": "wave1_governed_acquisition",
+      "phase": "01-wave1-manifest-publication",
+      "phase_state": "ready_validation_only",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "pending_targets": [],
+      "required_evidence": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ],
+      "missing_or_unusable_evidence": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ]
+    }
+  },
+  "completion_requirements": [
+    {
+      "requirement_id": "wave1_governed_acquisition",
+      "lane": "Wave 1",
+      "title": "Governed MalwareBazaar/goodware acquisition completed in isolated lab",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        },
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json",
+          "exists": true,
+          "usable": false,
+          "status": "blocked_artifact"
+        }
+      ],
+      "blockers": [
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ]
+    },
+    {
+      "requirement_id": "wave1_sanitized_manifest",
+      "lane": "Wave 1",
+      "title": "Sanitized production candidate dataset manifest published",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-manifest-publish-receipt.json",
+          "exists": true,
+          "usable": false,
+          "status": "blocked_artifact"
+        },
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
+          "exists": true,
+          "usable": false,
+          "status": "blocked_artifact"
+        },
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json",
+        "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-manifest-publish-receipt.json",
+        "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json"
+      ]
+    },
+    {
+      "requirement_id": "ml1_model_quality",
+      "lane": "ML-1",
+      "title": "Standalone model quality benchmark completed against production candidate dataset",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+      ]
+    },
+    {
+      "requirement_id": "ml1_model_contract_and_card",
+      "lane": "ML-1",
+      "title": "Candidate model contract and model card generated from ML-1 evidence",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        },
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+      ]
+    },
+    {
+      "requirement_id": "ml2_pytorch_onnx_parity",
+      "lane": "ML-2",
+      "title": "PyTorch versus ONNX parity benchmark completed",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        },
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml2-parity.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_candidate_onnx_model",
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml2-parity.json"
+      ]
+    },
+    {
+      "requirement_id": "ml3_agent_onnx_parity",
+      "lane": "ML-3",
+      "title": "Agent-side ONNX parity benchmark completed with Rust agent evidence",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        },
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml3-agent-parity.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_candidate_onnx_model",
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml3-agent-parity.json"
+      ]
+    },
+    {
+      "requirement_id": "ml4_service_benchmark",
+      "lane": "ML-4",
+      "title": "Live FastAPI ML service benchmark completed",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml4-api.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_API_KEY",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml4-api.json"
+      ]
+    },
+    {
+      "requirement_id": "ml5_tamandua_replay",
+      "lane": "ML-5",
+      "title": "Full Tamandua replay benchmark completed with ML candidate linked",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-pipeline.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "wave2_ml2_ml3_readiness_blocked",
+        "wave2_ml4_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_ml3_agent_parity_report",
+        "missing_ml4_service_report",
+        "missing_ml5_replay_outcomes",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-pipeline.json"
+      ]
+    },
+    {
+      "requirement_id": "ml6_cross_time_holdout",
+      "lane": "ML-6",
+      "title": "Cross-time holdout benchmark completed against governed holdout",
+      "status": "missing",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout.json",
+          "exists": false,
+          "usable": false,
+          "status": "missing"
+        }
+      ],
+      "blockers": [
+        "wave3_ml5_readiness_blocked",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+        "missing_ml6_holdout_prediction_outcomes",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout.json"
+      ]
+    },
+    {
+      "requirement_id": "public_claim_evidence_boundary",
+      "lane": "ML-0",
+      "title": "Public ML claims remain bounded until all ML-1..ML-6 evidence is proven",
+      "status": "proven",
+      "evidence_refs": [
+        {
+          "path": "D:\\treant\\tamandua\\tools\\detection_validation\\ml_public_claims_guard.py",
+          "exists": true,
+          "usable": true,
+          "status": "usable"
+        }
+      ],
+      "blockers": []
+    }
+  ],
+  "next_unblock_actions": [
+    {
+      "order": 1,
+      "requirement_id": "wave1_governed_acquisition",
+      "lane": "Wave 1",
+      "phase": "01-wave1-manifest-publication",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "status": "missing",
+      "action": "Run the guarded Wave 1 acquisition packet in the isolated lab, then publish the validated acquisition transcript and receipt.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ],
+      "blockers": [
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ]
+    },
+    {
+      "order": 2,
+      "requirement_id": "wave1_sanitized_manifest",
+      "lane": "Wave 1",
+      "phase": "01-wave1-manifest-publication",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
+      "status": "missing",
+      "action": "Publish the sanitized production candidate dataset manifest and Wave 1 acceptance checklist after the governed acquisition receipt is usable.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-manifest-publish-receipt.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json"
+      ],
+      "blockers": [
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-dataset-manifest.json",
+        "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-manifest-publish-receipt.json",
+        "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json"
+      ]
+    },
+    {
+      "order": 3,
+      "requirement_id": "ml1_model_quality",
+      "lane": "ML-1",
+      "phase": "02-ml1-candidate-quality",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+      "status": "missing",
+      "action": "Train/evaluate the ML-1 candidate against the production candidate dataset and publish a passing standalone benchmark report.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+      ],
+      "blockers": [
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+      ]
+    },
+    {
+      "order": 4,
+      "requirement_id": "ml1_model_contract_and_card",
+      "lane": "ML-1",
+      "phase": "02-ml1-candidate-quality",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+      "status": "missing",
+      "action": "Generate the candidate model contract and model card from passing ML-1 evidence.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+      ],
+      "blockers": [
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+      ]
+    },
+    {
+      "order": 5,
+      "requirement_id": "ml2_pytorch_onnx_parity",
+      "lane": "ML-2",
+      "phase": "03-onnx-agent-parity",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+      "status": "missing",
+      "action": "Export the candidate ONNX model and publish PyTorch versus ONNX parity evidence.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml2-parity.json"
+      ],
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_candidate_onnx_model",
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml2-parity.json"
+      ]
+    },
+    {
+      "order": 6,
+      "requirement_id": "ml3_agent_onnx_parity",
+      "lane": "ML-3",
+      "phase": "03-onnx-agent-parity",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+      "status": "missing",
+      "action": "Run the Rust agent ONNX parity benchmark with the exported candidate model.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml3-agent-parity.json"
+      ],
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_candidate_onnx_model",
+        "missing_candidate_onnx_metadata",
+        "missing_ml1_model_contract",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml3-agent-parity.json"
+      ]
+    },
+    {
+      "order": 7,
+      "requirement_id": "ml4_service_benchmark",
+      "lane": "ML-4",
+      "phase": "04-service-benchmark",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_SERVICE_BENCH",
+      "status": "missing",
+      "action": "Run the live FastAPI ML service benchmark with the production candidate model contract.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml4-api.json"
+      ],
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_API_KEY",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml4-api.json"
+      ]
+    },
+    {
+      "order": 8,
+      "requirement_id": "ml5_tamandua_replay",
+      "lane": "ML-5",
+      "phase": "05-platform-replay",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_PIPELINE_REPLAY",
+      "status": "missing",
+      "action": "Run the full Tamandua replay benchmark with ML-1, ML-3, and ML-4 evidence linked.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-pipeline.json"
+      ],
+      "blockers": [
+        "wave2_ml2_ml3_readiness_blocked",
+        "wave2_ml4_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_ml3_agent_parity_report",
+        "missing_ml4_service_report",
+        "missing_ml5_replay_outcomes",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml5-pipeline.json"
+      ]
+    },
+    {
+      "order": 9,
+      "requirement_id": "ml6_cross_time_holdout",
+      "lane": "ML-6",
+      "phase": "06-cross-time-holdout",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_HOLDOUT",
+      "status": "missing",
+      "action": "Run the cross-time holdout benchmark against the governed holdout window.",
+      "evidence_refs": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout.json"
+      ],
+      "blockers": [
+        "wave3_ml5_readiness_blocked",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
+        "missing_ml6_holdout_prediction_outcomes",
+        "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout.json"
+      ]
+    }
+  ],
+  "next_operator_action": "Continue the guarded ML execution queue in dependency order: Wave 1 acquisition, sanitized manifest publication, ML-1, ML-2/ML-3, ML-4, ML-5, then ML-6."
+}

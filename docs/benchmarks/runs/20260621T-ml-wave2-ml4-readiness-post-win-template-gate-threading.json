@@ -1,0 +1,276 @@
+{
+  "api_version": "tamandua.io/ml-wave2-ml4-readiness-probe/v1",
+  "kind": "MLWave2ML4ReadinessProbe",
+  "metadata": {
+    "report_id": "20260621T_ml_wave2_ml4_readiness_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T06:06:30.848735+00:00",
+    "created_by": "tamandua-ml-wave2-ml4-readiness-probe",
+    "claim_boundary": "No-execution ML-4 readiness probe only. Does not contact the FastAPI service, run benchmark requests, train models, run inference, or publish manifests."
+  },
+  "configuration": {
+    "status_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+    "wave2_ml1_readiness_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "model_contract": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+    "model_card": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+    "launcher": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1",
+    "base_url": "http://127.0.0.1:8000"
+  },
+  "source": {
+    "execution_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+    "execution_status_validation": "jsonschema+built-in",
+    "wave2_ml1_readiness": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
+    "wave2_ml1_readiness_validation": "failed",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "ml1_report_validation": "missing",
+    "model_contract": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
+    "ml1_model_contract_validation": "missing",
+    "model_card": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md",
+    "source_status_summary": {
+      "goal_complete": false,
+      "completion_state": "partial_evidence",
+      "goal_missing_requirements": 9,
+      "goal_required_evidence_total": 16,
+      "goal_present_required_evidence": 4,
+      "goal_usable_required_evidence": 1,
+      "goal_missing_required_evidence": 12,
+      "goal_unusable_present_required_evidence": 3,
+      "next_unproven_requirement_id": "wave1_governed_acquisition",
+      "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+      "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "missing_requirement_ids": [
+        "wave1_governed_acquisition",
+        "wave1_sanitized_manifest",
+        "ml1_model_quality",
+        "ml1_model_contract_and_card",
+        "ml2_pytorch_onnx_parity",
+        "ml3_agent_onnx_parity",
+        "ml4_service_benchmark",
+        "ml5_tamandua_replay",
+        "ml6_cross_time_holdout"
+      ],
+      "evidence_status_summary": {
+        "total_required_evidence": 16,
+        "present_required_evidence": 4,
+        "usable_required_evidence": 1,
+        "missing_required_evidence": 12,
+        "unusable_present_required_evidence": 3,
+        "by_status": {
+          "blocked_artifact": 3,
+          "missing": 12,
+          "usable": 1
+        }
+      },
+      "next_unproven_requirement": {
+        "id": "wave1_governed_acquisition",
+        "phase": "01-wave1-manifest-publication",
+        "phase_state": "ready_validation_only",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+        "pending_targets": [
+          "manifest_publish_receipt_incomplete",
+          "missing_canonical_dataset_manifest"
+        ],
+        "required_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ],
+        "missing_or_unusable_evidence": [
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+        ]
+      },
+      "wave2_ml1_ready_for_candidate": false,
+      "wave2_ml1_lab_guard_proof_mismatch_count": 0,
+      "wave2_ml1_ml_lab_standby_guards_unset": true,
+      "ml1_benchmark_report_present": false,
+      "ml1_model_contract_present": false,
+      "ml1_model_contract_valid": false,
+      "ml1_model_contract_quality_gate_status": "",
+      "ml1_model_contract_quality_gate_passed": false,
+      "ml1_model_card_present": false,
+      "ml1_model_card_nonempty": false,
+      "ml1_model_card_references_contract": false,
+      "ml1_model_card_readiness": "",
+      "ml1_model_card_readiness_production_candidate": false,
+      "api_key_present": false,
+      "base_url": "http://127.0.0.1:8000",
+      "base_url_valid_http": true,
+      "base_url_no_credentials": true,
+      "base_url_origin_only": true,
+      "base_url_not_placeholder": true,
+      "benchmark_endpoint_count": 4,
+      "benchmark_endpoints": [
+        "GET /health",
+        "GET /ready",
+        "POST /predict",
+        "POST /predict/batch"
+      ],
+      "ml4_launcher_exists": true,
+      "required_input_count": 1,
+      "required_inputs_present": 1,
+      "blocker_count": 6,
+      "blockers": [
+        "wave2_ml1_readiness_valid",
+        "wave2_ml1_readiness_blocked",
+        "missing_ml1_benchmark_report",
+        "missing_ml1_model_contract",
+        "missing_ml1_model_card",
+        "missing_env:TAMANDUA_ML_API_KEY"
+      ]
+    }
+  },
+  "ready_for_ml4_service_benchmark": false,
+  "blockers": [
+    "wave2_ml1_readiness_valid",
+    "wave2_ml1_readiness_blocked",
+    "missing_ml1_benchmark_report",
+    "missing_ml1_model_contract",
+    "missing_ml1_model_card",
+    "missing_env:TAMANDUA_ML_API_KEY"
+  ],
+  "checks": [
+    {
+      "name": "execution_status_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json (jsonschema+built-in)"
+    },
+    {
+      "name": "wave2_ml1_readiness_valid",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.configuration.ml_execution_master_handoff_ref: must reference canonical master handoff"
+    },
+    {
+      "name": "wave2_ml1_ready_for_candidate",
+      "passed": false,
+      "detail": "['manifest_publish_receipt_incomplete', 'missing_canonical_dataset_manifest']"
+    },
+    {
+      "name": "wave2_ml1_lab_guard_proof_clean",
+      "passed": true,
+      "detail": "ml_execution_master_handoff_lab_guard_proof_mismatch_count=0"
+    },
+    {
+      "name": "wave2_ml1_ml_lab_standby_guards_unset",
+      "passed": true,
+      "detail": "ml_execution_master_handoff_ml_lab_standby_guards_unset=True"
+    },
+    {
+      "name": "ml1_benchmark_report_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_lane_is_ml1",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_dataset_candidate",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_quality_gate_passed",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_report_has_malware_goodware_samples",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
+    },
+    {
+      "name": "ml1_model_contract_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_contract_valid",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_contract_quality_gate_passed",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_card_present",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+    },
+    {
+      "name": "ml1_model_card_nonempty",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+    },
+    {
+      "name": "ml1_model_card_references_contract",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json"
+    },
+    {
+      "name": "ml1_model_card_readiness_production_candidate",
+      "passed": false,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
+    },
+    {
+      "name": "api_key_present",
+      "passed": false,
+      "detail": "missing_or_placeholder"
+    },
+    {
+      "name": "base_url_valid_http",
+      "passed": true,
+      "detail": "http://127.0.0.1:8000"
+    },
+    {
+      "name": "base_url_no_credentials",
+      "passed": true,
+      "detail": "http://127.0.0.1:8000"
+    },
+    {
+      "name": "base_url_origin_only",
+      "passed": true,
+      "detail": "http://127.0.0.1:8000"
+    },
+    {
+      "name": "base_url_not_placeholder",
+      "passed": true,
+      "detail": "http://127.0.0.1:8000"
+    },
+    {
+      "name": "ml4_launcher_exists",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1"
+    },
+    {
+      "name": "required_input_exists:apps/tamandua_ml/scripts/ml4_api_benchmark.py",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\apps\\tamandua_ml\\scripts\\ml4_api_benchmark.py"
+    }
+  ],
+  "operator_sequence": [
+    {
+      "step": 1,
+      "mode": "validation_only",
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1'",
+      "claim_boundary": "Validates ML-4 prerequisites and prints service benchmark command without contacting the service."
+    },
+    {
+      "step": 2,
+      "mode": "execute",
+      "guard_set_command": "$env:TAMANDUA_ALLOW_ML_SERVICE_BENCH = '1'",
+      "required_env": {
+        "TAMANDUA_ML_API_KEY": "<ml-service-api-key>",
+        "TAMANDUA_ALLOW_ML_SERVICE_BENCH": "1"
+      },
+      "optional_env": {
+        "TAMANDUA_ML_BASE_URL": "http://127.0.0.1:8000"
+      },
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml4_service_launcher.ps1' -Execute",
+      "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_SERVICE_BENCH -ErrorAction SilentlyContinue",
+      "claim_boundary": "Runs live FastAPI ML service benchmark against the candidate model service."
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "api_version": "tamandua.io/ml-wave2-ml2-ml3-operator-go-no-go-summary/v1",
+  "kind": "MLWave2ML2ML3OperatorGoNoGoSummary",
+  "metadata": {
+    "report_id": "20260621T_ml_wave2_ml2_ml3_readiness_post_win_template_gate_threading_go_no_go",
+    "generated_at": "2026-06-21T06:07:45.518990+00:00",
+    "created_by": "tamandua-ml-wave2-ml2-ml3-operator-go-no-go-summary",
+    "claim_boundary": "No-execution ML-2/ML-3 operator go/no-go summary only. It consolidates existing parity readiness evidence and does not set guards, train models, export ONNX, run parity, run cargo, run inference, or contact live services."
+  },
+  "source": {
+    "wave1_acceptance_checklist": "docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
+    "wave1_acceptance_checklist_validation": "jsonschema+built-in",
+    "wave2_ml2_ml3_readiness": "docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json",
+    "wave2_ml2_ml3_readiness_validation": "jsonschema+built-in",
+    "ml3_agent_smoke_report": "docs\\benchmarks\\runs\\20260621T-ml3-agent-parity-with-win-template-local-inference.json",
+    "ml3_agent_smoke_report_validation": "jsonschema+built-in"
+  },
+  "source_artifact_hashes": {
+    "wave1_acceptance_checklist": {
+      "path": "docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
+      "sha256": "cb62a73acdcc4e04c219828e221b58c2ef570f2df116e3f7eeb3cac3f5c3c63f"
+    },
+    "wave2_ml2_ml3_readiness": {
+      "path": "docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json",
+      "sha256": "2bc8e4860e987a3d23bc12b800f35f08bf57adf7d08330ac6f13370aef6d14d3"
+    },
+    "ml3_agent_smoke_report": {
+      "path": "docs\\benchmarks\\runs\\20260621T-ml3-agent-parity-with-win-template-local-inference.json",
+      "sha256": "27da32bcdf1fa18e2953faaf654299b8828020ee674993f287409ed35b53cc8b"
+    }
+  },
+  "operator_decision": {
+    "ready_for_ml2_ml3_parity_go_no_go": false,
+    "decision": "no_go",
+    "validation_command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1'",
+    "execute_command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1' -Execute",
+    "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+    "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
+    "onnx_model": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
+    "data_root": "D:\\tamandua_ml_lab",
+    "authorization_inputs_sha256": "a11fc1e9f7901e15d558e572c03b065a48dc3ef0125b9c7bb2861657001821e8",
+    "no_execution_claim_boundary": "This summary is not ML-2/ML-3 execution evidence. ONNX parity and agent fixture checks start only after the isolated lab sets TAMANDUA_ALLOW_ML_PARITY=1 and runs the guarded parity launcher with -Execute."
+  },
+  "agent_smoke_context": {
+    "present": true,
+    "validation": "jsonschema+built-in",
+    "path": "docs\\benchmarks\\runs\\20260621T-ml3-agent-parity-with-win-template-local-inference.json",
+    "lane": "ML-3",
+    "model_version": "ml-smoke-fixture-v1",
+    "dataset_id": "ml-smoke-fixture-v1-ml3-agent-parity-fixture",
+    "sample_count": 6,
+    "verdict_agreement": 1.0,
+    "confidence_delta_p95": 2.7954578e-05,
+    "quality_gate_status": "pass",
+    "smoke_agent_side_evidence_present": true,
+    "smoke_agent_side_evidence_valid": true,
+    "smoke_agent_side_evidence_quality_gate_passed": true,
+    "smoke_agent_side_evidence_win_template_attached": true,
+    "smoke_agent_side_evidence_unblocks_production": false,
+    "win_template_local_inference_status": "completed",
+    "win_template_false_positive_candidate_count": 1,
+    "win_template_false_positive_candidate_sample_ids": [
+      "win_template_seeded_high_entropy_control"
+    ],
+    "win_template_production_gate_impact": "no_go_for_detection_claims",
+    "claim_boundary": "ML-3 smoke agent-side evidence with WIN-TEMPLATE local checkpoint fixture inference. This proves Rust ONNX parity only against the frozen synthetic fixture and records local checkpoint behavior on non-malware synthetic WIN-TEMPLATE fixtures; it does not satisfy the canonical ml-prod-candidate-v1 ML-3 gate or prove malware detection.",
+    "production_boundary_reason": "Smoke/WIN-TEMPLATE ML-3 evidence proves the agent ONNX path only on a frozen synthetic fixture; it cannot satisfy the canonical ml-prod-candidate-v1 ML-3 gate."
+  },
+  "source_status_summary": {
+    "ready_for_ml2_ml3_parity_go_no_go": false,
+    "check_count": 12,
+    "passed_checks": 10,
+    "failed_checks": 2,
+    "ready_for_ml2_ml3_parity": false,
+    "wave2_ml1_ready_for_candidate": false,
+    "ml1_benchmark_report_present": false,
+    "candidate_onnx_model_present": false,
+    "candidate_onnx_model_nonempty": false,
+    "rustc_version": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+    "rustc_minimum_version": "1.88.0",
+    "rustc_present_for_agent_onnx_parity": true,
+    "rustc_meets_minimum_for_agent_onnx_parity": true,
+    "ml2_ml3_launcher_exists": true,
+    "required_inputs_present": 5,
+    "required_input_count": 5,
+    "data_root_outside_repo": true,
+    "validation_command_no_execute": true,
+    "execute_command_has_execute": true,
+    "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
+    "guard_set_command": "$env:TAMANDUA_ALLOW_ML_PARITY = '1'",
+    "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue",
+    "operator_guard_commands_preserved": true,
+    "operator_sequence_steps": 2,
+    "blocker_count": 6,
+    "blockers": [
+      "wave2_ml1_readiness_valid",
+      "wave2_ml1_readiness_blocked",
+      "missing_ml1_benchmark_report",
+      "missing_candidate_onnx_model",
+      "missing_candidate_onnx_metadata",
+      "missing_ml1_model_contract"
+    ],
+    "agent_smoke_evidence_present": true,
+    "agent_smoke_evidence_valid": true,
+    "agent_smoke_evidence_quality_gate_passed": true,
+    "agent_smoke_evidence_win_template_attached": true,
+    "agent_smoke_evidence_unblocks_production": false,
+    "goal_complete": false,
+    "completion_state": "partial_evidence",
+    "goal_missing_requirements": 9,
+    "goal_required_evidence_total": 16,
+    "goal_present_required_evidence": 5,
+    "goal_usable_required_evidence": 1,
+    "goal_missing_required_evidence": 11,
+    "goal_unusable_present_required_evidence": 4,
+    "next_unproven_requirement_id": "wave1_governed_acquisition",
+    "next_unproven_requirement_phase": "01-wave1-manifest-publication",
+    "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+    "evidence_status_summary": {
+      "total_required_evidence": 16,
+      "present_required_evidence": 5,
+      "usable_required_evidence": 1,
+      "missing_required_evidence": 11,
+      "unusable_present_required_evidence": 4,
+      "by_status": {
+        "blocked_artifact": 3,
+        "invalid_content": 1,
+        "missing": 11,
+        "usable": 1
+      }
+    },
+    "next_unproven_requirement": {
+      "id": "wave1_governed_acquisition",
+      "phase": "01-wave1-manifest-publication",
+      "phase_state": "ready_validation_only",
+      "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "pending_targets": [
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest"
+      ],
+      "required_evidence": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ],
+      "missing_or_unusable_evidence": [
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+        "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
+      ]
+    }
+  },
+  "operator_sequence": [
+    {
+      "step": 1,
+      "mode": "validation_only",
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1'",
+      "required_env": {},
+      "claim_boundary": "Validation-only; does not set guards or run ONNX/agent parity checks."
+    },
+    {
+      "step": 2,
+      "mode": "guarded_execute",
+      "guard_set_command": "$env:TAMANDUA_ALLOW_ML_PARITY = '1'",
+      "command": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1' -Execute",
+      "required_env": {
+        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ALLOW_ML_PARITY": "1",
+        "ORT_DYLIB_PATH": "C:\\Python310\\lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll"
+      },
+      "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue",
+      "claim_boundary": "Guarded ML-2/ML-3 ONNX parity and agent fixture checks in the isolated lab only."
+    }
+  ],
+  "checks": [
+    {
+      "name": "wave1_acceptance_checklist_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json (jsonschema+built-in)"
+    },
+    {
+      "name": "wave2_ml2_ml3_readiness_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json (jsonschema+built-in)"
+    },
+    {
+      "name": "ml2_ml3_readiness_green",
+      "passed": false,
+      "detail": "{\"blockers\": [\"wave2_ml1_readiness_valid\", \"wave2_ml1_readiness_blocked\", \"missing_ml1_benchmark_report\", \"missing_candidate_onnx_model\", \"missing_candidate_onnx_metadata\", \"missing_ml1_model_contract\"], \"ready_for_ml2_ml3_parity\": false}"
+    },
+    {
+      "name": "ml1_candidate_artifacts_ready",
+      "passed": false,
+      "detail": "{\"candidate_onnx_model_nonempty\": false, \"candidate_onnx_model_present\": false, \"ml1_benchmark_report_present\": false, \"rustc_meets_minimum_for_agent_onnx_parity\": true, \"rustc_minimum_version\": \"1.88.0\", \"rustc_present_for_agent_onnx_parity\": true, \"rustc_version\": \"rustc 1.96.0 (ac68faa20 2026-05-25)\"}"
+    },
+    {
+      "name": "agent_onnx_toolchain_ready",
+      "passed": true,
+      "detail": "{\"rustc_meets_minimum_for_agent_onnx_parity\": true, \"rustc_minimum_version\": \"1.88.0\", \"rustc_present_for_agent_onnx_parity\": true, \"rustc_version\": \"rustc 1.96.0 (ac68faa20 2026-05-25)\"}"
+    },
+    {
+      "name": "agent_parity_inputs_ready",
+      "passed": true,
+      "detail": "{\"ml2_ml3_launcher_exists\": true, \"required_input_count\": 5, \"required_inputs_present\": 5}"
+    },
+    {
+      "name": "parity_lab_environment_ready",
+      "passed": true,
+      "detail": "{\"data_root_outside_repo\": true, \"wave2_ml1_lab_guard_proof_mismatch_count\": 0, \"wave2_ml1_ml_lab_standby_guards_unset\": true}"
+    },
+    {
+      "name": "execute_command_guarded",
+      "passed": true,
+      "detail": "{\"command\": \"& 'D:\\\\treant\\\\tamandua\\\\docs\\\\benchmarks\\\\runs\\\\20260604T-ml-execution-plan.handoff\\\\wave_2_ml2_ml3_parity_launcher.ps1' -Execute\", \"required_env\": {\"ORT_DYLIB_PATH\": \"C:\\\\Python310\\\\lib\\\\site-packages\\\\onnxruntime\\\\capi\\\\onnxruntime.dll\", \"TAMANDUA_ALLOW_ML_PARITY\": \"1\", \"TAMANDUA_ML_DATA_ROOT\": \"D:\\\\tamandua_ml_lab\"}}"
+    },
+    {
+      "name": "validation_command_no_execute",
+      "passed": true,
+      "detail": "& 'D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1'"
+    },
+    {
+      "name": "operator_sequence_ready",
+      "passed": true,
+      "detail": "[{\"claim_boundary\": \"Validation-only; does not set guards or run ONNX/agent parity checks.\", \"command\": \"& 'D:\\\\treant\\\\tamandua\\\\docs\\\\benchmarks\\\\runs\\\\20260604T-ml-execution-plan.handoff\\\\wave_2_ml2_ml3_parity_launcher.ps1'\", \"mode\": \"validation_only\", \"required_env\": {}, \"step\": 1}, {\"claim_boundary\": \"Guarded ML-2/ML-3 ONNX parity and agent fixture checks in the isolated lab only.\", \"command\": \"& 'D:\\\\treant\\\\tamandua\\\\docs\\\\benchmarks\\\\runs\\\\20260604T-ml-execution-plan.handoff\\\\wave_2_ml2_ml3_parity_launcher.ps1' -Execute\", \"guard_cleanup_command\": \"Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue\", \"guard_set_command\": \"$env:TAMANDUA_ALLOW_ML_PARITY = '1'\", \"mode\": \"guarded_execute\", \"required_env\": {\"ORT_DYLIB_PATH\": \"C:\\\\Python310\\\\lib\\\\site-packages\\\\onnxruntime\\\\capi\\\\onnxruntime.dll\", \"TAMANDUA_ALLOW_ML_PARITY\": \"1\", \"TAMANDUA_ML_DATA_ROOT\": \"D:\\\\tamandua_ml_lab\"}, \"step\": 2}]"
+    },
+    {
+      "name": "operator_guard_commands_preserved",
+      "passed": true,
+      "detail": "{\"operator_guard_cleanup_command\": \"Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue\", \"operator_guard_set_command\": \"$env:TAMANDUA_ALLOW_ML_PARITY = '1'\", \"operator_required_env\": {\"ORT_DYLIB_PATH\": \"C:\\\\Python310\\\\lib\\\\site-packages\\\\onnxruntime\\\\capi\\\\onnxruntime.dll\", \"TAMANDUA_ALLOW_ML_PARITY\": \"1\", \"TAMANDUA_ML_DATA_ROOT\": \"D:\\\\tamandua_ml_lab\"}, \"readiness_execute_guard_cleanup_command\": \"Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue\", \"readiness_execute_guard_set_command\": \"$env:TAMANDUA_ALLOW_ML_PARITY = '1'\", \"readiness_execute_required_env\": {\"ORT_DYLIB_PATH\": \"C:\\\\Python310\\\\lib\\\\site-packages\\\\onnxruntime\\\\capi\\\\onnxruntime.dll\", \"TAMANDUA_ALLOW_ML_PARITY\": \"1\", \"TAMANDUA_ML_DATA_ROOT\": \"D:\\\\tamandua_ml_lab\"}}"
+    },
+    {
+      "name": "agent_smoke_evidence_context_valid",
+      "passed": true,
+      "detail": "{\"claim_boundary\": \"ML-3 smoke agent-side evidence with WIN-TEMPLATE local checkpoint fixture inference. This proves Rust ONNX parity only against the frozen synthetic fixture and records local checkpoint behavior on non-malware synthetic WIN-TEMPLATE fixtures; it does not satisfy the canonical ml-prod-candidate-v1 ML-3 gate or prove malware detection.\", \"confidence_delta_p95\": 2.7954578e-05, \"dataset_id\": \"ml-smoke-fixture-v1-ml3-agent-parity-fixture\", \"lane\": \"ML-3\", \"model_version\": \"ml-smoke-fixture-v1\", \"path\": \"docs\\\\benchmarks\\\\runs\\\\20260621T-ml3-agent-parity-with-win-template-local-inference.json\", \"present\": true, \"production_boundary_reason\": \"Smoke/WIN-TEMPLATE ML-3 evidence proves the agent ONNX path only on a frozen synthetic fixture; it cannot satisfy the canonical ml-prod-candidate-v1 ML-3 gate.\", \"quality_gate_status\": \"pass\", \"sample_count\": 6, \"smoke_agent_side_evidence_present\": true, \"smoke_agent_side_evidence_quality_gate_passed\": true, \"smoke_agent_side_evidence_unblocks_production\": false, \"smoke_agent_side_evidence_valid\": true, \"smoke_agent_side_evidence_win_template_attached\": true, \"validation\": \"jsonschema+built-in\", \"verdict_agreement\": 1.0, \"win_template_false_positive_candidate_count\": 1, \"win_template_false_positive_candidate_sample_ids\": [\"win_template_seeded_high_entropy_control\"], \"win_template_local_inference_status\": \"completed\", \"win_template_production_gate_impact\": \"no_go_for_detection_claims\"}"
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "api_version": "tamandua.io/ml-benchmark-unblock-validation-status-consistency/v1",
+  "kind": "MLBenchmarkUnblockValidationStatusConsistency",
+  "metadata": {
+    "report_id": "20260621T_ml_benchmark_unblock_validation_status_consistency_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T06:08:57.529364+00:00",
+    "created_by": "tamandua-ml-benchmark-unblock-validation-status-consistency",
+    "claim_boundary": "No-execution ML benchmark unblock validation status consistency probe only. Does not run launchers, commands, acquisition, training, inference, publication, benchmarks, or live services."
+  },
+  "consistent": true,
+  "blockers": [],
+  "source_status_summary": {
+    "benchmark_unblock_queue_validation": "jsonschema+built-in",
+    "benchmark_unblock_validation_status_validation": "jsonschema+built-in",
+    "benchmark_unblock_handoff_consistency_validation": "jsonschema+built-in",
+    "queue_validated": true,
+    "status_validated": true,
+    "handoff_consistency_validated": true,
+    "status_source_matches_queue": true,
+    "status_source_matches_handoff_consistency": true,
+    "all_queue_items_have_status": true,
+    "no_stale_status_items": true,
+    "status_fields_match_queue": true,
+    "status_summary_matches_items": true,
+    "upstream_summary_matches": true,
+    "goal_snapshot_matches_sources": true,
+    "status_preserves_handoff_coverage": true,
+    "status_preserves_validation_command_proof": true,
+    "status_preserves_contract_packet_coverage": true,
+    "check_count": 14,
+    "passed_checks": 14,
+    "failed_checks": 0,
+    "blocker_count": 0,
+    "queue_items": 40,
+    "status_items": 40,
+    "missing_status_items": 0,
+    "stale_status_items": 0,
+    "field_mismatches": 0,
+    "summary_mismatches": 0,
+    "upstream_ready_validation_only": 1,
+    "upstream_blocked": 5,
+    "contract_packets_all_validated": true,
+    "contract_packets_validated": 3,
+    "next_operator_publication_decision": "hold_do_not_push",
+    "ml2_ml3_agent_smoke_unblocks_production": false,
+    "missing_handoffs": 0,
+    "stale_handoffs": 0,
+    "pending_by_category": {
+      "dependency": 7,
+      "artifact": 22,
+      "env": 2,
+      "other": 9
+    },
+    "resolved_by_category": {
+      "dependency": 0,
+      "artifact": 0,
+      "env": 0,
+      "other": 0
+    },
+    "goal_complete": false,
+    "completion_state": "partial_evidence",
+    "goal_usable_required_evidence": 1,
+    "goal_required_evidence_total": 16,
+    "next_unproven_requirement_id": "wave1_governed_acquisition",
+    "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+    "consistent": true
+  },
+  "configuration": {
+    "benchmark_unblock_queue": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json",
+    "benchmark_unblock_validation_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json",
+    "benchmark_unblock_handoff_consistency": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json"
+  },
+  "summary": {
+    "queue_items": 40,
+    "status_items": 40,
+    "missing_status_items": 0,
+    "stale_status_items": 0,
+    "field_mismatches": 0,
+    "summary_mismatches": 0,
+    "upstream_ready_validation_only": 1,
+    "upstream_blocked": 5,
+    "contract_packets_all_validated": true,
+    "contract_packets_validated": 3,
+    "next_operator_publication_decision": "hold_do_not_push",
+    "ml2_ml3_agent_smoke_unblocks_production": false,
+    "missing_handoffs": 0,
+    "stale_handoffs": 0,
+    "pending_by_category": {
+      "dependency": 7,
+      "artifact": 22,
+      "env": 2,
+      "other": 9
+    },
+    "resolved_by_category": {
+      "dependency": 0,
+      "artifact": 0,
+      "env": 0,
+      "other": 0
+    },
+    "goal_complete": false,
+    "completion_state": "partial_evidence",
+    "goal_usable_required_evidence": 1,
+    "goal_required_evidence_total": 16,
+    "next_unproven_requirement_id": "wave1_governed_acquisition",
+    "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
+  },
+  "checks": [
+    {
+      "name": "benchmark_unblock_queue_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json (jsonschema+built-in)"
+    },
+    {
+      "name": "benchmark_unblock_validation_status_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json (jsonschema+built-in)"
+    },
+    {
+      "name": "benchmark_unblock_handoff_consistency_valid",
+      "passed": true,
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json (jsonschema+built-in)"
+    },
+    {
+      "name": "status_source_matches_queue",
+      "passed": true,
+      "detail": "status=docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json expected=D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json"
+    },
+    {
+      "name": "status_source_matches_handoff_consistency",
+      "passed": true,
+      "detail": "status=docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json expected=D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json"
+    },
+    {
+      "name": "all_queue_items_have_status",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no_stale_status_items",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "status_fields_match_queue",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "status_summary_matches_items",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "upstream_summary_matches",
+      "passed": true,
+      "detail": "upstream_ready_validation_only=[1, 1, 1, 1]; upstream_blocked=[5, 5, 5, 5]"
+    },
+    {
+      "name": "goal_snapshot_matches_sources",
+      "passed": true,
+      "detail": "{\"handoff_consistency\": {\"completion_state\": \"partial_evidence\", \"goal_complete\": false, \"goal_required_evidence_total\": 16, \"goal_usable_required_evidence\": 1, \"next_unproven_execute_guard_env\": \"TAMANDUA_ALLOW_ML_REAL_ACQUISITION\", \"next_unproven_requirement_id\": \"wave1_governed_acquisition\"}, \"queue\": {\"completion_state\": \"partial_evidence\", \"goal_complete\": false, \"goal_required_evidence_total\": 16, \"goal_usable_required_evidence\": 1, \"next_unproven_execute_guard_env\": \"TAMANDUA_ALLOW_ML_REAL_ACQUISITION\", \"next_unproven_requirement_id\": \"wave1_governed_acquisition\"}, \"status\": {\"completion_state\": \"partial_evidence\", \"goal_complete\": false, \"goal_required_evidence_total\": 16, \"goal_usable_required_evidence\": 1, \"next_unproven_execute_guard_env\": \"TAMANDUA_ALLOW_ML_REAL_ACQUISITION\", \"next_unproven_requirement_id\": \"wave1_governed_acquisition\"}}"
+    },
+    {
+      "name": "status_preserves_handoff_coverage",
+      "passed": true,
+      "detail": "{\"handoff_consistency\": true, \"missing_handoffs\": 0, \"stale_handoffs\": 0}"
+    },
+    {
+      "name": "status_preserves_validation_command_proof",
+      "passed": true,
+      "detail": "{\"handoff_consistency\": true, \"status\": true}"
+    },
+    {
+      "name": "status_preserves_contract_packet_coverage",
+      "passed": true,
+      "detail": "{\"contract_packets_all_validated\": [true, true], \"contract_packets_validated\": [3, 3], \"ml2_ml3_agent_smoke_unblocks_production\": [false, false], \"next_operator_publication_decision\": [\"hold_do_not_push\", \"hold_do_not_push\"]}"
+    }
+  ]
+}

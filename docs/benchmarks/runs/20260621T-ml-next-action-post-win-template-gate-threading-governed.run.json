@@ -1,0 +1,81 @@
+{
+  "api_version": "tamandua.io/ml-next-action-run/v1",
+  "kind": "MLNextActionRun",
+  "status_ref": "docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
+  "mode": "validation_only",
+  "action": {
+    "priority": 1,
+    "action_type": "launch_package",
+    "package_id": "ml_data_governed_acquisition",
+    "wave": 1,
+    "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+    "required_env": []
+  },
+  "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1",
+  "returncode": 0,
+  "stdout": "Validation-only mode. Real acquisition was not executed.\nGuard set command for the isolated lab shell:\n$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'\nVX archive download guard must remain unset for Wave 1 metadata-only VX inventory.\nGuard cleanup command after the run:\nRemove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue\nCommand that would run after -Execute with the guard set:\npython apps\\tamandua_ml\\scripts\\download_production_dataset.py --output $env:TAMANDUA_ML_DATA_ROOT\\production --samples-per-class 10000 --skip-vt-validation --vx-inventory docs\\benchmarks\\runs\\ml-vx-inthewild-inventory.json --resume --yes\n",
+  "stderr": "",
+  "env_snapshot": {
+    "status_required_env": [
+      {
+        "name": "TAMANDUA_MALWAREBAZAAR_AUTH_KEY",
+        "present": true,
+        "placeholder": false,
+        "value_redacted": "present"
+      },
+      {
+        "name": "TAMANDUA_ML_API_KEY",
+        "present": false,
+        "placeholder": false,
+        "value_redacted": "missing_or_placeholder"
+      },
+      {
+        "name": "TAMANDUA_ML_DATA_ROOT",
+        "present": true,
+        "placeholder": false,
+        "value_redacted": "present",
+        "outside_repo": true
+      },
+      {
+        "name": "TAMANDUA_ML_TRAINING_CUTOFF",
+        "present": false,
+        "placeholder": false,
+        "value_redacted": "missing_or_placeholder"
+      }
+    ],
+    "execute_guard_env": {
+      "name": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+      "present": false,
+      "value_redacted": "missing_or_placeholder"
+    }
+  },
+  "platform_alignment": {
+    "readiness_ref": "docs\\benchmarks\\runs\\20260621T-ml-platform-readiness-post-win-template-gate-threading.json",
+    "checked": true,
+    "aligned": true,
+    "next_requirement_id": "wave1_governed_acquisition",
+    "expected_package_id": "ml_data_governed_acquisition",
+    "selected_package_id": "ml_data_governed_acquisition",
+    "selected_base_package_id": "ml_data_governed_acquisition",
+    "next_unblock_action_order": 1,
+    "next_unblock_action": "Run the guarded Wave 1 acquisition packet in the isolated lab, then publish the validated acquisition transcript and receipt."
+  },
+  "safety_assertions": {
+    "command_validation_only": true,
+    "execute_guard_absent": true,
+    "selected_action_only": true,
+    "no_success_stderr": true,
+    "no_real_operation_evidence": true,
+    "guarded_command_printed": true,
+    "no_real_acquisition_evidence": true,
+    "guarded_would_run_command_printed": true,
+    "data_root_outside_repo": true
+  },
+  "validation_scope": {
+    "scope_type": "selected_action_only",
+    "selected_package_id": "ml_data_governed_acquisition",
+    "selected_wave": 1,
+    "full_platform_sweep": false
+  },
+  "claim_boundary": "Next-action runner evidence only. Validation-only mode does not download malware, train models, run inference, or contact live services. This report covers only the selected next action, not the full ML platform validation sweep."
+}
