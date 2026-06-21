@@ -36,8 +36,8 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_ROLLUP = DEFAULT_RUNS / "20260621T-ml-benchmark-lane-rollup-post-onnx-runtime.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-onnx-runtime.json"
+DEFAULT_ROLLUP = DEFAULT_RUNS / "20260621T-ml-benchmark-lane-rollup-post-win-template-gate-threading.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 NON_GOAL_EVIDENCE_STATUSES = {
     "missing",
@@ -550,11 +550,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollup", type=Path, default=DEFAULT_ROLLUP)
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json")
     parser.add_argument(
         "--markdown-output",
         type=Path,
-        default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.md",
+        default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.md",
     )
     parser.add_argument("--report-id", default="20260621T_ml_benchmark_critical_path_post_onnx_runtime")
     return parser.parse_args()

@@ -119,8 +119,8 @@ def test_build_bundle_writes_one_handoff_per_critical_step(tmp_path: Path, monke
     )
     assert command.index("ml_benchmark_lane_rollup.py") < command.index("ml_benchmark_critical_path.py")
     assert command.count("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }") == 2
-    assert "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json" in command
-    assert "20260621T-ml-benchmark-lane-rollup-post-onnx-runtime.json" in command
+    assert "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json" in command
+    assert "20260621T-ml-benchmark-lane-rollup-post-win-template-gate-threading.json" in command
     assert "contract-packets" not in command
 
 
@@ -164,8 +164,8 @@ def test_toolchain_critical_step_has_concrete_rustc_validation(tmp_path: Path, m
     assert "ml_wave2_ml2_ml3_readiness_probe.py" in item["validation_command"]
     assert "ml_benchmark_lane_rollup.py" in item["validation_command"]
     assert "ml_benchmark_critical_path.py" in item["validation_command"]
-    assert "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json" in item["validation_command"]
-    assert "20260621T-ml-benchmark-lane-rollup-post-onnx-runtime.json" in item["validation_command"]
+    assert "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json" in item["validation_command"]
+    assert "20260621T-ml-benchmark-lane-rollup-post-win-template-gate-threading.json" in item["validation_command"]
     assert "contract-packets" not in item["validation_command"]
     assert "rustc_meets_minimum_for_agent_onnx_parity" in item["expected_evidence"]
     assert "-Execute" not in item["validation_command"]

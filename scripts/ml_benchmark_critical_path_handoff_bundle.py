@@ -34,13 +34,13 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
-DEFAULT_OUTPUT_DIR = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.handoff"
-DEFAULT_MANIFEST = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
+DEFAULT_OUTPUT_DIR = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.handoff"
+DEFAULT_MANIFEST = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 TOOLCHAIN_TARGETS = {"rustc_below_minimum_for_agent_onnx_parity"}
-LATEST_LANE_ROLLUP = "docs\\benchmarks\\runs\\20260621T-ml-benchmark-lane-rollup-post-onnx-runtime.json"
-LATEST_CRITICAL_PATH = "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
+LATEST_LANE_ROLLUP = "docs\\benchmarks\\runs\\20260621T-ml-benchmark-lane-rollup-post-win-template-gate-threading.json"
+LATEST_CRITICAL_PATH = "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
 
 
 def load_json(path: Path) -> dict[str, Any]:

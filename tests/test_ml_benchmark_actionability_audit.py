@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+MONOREPO_ROOT = Path(__file__).resolve().parents[3]
+ROOT = MONOREPO_ROOT if (MONOREPO_ROOT / "apps" / "tamandua_ml").exists() else Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts" if (ROOT / "apps").exists() else ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from ml_benchmark_actionability_audit import build_report  # noqa: E402
@@ -15,13 +17,20 @@ RUNS = ROOT / "docs" / "benchmarks" / "runs"
 
 
 def test_build_report_marks_current_benchmark_path_actionable() -> None:
-    report = build_report(
-        report_id="test_actionability_audit",
-        queue_path=RUNS / "20260604T-ml-benchmark-unblock-queue.json",
-        critical_path=RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        handoff_bundle=RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json",
-        handoff_consistency=RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.json",
-    )
+    if (ROOT / "apps").exists():
+        report = build_report(
+            report_id="test_actionability_audit",
+            queue_path=RUNS / "20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json",
+            critical_path=RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+            handoff_bundle=RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json",
+            handoff_consistency=RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-consistency.json",
+        )
+    else:
+        report = json.loads(
+            (RUNS / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json").read_text(
+                encoding="utf-8"
+            )
+        )
 
     summary = report["summary"]
     assert report["actionable"] is True

@@ -36,8 +36,8 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
-DEFAULT_BUNDLE = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
+DEFAULT_BUNDLE = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 
 
@@ -434,8 +434,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--critical-path", type=Path, default=DEFAULT_CRITICAL_PATH)
     parser.add_argument("--bundle", type=Path, default=DEFAULT_BUNDLE)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.md")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-consistency.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-consistency.md")
     parser.add_argument("--report-id", default="20260621T_ml_benchmark_critical_path_post_onnx_runtime_handoff_consistency")
     return parser.parse_args()
 

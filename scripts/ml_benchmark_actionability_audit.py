@@ -39,13 +39,13 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
-DEFAULT_HANDOFF_BUNDLE = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
+DEFAULT_HANDOFF_BUNDLE = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
 DEFAULT_HANDOFF_CONSISTENCY = (
-    DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.json"
+    DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-consistency.json"
 )
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.md"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -294,7 +294,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--benchmark-unblock-queue", type=Path, default=DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json")
+    parser.add_argument("--benchmark-unblock-queue", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json")
     parser.add_argument("--critical-path", type=Path, default=DEFAULT_CRITICAL_PATH)
     parser.add_argument("--handoff-bundle", type=Path, default=DEFAULT_HANDOFF_BUNDLE)
     parser.add_argument("--handoff-consistency", type=Path, default=DEFAULT_HANDOFF_CONSISTENCY)
