@@ -3,7 +3,7 @@
   "kind": "MLNextGateAuthorizationPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_gate_authorization_post_win_template_gate_threading_governed",
-    "generated_at": "2026-06-21T06:26:20.873431+00:00",
+    "generated_at": "2026-06-21T06:35:46.797104+00:00",
     "created_by": "tamandua-ml-next-gate-authorization-packet",
     "claim_boundary": "No-execution authorization packet only. It records the next guarded ML gate and does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
@@ -25,7 +25,7 @@
   "source_artifact_hashes": {
     "master_handoff": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
-      "sha256": "91a1d130264d1eb1688cd61cfbceeb19567ff9c1868085cfca2b832b88bac246"
+      "sha256": "9b81e9ab9eea7f21ecef73a65c3582e3e9b22b548904f87d600996d9133cff20"
     },
     "operator_launch_brief": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json",
@@ -41,11 +41,11 @@
     },
     "goal_snapshot": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
-      "sha256": "8d307e8842982198a596d648ba157242577af4b26c974579a30301e8416f9f29"
+      "sha256": "4c58ffe331d65a9617408f1a901bdccf81102fa3254739c483d4368cafa17100"
     },
     "operator_roadmap": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md",
-      "sha256": "cd451a7882912bb28ce3f71f03299613a79aafd6fd308607fae2f77cab056c22"
+      "sha256": "16e37dc2186a1af93fe5a157b0cf101f15f549269210e1ae41af29624ec67c8f"
     },
     "source_decision": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260620T-ml-wave1-source-decision-secret-hardened.json",

@@ -3,7 +3,7 @@
   "kind": "MLNextOperatorPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_operator_post_win_template_gate_threading_packet",
-    "generated_at": "2026-06-21T06:26:20.966160+00:00",
+    "generated_at": "2026-06-21T06:35:46.936651+00:00",
     "created_by": "tamandua-ml-next-operator-packet",
     "claim_boundary": "No-execution operator digest only. It does not set guards, acquire samples, publish manifests, train models, export ONNX, run inference, run benchmarks, push mirrors, or contact live services."
   },

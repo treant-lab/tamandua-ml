@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkCriticalPath",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_critical_path_post_onnx_runtime",
-    "generated_at": "2026-06-21T06:26:19.062297+00:00",
+    "generated_at": "2026-06-21T06:35:44.224867+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path",
     "claim_boundary": "No-execution ML benchmark critical path only. It orders existing blockers without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },

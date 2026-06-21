@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkUnblockValidationStatus",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_validation_status_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T06:26:17.939181+00:00",
+    "generated_at": "2026-06-21T06:35:47.469608+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-validation-status",
     "claim_boundary": "No-execution ML benchmark unblock validation status only. It inspects queue, handoff consistency, expected evidence paths, and env presence without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },

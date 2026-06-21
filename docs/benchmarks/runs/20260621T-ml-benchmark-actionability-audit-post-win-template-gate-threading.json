@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkActionabilityAudit",
   "metadata": {
     "report_id": "20260620T2035Z_ml_benchmark_actionability_audit_contract_packets",
-    "generated_at": "2026-06-21T06:26:20.007625+00:00",
+    "generated_at": "2026-06-21T06:35:45.490887+00:00",
     "created_by": "tamandua-ml-benchmark-actionability-audit",
     "claim_boundary": "No-execution actionability audit only. It verifies validation-only command exposure and does not run launchers, set env vars, execute guards, acquire data, train, infer, benchmark, or contact services."
   },
