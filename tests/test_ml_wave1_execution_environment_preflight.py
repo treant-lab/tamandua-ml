@@ -179,6 +179,8 @@ def test_build_report_marks_pre_authorization_ready(monkeypatch, tmp_path: Path)
     assert report["source_status_summary"]["vx_download_authorized_by_preflight"] is False
     assert report["source_status_summary"]["vx_inventory_metadata_only"] is True
     assert report["source_status_summary"]["vx_samples_allowed_in_training_splits"] is False
+    assert report["source"]["selected_route_input"] == "source_decision"
+    assert report["source"]["selected_route_effective"] == "virusshare_fallback"
     assert report["source_auth"]["selected_route"] == "virusshare_fallback"
     assert report["source_auth"]["env"] == "VIRUSSHARE_API_KEY"
     assert report["source_auth"]["present"] is True
@@ -288,3 +290,43 @@ def test_build_report_blocks_selected_source_without_virusshare_secret(monkeypat
         check["name"]: check["passed"]
         for check in report["checks"]
     }["source_auth_present_for_selected_route"] is False
+
+
+def test_build_report_accepts_governed_malwarebazaar_route_override(monkeypatch, tmp_path: Path) -> None:
+    checklist_path = tmp_path / "20260604T-ml-wave1-pre-execution-checklist.json"
+    checklist_path.write_text("{}", encoding="utf-8")
+    source_decision_path = tmp_path / "20260620T-ml-wave1-source-decision-secret-hardened.json"
+    source_decision_path.write_text("{}", encoding="utf-8")
+    data_root = tmp_path / "external-data"
+    data_root.mkdir()
+    monkeypatch.setenv("TAMANDUA_ML_DATA_ROOT", str(data_root))
+    monkeypatch.setenv("TAMANDUA_MALWAREBAZAAR_AUTH_KEY", "redacted-test-key")
+    monkeypatch.delenv("VIRUSSHARE_API_KEY", raising=False)
+    monkeypatch.delenv("TAMANDUA_ALLOW_ML_REAL_ACQUISITION", raising=False)
+    monkeypatch.delenv("TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD", raising=False)
+    monkeypatch.setattr(preflight, "validate_contract", lambda *args: "built-in")
+    monkeypatch.setattr(preflight, "load_json", _fake_loader)
+    monkeypatch.setattr(preflight, "ROOT", tmp_path / "repo")
+    monkeypatch.setattr(preflight, "_free_bytes", lambda path: 60 * 1024 * 1024 * 1024)
+
+    report = preflight.build_report(
+        report_id="test",
+        checklist_path=checklist_path,
+        source_decision_path=source_decision_path,
+        mode="pre_authorization",
+        selected_route="malwarebazaar_primary",
+    )
+
+    assert report["ready"] is True
+    assert report["source"]["selected_route_input"] == "malwarebazaar_primary"
+    assert report["source"]["selected_route_effective"] == "malwarebazaar_primary"
+    assert report["source_auth"]["selected_route"] == "malwarebazaar_primary"
+    assert report["source_auth"]["env"] == "TAMANDUA_MALWAREBAZAAR_AUTH_KEY"
+    assert report["source_auth"]["required_for_selected_route"] is True
+    assert report["source_auth"]["present"] is True
+    assert report["source_status_summary"]["source_selected_route"] == "malwarebazaar_primary"
+    assert report["source_status_summary"]["source_auth_env"] == "TAMANDUA_MALWAREBAZAAR_AUTH_KEY"
+    assert {
+        check["name"]: check["passed"]
+        for check in report["checks"]
+    }["source_auth_present_for_selected_route"] is True

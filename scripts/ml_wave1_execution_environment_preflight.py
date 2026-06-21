@@ -69,9 +69,9 @@ def _free_bytes(path: Path | None) -> int:
         return 0
 
 
-def _source_auth(source_decision: dict[str, Any]) -> dict[str, Any]:
+def _source_auth(source_decision: dict[str, Any], selected_route_override: str | None = None) -> dict[str, Any]:
     summary = source_decision.get("source_status_summary", {})
-    selected_route = str(summary.get("selected_route", "malwarebazaar_primary"))
+    selected_route = selected_route_override or str(summary.get("selected_route", "malwarebazaar_primary"))
     if selected_route == "virusshare_fallback":
         env_name = VIRUSSHARE_API_KEY_ENV
         required_for_route = True
@@ -89,7 +89,14 @@ def _source_auth(source_decision: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def build_report(*, report_id: str, checklist_path: Path, source_decision_path: Path, mode: str) -> dict[str, Any]:
+def build_report(
+    *,
+    report_id: str,
+    checklist_path: Path,
+    source_decision_path: Path,
+    mode: str,
+    selected_route: str = "source_decision",
+) -> dict[str, Any]:
     checklist_mode = validate_contract(
         checklist_path,
         WAVE1_PRE_EXECUTION_CHECKLIST_SCHEMA,
@@ -130,7 +137,8 @@ def build_report(*, report_id: str, checklist_path: Path, source_decision_path: 
     vx_guard_env = str(vx_policy["vx_archive_download_guard_env"])
     vx_guard_enabled = bool(os.environ.get(vx_guard_env))
     malware_bazaar_auth_key_present = bool(os.environ.get(MALWAREBAZAAR_AUTH_KEY_ENV))
-    source_auth = _source_auth(source_decision)
+    selected_route_override = None if selected_route == "source_decision" else selected_route
+    source_auth = _source_auth(source_decision, selected_route_override)
     expected_enabled_guard_env = [guard_to_set] if guarded_execution else []
     guard_state_matches_mode = (
         acquisition_guard_enabled and not prohibited_enabled_guard_env
@@ -302,6 +310,8 @@ def build_report(*, report_id: str, checklist_path: Path, source_decision_path: 
             "pre_execution_checklist": str(checklist_path),
             "pre_execution_checklist_validation": checklist_mode,
             "source_decision": str(source_decision_path),
+            "selected_route_input": selected_route,
+            "selected_route_effective": source_auth["selected_route"],
         },
         "source_artifact_hashes": source_artifact_hashes,
         "mode": mode,
@@ -466,6 +476,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--pre-execution-checklist", type=Path, default=DEFAULT_CHECKLIST)
     parser.add_argument("--source-decision", type=Path, default=DEFAULT_SOURCE_DECISION)
     parser.add_argument("--mode", choices=["pre_authorization", "guarded_execution"], default="pre_authorization")
+    parser.add_argument(
+        "--selected-route",
+        choices=["source_decision", "malwarebazaar_primary", "virusshare_fallback"],
+        default="source_decision",
+        help="Use the source-decision route by default, or an explicit governed route override.",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN)
     parser.add_argument("--report-id", default="20260604T_ml_wave1_execution_environment_preflight")
@@ -480,6 +496,7 @@ def main() -> int:
             checklist_path=args.pre_execution_checklist,
             source_decision_path=args.source_decision,
             mode=args.mode,
+            selected_route=args.selected_route,
         )
     except ContractError as exc:
         print(f"ml_wave1_execution_environment_preflight=blocked error={exc}", file=sys.stderr)
