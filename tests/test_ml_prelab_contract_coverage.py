@@ -26,9 +26,9 @@ def test_build_report_marks_current_prelab_complete() -> None:
     assert report["complete"] is True
     assert report["summary"]["unexpected_missing"] == 0
     assert report["summary"]["missing_validator_invariants"] == 0
-    assert report["summary"]["validator_args"] == 76
-    assert report["summary"]["covered_args"] == 72
-    assert report["summary"]["required_invariant_terms"] == 239
+    assert report["summary"]["validator_args"] == 85
+    assert report["summary"]["covered_args"] == 81
+    assert report["summary"]["required_invariant_terms"] == 268
     assert report["missing_validator_invariants"] == []
     assert report["source"]["source_contract_argument_summary"]["validator_args"] == report["summary"]["validator_args"]
     assert report["source"]["source_validator_invariant_summary"]["missing_invariant_terms"] == 0
@@ -188,6 +188,21 @@ def test_build_report_marks_current_prelab_complete() -> None:
     assert "wave1_execution_environment_preflight" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
     assert "data_root_configured" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
     assert "guard_state_matches_mode" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    assert "env:TAMANDUA_ML_DATA_ROOT_exists" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    assert "env:TAMANDUA_ML_DATA_ROOT_writable" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    assert (
+        "env:TAMANDUA_ML_DATA_ROOT_free_space_gb"
+        in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    )
+    assert "$dataRootFreeSpaceGb -ge 50" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    assert (
+        "env:TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD_unset"
+        in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    )
+    assert (
+        "env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION_ready_for_execute"
+        in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
+    )
     assert "expected_enabled_guard_env" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
     assert "prohibited_enabled_guard_env" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
     assert "wave1_validation_only_guard_drift_probe" in report["source"]["source_validator_invariant_summary"]["covered_invariant_term_names"]
