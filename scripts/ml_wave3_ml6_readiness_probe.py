@@ -45,8 +45,8 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_ML1_READINESS = DEFAULT_RUNS / "20260620T2055Z-ml-wave2-ml1-readiness-master-packets.json"
-DEFAULT_ML5_READINESS = DEFAULT_RUNS / "20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.json"
+DEFAULT_ML1_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-onnx-runtime.json"
+DEFAULT_ML5_READINESS = DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-onnx-runtime.json"
 DEFAULT_ML1_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml1.json"
 DEFAULT_MODEL_CONTRACT = DEFAULT_RUNS / "ml-prod-candidate-v1-model-contract.json"
 DEFAULT_MODEL_CARD = DEFAULT_RUNS / "ml-prod-candidate-v1-model-card.md"
@@ -626,9 +626,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--vx-inventory", type=Path, default=DEFAULT_VX_INVENTORY)
     parser.add_argument("--holdout-outcomes", type=Path, default=DEFAULT_HOLDOUT_OUTCOMES)
     parser.add_argument("--launcher", type=Path, default=DEFAULT_LAUNCHER)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260620T2135Z-ml-wave3-ml6-readiness-ml5-packets.md")
-    parser.add_argument("--report-id", default="20260620T2135Z_ml_wave3_ml6_readiness_ml5_packets")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-wave3-ml6-readiness-post-onnx-runtime.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-wave3-ml6-readiness-post-onnx-runtime.md")
+    parser.add_argument("--report-id", default="20260621T_ml_wave3_ml6_readiness_post_onnx_runtime")
     return parser.parse_args()
 
 
