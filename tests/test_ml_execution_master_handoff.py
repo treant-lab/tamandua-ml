@@ -5,9 +5,12 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+MONOREPO_ROOT = Path(__file__).resolve().parents[3]
+IS_STANDALONE = not (MONOREPO_ROOT / "apps" / "tamandua_ml").exists()
+ROOT = MONOREPO_ROOT if not IS_STANDALONE else Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts" if not IS_STANDALONE else ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import ml_execution_master_handoff as master_handoff  # noqa: E402
@@ -49,6 +52,7 @@ def platform_fixture_for_ml1_report(report_ref: str) -> dict:
     }
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
 
@@ -58,8 +62,8 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",
@@ -84,7 +88,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["next_gate_validation_run_matches_next_gate"] is True
     assert report["summary"]["next_gate_validation_run_no_real_operation_evidence"] is True
     assert report["source"]["source_status_summary"]["critical_path_first_phase"] == "01-wave1-manifest-publication"
-    assert report["source"]["source_status_summary"]["critical_path_evidence_item_count"] == 58
+    assert report["source"]["source_status_summary"]["critical_path_evidence_item_count"] == 59
     assert report["source"]["source_status_summary"]["critical_path_evidence_usable_for_goal"] == 0
     assert report["source"]["unblock_validation_status"].endswith("20260604T-ml-unblock-validation-status.json")
     assert report["source"]["source_status_summary"]["unblock_actionability_ready"] is True
@@ -156,7 +160,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["wave1_guarded_packet_vx_inventory_metadata_only"] is True
     assert report["summary"]["wave1_guarded_packet_vx_samples_allowed_in_training_splits"] is False
     assert report["summary"]["critical_path_steps"] == 22
-    assert report["summary"]["critical_path_evidence_item_count"] == 58
+    assert report["summary"]["critical_path_evidence_item_count"] == 59
     assert report["summary"]["critical_path_evidence_usable_for_goal"] == 0
     assert report["summary"]["unblock_actionability_ready"] is True
     assert report["summary"]["unblock_total_items"] == 13
@@ -282,6 +286,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert len(report["parallel_batches"]) == 2
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_blocks_if_wave1_handoff_is_not_safe(monkeypatch) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
     original_load_json = master_handoff.load_json
@@ -301,8 +306,8 @@ def test_build_report_blocks_if_wave1_handoff_is_not_safe(monkeypatch) -> None:
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",
@@ -312,6 +317,7 @@ def test_build_report_blocks_if_wave1_handoff_is_not_safe(monkeypatch) -> None:
     assert "wave1_lab_operator_not_ready" in report["blockers"]
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_blocks_if_wave1_lab_readiness_is_not_green(monkeypatch) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
     original_load_json = master_handoff.load_json
@@ -330,8 +336,8 @@ def test_build_report_blocks_if_wave1_lab_readiness_is_not_green(monkeypatch) ->
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",
@@ -341,6 +347,7 @@ def test_build_report_blocks_if_wave1_lab_readiness_is_not_green(monkeypatch) ->
     assert "wave1_lab_standby_readiness_not_ready" in report["blockers"]
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_blocks_if_wave1_goal_snapshot_anchor_fails(monkeypatch) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
     original_load_json = master_handoff.load_json
@@ -359,8 +366,8 @@ def test_build_report_blocks_if_wave1_goal_snapshot_anchor_fails(monkeypatch) ->
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",
@@ -370,6 +377,7 @@ def test_build_report_blocks_if_wave1_goal_snapshot_anchor_fails(monkeypatch) ->
     assert "wave1_goal_snapshot_anchor_check_failed" in report["blockers"]
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_blocks_if_wave1_local_training_readiness_is_not_green(monkeypatch) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
     original_load_json = master_handoff.load_json
@@ -388,8 +396,8 @@ def test_build_report_blocks_if_wave1_local_training_readiness_is_not_green(monk
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",
@@ -399,6 +407,7 @@ def test_build_report_blocks_if_wave1_local_training_readiness_is_not_green(monk
     assert "wave1_local_training_readiness_not_ready" in report["blockers"]
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_blocks_if_wave1_lab_guard_proof_mismatches(monkeypatch) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
     original_load_json = master_handoff.load_json
@@ -417,8 +426,8 @@ def test_build_report_blocks_if_wave1_lab_guard_proof_mismatches(monkeypatch) ->
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",
@@ -428,6 +437,7 @@ def test_build_report_blocks_if_wave1_lab_guard_proof_mismatches(monkeypatch) ->
     assert "wave1_lab_standby_guard_proof_mismatch" in report["blockers"]
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_blocks_if_wave1_lab_guards_are_set(monkeypatch) -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
     original_load_json = master_handoff.load_json
@@ -446,8 +456,8 @@ def test_build_report_blocks_if_wave1_lab_guards_are_set(monkeypatch) -> None:
         parallel_work_packages_path=runs / "20260604T-ml-parallel-work-packages.json",
         platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
         wave1_operator_handoff_path=runs / "20260604T-ml-wave1-operator-handoff-index.json",
-        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
-        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json",
+        benchmark_critical_path_path=runs / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+        benchmark_actionability_audit_path=runs / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json",
         unblock_validation_status_path=runs / "20260604T-ml-unblock-validation-status.json",
         prelab_contract_coverage_path=runs / "20260604T-ml-prelab-contract-coverage.json",
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json",

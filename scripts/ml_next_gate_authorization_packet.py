@@ -37,11 +37,11 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-platform-onnx-runtime.json"
+DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json"
 DEFAULT_OPERATOR_BRIEF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-launch-brief.json"
 DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json"
 DEFAULT_TRANSCRIPT_TEMPLATE = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.json"
-DEFAULT_GOAL_SNAPSHOT = DEFAULT_RUNS / "20260621T-ml-goal-snapshot-post-platform-onnx-runtime.json"
+DEFAULT_GOAL_SNAPSHOT = DEFAULT_RUNS / "20260621T-ml-goal-snapshot-post-win-template-gate-threading.json"
 DEFAULT_OPERATOR_ROADMAP = ROOT / "docs/benchmarks/ML_TRAINING_PIPELINE_ROADMAP.md"
 DEFAULT_SOURCE_DECISION = DEFAULT_RUNS / "20260620T-ml-wave1-source-decision-secret-hardened.json"
 DEFAULT_VIRUSSHARE_FALLBACK_PACKET = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet.json"
@@ -930,9 +930,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--operator-roadmap", type=Path, default=DEFAULT_OPERATOR_ROADMAP)
     parser.add_argument("--source-decision", type=Path, default=DEFAULT_SOURCE_DECISION)
     parser.add_argument("--virusshare-fallback-packet", type=Path, default=DEFAULT_VIRUSSHARE_FALLBACK_PACKET)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-next-gate-authorization-packet.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-next-gate-authorization-packet.md")
-    parser.add_argument("--report-id", default="20260604T_ml_next_gate_authorization_packet")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.md")
+    parser.add_argument("--report-id", default="20260621T_ml_next_gate_authorization_post_win_template_gate_threading_governed")
     return parser.parse_args()
 
 

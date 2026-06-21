@@ -14,9 +14,9 @@ from ml_repo_root import resolve_root
 
 ROOT = resolve_root(__file__)
 DEFAULT_RUNS = ROOT / "docs" / "benchmarks" / "runs"
-DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-platform-onnx-runtime-governed.json"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-next-operator-post-platform-onnx-runtime-packet.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.md"
+DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-next-operator-post-win-template-gate-threading-packet.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-next-operator-post-win-template-gate-threading-packet.md"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -373,7 +373,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--authorization-packet", type=Path, default=DEFAULT_AUTH_PACKET)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
-    parser.add_argument("--report-id", default="20260620T1840Z-ml-next-operator-virusshare-packet")
+    parser.add_argument("--report-id", default="20260621T_ml_next_operator_post_win_template_gate_threading_packet")
     return parser.parse_args()
 
 

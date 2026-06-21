@@ -3,14 +3,18 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+MONOREPO_ROOT = Path(__file__).resolve().parents[3]
+IS_STANDALONE = not (MONOREPO_ROOT / "apps" / "tamandua_ml").exists()
+ROOT = MONOREPO_ROOT if not IS_STANDALONE else Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts" if not IS_STANDALONE else ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import ml_next_gate_authorization_packet as packet  # noqa: E402
 
 
+@pytest.mark.skipif(IS_STANDALONE, reason="standalone ML mirror omits full lab coordination evidence")
 def test_build_report_authorizes_only_guarded_next_gate(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.delenv("TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD", raising=False)
     master_path = tmp_path / "20260604T-ml-execution-master-handoff.json"

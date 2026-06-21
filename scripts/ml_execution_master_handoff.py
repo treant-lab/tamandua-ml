@@ -65,13 +65,13 @@ DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
 DEFAULT_PARALLEL = DEFAULT_RUNS / "20260604T-ml-parallel-work-packages.json"
 DEFAULT_PLATFORM = DEFAULT_RUNS / "20260621T-ml-platform-readiness-post-onnx-runtime.json"
 DEFAULT_WAVE1_HANDOFF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-handoff-index.json"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
-DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
+DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json"
 DEFAULT_UNBLOCK_VALIDATION_STATUS = DEFAULT_RUNS / "20260604T-ml-unblock-validation-status.json"
 DEFAULT_PRELAB_COVERAGE = DEFAULT_RUNS / "20260604T-ml-prelab-contract-coverage.json"
 DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-platform-onnx-runtime.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-platform-onnx-runtime.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-win-template-gate-threading.md"
 
 EXPECTED_WAVE1_OPERATOR_PATH_STEPS = [
     "prelab_validation",
