@@ -383,6 +383,8 @@ def build_report(
         "execute_guard_env": action.get("execute_guard_env"),
         "required_env": list(action.get("required_env", [])),
     }
+    if action.get("env") is not None:
+        action_report["env"] = action.get("env")
     if action.get("source_decision_status") is not None:
         action_report["source_decision_status"] = action.get("source_decision_status")
     if action.get("source_decision_ref") is not None:

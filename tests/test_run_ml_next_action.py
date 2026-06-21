@@ -203,6 +203,56 @@ def test_cli_records_env_remediation_without_running_shell(tmp_path: Path) -> No
     assert report["safety_assertions"]["no_real_operation_evidence"] is True
 
 
+def test_cli_preserves_virusshare_env_remediation_target(tmp_path: Path) -> None:
+    handoff_dir = tmp_path / "handoff"
+    write_handoff(build_plan(environ={}), handoff_dir)
+    source_decision_path = tmp_path / "source-decision.json"
+    source_decision_path.write_text(
+        json.dumps(
+            {
+                "api_version": "tamandua.io/ml-wave1-source-decision/v1",
+                "kind": "MLWave1SourceDecision",
+                "source_status_summary": {
+                    "selected_route": "virusshare_fallback",
+                    "decision_status": "waiting_for_usable_virusshare_secret",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    status = build_status(
+        handoff_dir=handoff_dir,
+        environ={"TAMANDUA_ML_DATA_ROOT": str(tmp_path / "external-ml-data")},
+        source_decision_path=source_decision_path,
+    )
+    status_path = tmp_path / "status.json"
+    output = tmp_path / "next-action.json"
+    status_path.write_text(json.dumps(status), encoding="utf-8")
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "run_ml_next_action.py"),
+            "--status",
+            str(status_path),
+            "--source-decision",
+            str(source_decision_path),
+            "--output",
+            str(output),
+        ],
+        cwd=ROOT,
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["action"]["action_type"] == "set_required_env"
+    assert report["action"]["package_id"] == "ml_data_virusshare_fallback"
+    assert report["action"]["env"] == "VIRUSSHARE_API_KEY"
+    assert report["command"] == "blocked:set_required_env:VIRUSSHARE_API_KEY"
+
 def test_source_decision_uses_virusshare_acquisition_validation_when_ready(tmp_path: Path) -> None:
     action = select_action(status_with_external_root(tmp_path))
     source_decision = {

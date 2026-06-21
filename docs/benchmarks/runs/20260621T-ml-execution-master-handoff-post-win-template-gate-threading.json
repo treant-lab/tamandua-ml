@@ -3,7 +3,7 @@
   "kind": "MLExecutionMasterHandoff",
   "metadata": {
     "report_id": "20260621T_ml_execution_master_handoff_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T11:00:48.957017+00:00",
+    "generated_at": "2026-06-21T11:22:27.199528+00:00",
     "created_by": "tamandua-ml-execution-master-handoff",
     "claim_boundary": "No-execution ML execution master handoff only. It summarizes validated coordination artifacts and does not set guards, run launchers, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
@@ -113,7 +113,7 @@
       "next_action_priority": 1,
       "next_action_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
       "platform_production_candidate_ready": false,
-      "platform_blocker_count": 48,
+      "platform_blocker_count": 47,
       "parallel_total_claims": 8,
       "ready_validation_only": 1,
       "blocked": 5,
@@ -2277,9 +2277,9 @@
           "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
           "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
         ],
-        "platform_status": "missing",
+        "platform_status": "incomplete",
         "platform_blockers": [
-          "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
           "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
         ],
         "status": "missing_evidence",
@@ -2369,8 +2369,7 @@
         ],
         "platform_status": "missing",
         "platform_blockers": [
-          "manifest_publish_receipt_incomplete",
-          "missing_canonical_dataset_manifest",
+          "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
           "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
         ],
         "status": "missing_evidence",
@@ -2406,8 +2405,7 @@
         ],
         "platform_status": "missing",
         "platform_blockers": [
-          "manifest_publish_receipt_incomplete",
-          "missing_canonical_dataset_manifest",
+          "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
           "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
           "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
         ],
@@ -2737,17 +2735,17 @@
     "platform_completion_summary": {
       "total_requirements": 10,
       "proven": 1,
-      "incomplete": 0,
-      "missing": 9,
+      "incomplete": 1,
+      "missing": 8,
       "goal_ready": false,
       "goal_complete": false,
       "completion_state": "partial_evidence",
       "goal_missing_requirements": 9,
       "goal_required_evidence_total": 16,
-      "goal_present_required_evidence": 4,
+      "goal_present_required_evidence": 5,
       "goal_usable_required_evidence": 1,
-      "goal_missing_required_evidence": 12,
-      "goal_unusable_present_required_evidence": 3,
+      "goal_missing_required_evidence": 11,
+      "goal_unusable_present_required_evidence": 4,
       "next_unproven_requirement_id": "wave1_governed_acquisition",
       "next_unproven_requirement_phase": "01-wave1-manifest-publication",
       "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
@@ -2764,13 +2762,13 @@
       ],
       "evidence_status_summary": {
         "total_required_evidence": 16,
-        "present_required_evidence": 4,
+        "present_required_evidence": 5,
         "usable_required_evidence": 1,
-        "missing_required_evidence": 12,
-        "unusable_present_required_evidence": 3,
+        "missing_required_evidence": 11,
+        "unusable_present_required_evidence": 4,
         "by_status": {
-          "missing": 12,
-          "blocked_artifact": 3,
+          "blocked_artifact": 4,
+          "missing": 11,
           "usable": 1
         }
       },
@@ -2804,11 +2802,10 @@
     ],
     "platform_requirement_ids_match": true,
     "platform_production_candidate_ready": false,
-    "platform_blockers": 48,
+    "platform_blockers": 47,
     "platform_blocker_ids": [
-      "ml1_candidate_not_ready",
-      "ml1_candidate:manifest_publish_receipt_incomplete",
-      "ml1_candidate:missing_canonical_dataset_manifest",
+      "invalid_readiness:ml1_candidate",
+      "ml1_candidate:invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
       "ml2_ml3_parity_not_ready",
       "ml2_ml3_parity:wave2_ml1_readiness_valid",
       "ml2_ml3_parity:wave2_ml1_readiness_blocked",
@@ -2840,7 +2837,7 @@
       "ml6_cross_time_holdout:missing_ml1_model_card",
       "ml6_cross_time_holdout:missing_env:TAMANDUA_ML_TRAINING_CUTOFF",
       "ml6_cross_time_holdout:missing_ml6_holdout_prediction_outcomes",
-      "missing_artifact:wave1_acquisition_transcript",
+      "unusable_artifact:wave1_acquisition_transcript:blocked_artifact",
       "unusable_artifact:wave1_acquisition_receipt:blocked_artifact",
       "unusable_artifact:wave1_manifest_publish_receipt:blocked_artifact",
       "unusable_artifact:wave1_acceptance_checklist:blocked_artifact",
@@ -2995,6 +2992,6 @@
         "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml6-holdout.json"
       ]
     },
-    "platform_blockers": 48
+    "platform_blockers": 47
   }
 }

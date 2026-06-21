@@ -313,6 +313,12 @@ def apply_source_decision_to_launch_action(action: dict[str, Any], source_decisi
     return overridden
 
 
+def effective_action_package_id(package_id: str, source_decision: dict[str, Any] | None) -> str:
+    if package_id == "ml_data_governed_acquisition" and source_decision_selects_virusshare(source_decision):
+        return "ml_data_virusshare_fallback"
+    return package_id
+
+
 def acquisition_receipt_ready() -> bool:
     receipt_path = ROOT / ACQUISITION_RECEIPT_ARTIFACT
     if not receipt_path.exists():
@@ -406,7 +412,7 @@ def build_next_actions(
                 actions.append(
                     {
                         "action_type": "set_required_env",
-                        "package_id": package["package_id"],
+                        "package_id": effective_action_package_id(package["package_id"], source_decision),
                         "wave": package["wave"],
                         "priority": len(actions) + 1,
                         "env": env_name,
@@ -418,7 +424,7 @@ def build_next_actions(
                 actions.append(
                     {
                         "action_type": "fix_required_env",
-                        "package_id": package["package_id"],
+                        "package_id": effective_action_package_id(package["package_id"], source_decision),
                         "wave": package["wave"],
                         "priority": len(actions) + 1,
                         "env": "TAMANDUA_ML_DATA_ROOT",

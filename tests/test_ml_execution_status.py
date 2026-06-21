@@ -117,9 +117,8 @@ def test_status_applies_virusshare_source_decision_to_wave1_next_action(tmp_path
     assert all(item["name"] != "TAMANDUA_MALWAREBAZAAR_AUTH_KEY" for item in status["required_env"])
     assert acquisition_package["status"] == "blocked_missing_env"
     assert "missing_env:VIRUSSHARE_API_KEY" in acquisition_package["blockers"]
-    assert secret_action["package_id"] == "ml_data_governed_acquisition"
+    assert secret_action["package_id"] == "ml_data_virusshare_fallback"
     assert virusshare_env["present"] is False
-    assert all(action.get("package_id") != "ml_data_virusshare_fallback" for action in status["next_actions"])
 
 
 def test_status_uses_virusshare_acquisition_validation_when_source_decision_ready(tmp_path: Path) -> None:
