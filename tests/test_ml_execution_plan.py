@@ -911,8 +911,8 @@ def test_wave_1_real_acquisition_launcher_is_guarded() -> None:
     assert "TAMANDUA_ML_DATA_ROOT must point outside the Git checkout before real acquisition." in launcher
     assert "$resolvedDataRoot.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase)" in launcher
     assert "Run ml_prelab_validation_launcher.ps1 before guarded real acquisition." in launcher
-    assert "--next-action-run docs\\benchmarks\\runs\\20260604T-ml-prelab-next-action-validation.run.json" in launcher
-    assert "--wave1-pre-execution-checklist docs\\benchmarks\\runs\\20260604T-ml-wave1-pre-execution-checklist.json" in launcher
+    assert "--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json" in launcher
+    assert "--wave1-pre-execution-checklist docs\\benchmarks\\runs\\20260621T-ml-wave1-pre-execution-checklist-post-lab-root.json" in launcher
     assert "20260604T-ml-wave1-operator-go-no-go-summary.json" in launcher
     assert "if (-not $wave1GoNoGo.operator_decision.ready_for_operator_go_no_go)" in launcher
     assert "Wave 1 operator go/no-go summary is not green; refusing real acquisition." in launcher
@@ -921,11 +921,11 @@ def test_wave_1_real_acquisition_launcher_is_guarded() -> None:
     assert "--mode guarded_execution" in launcher
     assert "Guarded Wave 1 execution environment preflight failed" in launcher
     assert launcher.index("Validation-only mode. Real acquisition was not executed.") < launcher.index("ML contract validation failed; refusing real acquisition.")
-    assert launcher.index("TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ne '1'") < launcher.index("--next-action-run docs\\benchmarks\\runs\\20260604T-ml-prelab-next-action-validation.run.json")
-    assert launcher.index("Wave 1 operator go/no-go summary is not green; refusing real acquisition.") < launcher.index("--next-action-run docs\\benchmarks\\runs\\20260604T-ml-prelab-next-action-validation.run.json")
-    assert launcher.index("TAMANDUA_ML_DATA_ROOT must point outside the Git checkout before real acquisition.") < launcher.index("--next-action-run docs\\benchmarks\\runs\\20260604T-ml-prelab-next-action-validation.run.json")
-    assert launcher.index("--next-action-run docs\\benchmarks\\runs\\20260604T-ml-prelab-next-action-validation.run.json") < launcher.index("Starting real governed ML acquisition")
-    assert launcher.index("--wave1-pre-execution-checklist docs\\benchmarks\\runs\\20260604T-ml-wave1-pre-execution-checklist.json") < launcher.index("Starting real governed ML acquisition")
+    assert launcher.index("TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ne '1'") < launcher.index("--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json")
+    assert launcher.index("Wave 1 operator go/no-go summary is not green; refusing real acquisition.") < launcher.index("--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json")
+    assert launcher.index("TAMANDUA_ML_DATA_ROOT must point outside the Git checkout before real acquisition.") < launcher.index("--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json")
+    assert launcher.index("--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json") < launcher.index("Starting real governed ML acquisition")
+    assert launcher.index("--wave1-pre-execution-checklist docs\\benchmarks\\runs\\20260621T-ml-wave1-pre-execution-checklist-post-lab-root.json") < launcher.index("Starting real governed ML acquisition")
     assert launcher.index("--mode guarded_execution") < launcher.index("Starting real governed ML acquisition")
 
 
