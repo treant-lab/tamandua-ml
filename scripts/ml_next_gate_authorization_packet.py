@@ -39,7 +39,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json"
 DEFAULT_OPERATOR_BRIEF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-launch-brief.json"
-DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T-ml-next-action-post-platform-onnx-runtime-governed.run.json"
+DEFAULT_NEXT_ACTION_VALIDATION_RUN = DEFAULT_RUNS / "20260621T-ml-next-action-post-win-template-gate-threading-governed.run.json"
 DEFAULT_TRANSCRIPT_TEMPLATE = DEFAULT_RUNS / "20260604T-ml-wave1-real-acquisition-transcript.template.json"
 DEFAULT_GOAL_SNAPSHOT = DEFAULT_RUNS / "20260621T-ml-goal-snapshot-post-win-template-gate-threading.json"
 DEFAULT_OPERATOR_ROADMAP = ROOT / "docs/benchmarks/ML_TRAINING_PIPELINE_ROADMAP.md"
