@@ -3,11 +3,11 @@
   "kind": "MLNextOperatorPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_operator_post_win_template_gate_threading_packet",
-    "generated_at": "2026-06-21T06:41:44.286002+00:00",
+    "generated_at": "2026-06-21T07:29:21.287723+00:00",
     "created_by": "tamandua-ml-next-operator-packet",
     "claim_boundary": "No-execution operator digest only. It does not set guards, acquire samples, publish manifests, train models, export ONNX, run inference, run benchmarks, push mirrors, or contact live services."
   },
-  "source_authorization_packet": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json",
+  "source_authorization_packet": "docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json",
   "operator_decision": {
     "package_id": "ml_data_governed_acquisition",
     "ready_for_guarded_execution": true,
@@ -29,7 +29,7 @@
     "pre_execution_contract_validation": "missing",
     "pre_execution_contract_valid": false,
     "pre_execution_contract_missing": true,
-    "acceptance_intake_contract_validation": "failed",
+    "acceptance_intake_contract_validation": "missing",
     "acceptance_intake_contract_valid": false,
     "valid_for_manifest_publish": false,
     "operator_note": "Treat any existing Wave 1 transcript as stale or invalid until a fresh guarded acquisition transcript validates after execution; never use pre-run transcript evidence for manifest publication."
@@ -44,7 +44,7 @@
       "guard_set_command": "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'",
       "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
       "required_env": {
-        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ML_DATA_ROOT": "D:\\treant\\tamandua_ml_lab_data",
         "TAMANDUA_ALLOW_ML_REAL_ACQUISITION": "1"
       },
       "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue",

@@ -3,12 +3,12 @@
   "kind": "MLNextGateAuthorizationPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_gate_authorization_post_win_template_gate_threading_governed",
-    "generated_at": "2026-06-21T06:41:44.179298+00:00",
+    "generated_at": "2026-06-21T07:29:21.177840+00:00",
     "created_by": "tamandua-ml-next-gate-authorization-packet",
     "claim_boundary": "No-execution authorization packet only. It records the next guarded ML gate and does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
   "source": {
-    "master_handoff": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
+    "master_handoff": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
     "master_handoff_validation": "jsonschema+built-in",
     "operator_launch_brief": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json",
     "operator_launch_brief_validation": "jsonschema+built-in",
@@ -16,7 +16,7 @@
     "next_action_validation_run_validation": "jsonschema+built-in",
     "transcript_template": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.template.json",
     "transcript_template_validation": "jsonschema+built-in",
-    "goal_snapshot": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
+    "goal_snapshot": "docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
     "goal_snapshot_validation": "jsonschema+built-in",
     "operator_roadmap": "D:\\treant\\tamandua\\docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md",
     "source_decision": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260620T-ml-wave1-source-decision-secret-hardened.json",
@@ -24,12 +24,12 @@
   },
   "source_artifact_hashes": {
     "master_handoff": {
-      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
-      "sha256": "97a25e42613805c174d5f39ab7f04b0b75400e8151d439a1e66b6d566390e668"
+      "path": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
+      "sha256": "ec12cd1ba11dbbb4ac31173f51e43ad34696ec1a5717219f72e5b72b432f670b"
     },
     "operator_launch_brief": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json",
-      "sha256": "b4dfcf2be52908b27010a1238ea6c5d955112ac8652f2f13266dc1059cf4e7b4"
+      "sha256": "3bed71d9993cfd0e62cebc9d85af56ddfd5b589fc380a375769953324d817f73"
     },
     "next_action_validation_run": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-next-action-post-win-template-gate-threading-governed.run.json",
@@ -37,11 +37,11 @@
     },
     "transcript_template": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.template.json",
-      "sha256": "667ec0313a668177b8cf827564cbd1f6e025595fa85c640cc0b8b3aa89c1b21c"
+      "sha256": "f2cf98f0cfb7e53aa4dc8a09dd22b92039f772e5e695cf7d89fa0a0c5f5ff69d"
     },
     "goal_snapshot": {
-      "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
-      "sha256": "25a332e78f728a913ce44bc7ab58da4691892289df37bb074eaf2bc4ca26a19a"
+      "path": "docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
+      "sha256": "a3068870c40b4b5f2d2c5afe357332a828299a8f0ec75d000dc00de844b2ad40"
     },
     "operator_roadmap": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md",
@@ -65,7 +65,7 @@
     "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
     "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
     "claim_boundary": "Governed acquisition only; raw malware must stay outside Git and inside an isolated lab.",
-    "authorization_inputs_sha256": "dce0cee9311e34cc9eeef72c9972013b7dbd9e5af6a5825c247d367fc4e682d4"
+    "authorization_inputs_sha256": "dd50db212b3e166a643befdcdae993489e0caea517c2bbf2e21f16b85db61fee"
   },
   "vx_policy": {
     "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
@@ -147,7 +147,7 @@
     "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
     "wave1_pre_execution_transcript_contract_valid_before_run": false,
     "wave1_pre_execution_transcript_contract_missing_before_run": true,
-    "wave1_acceptance_intake_transcript_contract_validation": "failed",
+    "wave1_acceptance_intake_transcript_contract_validation": "missing",
     "wave1_acceptance_intake_transcript_contract_valid": false,
     "wave1_transcript_contract_valid_for_manifest_publish": false,
     "wave1_acquisition_transcript_guarded_run_command_packet_sha256": "",
@@ -221,7 +221,7 @@
       "guard_set_command": "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'",
       "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
       "required_env": {
-        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ML_DATA_ROOT": "D:\\treant\\tamandua_ml_lab_data",
         "TAMANDUA_ALLOW_ML_REAL_ACQUISITION": "1"
       },
       "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue",
@@ -234,7 +234,7 @@
       "mode": "post_acquisition_refresh",
       "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_post_acquisition_refresh_launcher.ps1",
       "required_env": {
-        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab"
+        "TAMANDUA_ML_DATA_ROOT": "D:\\treant\\tamandua_ml_lab_data"
       },
       "claim_boundary": "Refreshes receipts and readiness after guarded acquisition; does not acquire samples by itself."
     },
@@ -244,7 +244,7 @@
       "guard_set_command": "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'",
       "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_manifest_publish_launcher.ps1 -Execute",
       "required_env": {
-        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ML_DATA_ROOT": "D:\\treant\\tamandua_ml_lab_data",
         "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH": "1"
       },
       "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH -ErrorAction SilentlyContinue",
@@ -255,7 +255,7 @@
       "mode": "post_manifest_refresh",
       "command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_1_post_acquisition_refresh_launcher.ps1",
       "required_env": {
-        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab"
+        "TAMANDUA_ML_DATA_ROOT": "D:\\treant\\tamandua_ml_lab_data"
       },
       "claim_boundary": "Refreshes Wave 1 closure, acceptance checklist, and downstream readiness after manifest publication."
     }
@@ -264,7 +264,7 @@
     {
       "name": "master_handoff_ready_for_lab_operator",
       "passed": true,
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "operator_brief_ready",
@@ -279,7 +279,7 @@
     {
       "name": "goal_snapshot_anchors_authorization",
       "passed": true,
-      "detail": "{\"failed_checks\": 0, \"goal_snapshot\": \"D:\\\\treant\\\\tamandua\\\\docs\\\\benchmarks\\\\runs\\\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json\", \"next_unproven_execute_guard_env\": \"TAMANDUA_ALLOW_ML_REAL_ACQUISITION\", \"next_unproven_requirement_id\": \"wave1_governed_acquisition\", \"ready_for_completion_claim\": false}"
+      "detail": "{\"failed_checks\": 0, \"goal_snapshot\": \"docs\\\\benchmarks\\\\runs\\\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json\", \"next_unproven_execute_guard_env\": \"TAMANDUA_ALLOW_ML_REAL_ACQUISITION\", \"next_unproven_requirement_id\": \"wave1_governed_acquisition\", \"ready_for_completion_claim\": false}"
     },
     {
       "name": "next_gate_is_wave1_governed_acquisition",
@@ -319,7 +319,7 @@
     {
       "name": "wave1_transcript_contract_blocks_manifest_publish_before_real_evidence",
       "passed": true,
-      "detail": "{\"acceptance_intake_valid\": false, \"acceptance_intake_validation\": \"failed\", \"goal_complete\": false, \"next_unproven_requirement\": \"wave1_governed_acquisition\", \"pre_execution_missing\": true, \"pre_execution_valid\": false, \"pre_execution_validation\": \"missing\", \"valid_for_manifest_publish\": false}"
+      "detail": "{\"acceptance_intake_valid\": false, \"acceptance_intake_validation\": \"missing\", \"goal_complete\": false, \"next_unproven_requirement\": \"wave1_governed_acquisition\", \"pre_execution_missing\": true, \"pre_execution_valid\": false, \"pre_execution_validation\": \"missing\", \"valid_for_manifest_publish\": false}"
     },
     {
       "name": "next_action_validation_run_ready",

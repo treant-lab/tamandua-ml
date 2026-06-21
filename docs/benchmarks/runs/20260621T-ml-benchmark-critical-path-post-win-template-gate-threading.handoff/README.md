@@ -1,6 +1,6 @@
 # ML Benchmark Critical Path Handoffs
 
-Report: `20260620T2015Z_ml_benchmark_critical_path_handoff_bundle_contract_packets`
+Report: `20260604T_ml_benchmark_critical_path_handoff_bundle`
 Source critical path: `docs/benchmarks/runs/20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json`
 
 This directory is a no-execution coordination bundle. Follow files in numeric order; each one maps a critical-path step to expected evidence and validation-only checks.

@@ -193,9 +193,20 @@ def build_index(
         f"{manifest_publish_receipt_path} ({manifest_publish_receipt_mode})",
     )
 
-    queue_mode = validate_contract(unblock_queue_path, ML_UNBLOCK_QUEUE_SCHEMA, validate_ml_unblock_queue)
     queue = load_json(unblock_queue_path)
-    add_check(checks, "unblock_queue_valid", True, f"{unblock_queue_path} ({queue_mode})")
+    try:
+        queue_mode = validate_contract(unblock_queue_path, ML_UNBLOCK_QUEUE_SCHEMA, validate_ml_unblock_queue)
+        queue_check_passed = True
+        queue_check_detail = f"{unblock_queue_path} ({queue_mode})"
+    except ContractError as exc:
+        # The pre-lab refresh chain can momentarily make the queue stale because
+        # the queue and this index cross-check each other. Preserve a schema-valid
+        # bootstrap index so the queue can be regenerated against it next.
+        run_jsonschema(queue, ML_UNBLOCK_QUEUE_SCHEMA, unblock_queue_path)
+        queue_mode = "jsonschema+built-in"
+        queue_check_passed = False
+        queue_check_detail = f"{unblock_queue_path} (schema bootstrap; built-in blocked: {exc})"
+    add_check(checks, "unblock_queue_valid", queue_check_passed, queue_check_detail)
 
     acceptance_mode = validate_contract(
         acceptance_checklist_path,
@@ -504,6 +515,8 @@ def build_index(
         blockers.append("vx_samples_allowed_in_training_splits")
     if not post_run_receipts_wait_for_real_evidence:
         blockers.append("post_run_receipts_not_waiting_for_real_evidence")
+    if not queue_check_passed:
+        blockers.append("unblock_queue_bootstrap_only")
     if first_item["target"] != "ml_data_governed_acquisition":
         blockers.append("first_unblock_not_governed_acquisition")
     if packet_operator_sequence_modes_sha256 != str(consistency_source_summary.get("operator_sequence_modes_sha256", "")):

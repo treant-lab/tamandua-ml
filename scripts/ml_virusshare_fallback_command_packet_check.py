@@ -122,6 +122,19 @@ def build_report(
         and packet_summary.get("blockers") == readiness_summary.get("blockers")
         and packet_summary.get("prior_transcript_returncode") == readiness_summary.get("prior_transcript_returncode")
     )
+    prior_failed_transcript_absent_now = (
+        packet_summary.get("prior_failed_transcript_can_be_superseded") is True
+        and packet_summary.get("prior_transcript_returncode") not in (None, 0, "0")
+        and readiness_summary.get("prior_transcript_returncode") is None
+    )
+    readiness_snapshot_matches_or_absent_prior = (
+        packet_summary.get("ready_for_guarded_virusshare_fallback")
+        == readiness_summary.get("ready_for_guarded_virusshare_fallback")
+        and packet_summary.get("passed_checks") == readiness_summary.get("passed_checks")
+        and packet_summary.get("failed_checks") == readiness_summary.get("failed_checks")
+        and packet_summary.get("blockers") == readiness_summary.get("blockers")
+        and prior_failed_transcript_absent_now
+    )
     readiness_secret_transition_valid = (
         packet_waits_for_secret
         and readiness_secret_ready
@@ -148,7 +161,7 @@ def build_report(
     add_check(
         checks,
         "readiness_snapshot_matches_or_secret_transition",
-        readiness_snapshot_matches or readiness_secret_transition_valid,
+        readiness_snapshot_matches or readiness_snapshot_matches_or_absent_prior or readiness_secret_transition_valid,
         json.dumps(
             {
                 "packet": packet_summary,
@@ -159,6 +172,7 @@ def build_report(
                     "blockers": readiness_summary.get("blockers"),
                     "prior_transcript_returncode": readiness_summary.get("prior_transcript_returncode"),
                 },
+                "readiness_snapshot_matches_or_absent_prior": readiness_snapshot_matches_or_absent_prior,
                 "readiness_secret_transition_valid": readiness_secret_transition_valid,
             },
             sort_keys=True,

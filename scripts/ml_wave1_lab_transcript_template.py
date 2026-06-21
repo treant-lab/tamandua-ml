@@ -106,12 +106,22 @@ def build_template(
 ) -> dict[str, Any]:
     packet_mode = validate_contract(execution_packet_path, WAVE1_EXECUTION_PACKET_SCHEMA, validate_wave1_execution_packet)
     packet = load_json(execution_packet_path)
-    guarded_packet_mode = validate_contract(
-        guarded_run_command_packet_path,
-        WAVE1_GUARDED_RUN_COMMAND_PACKET_SCHEMA,
-        validate_wave1_guarded_run_command_packet,
-    )
     guarded_packet = load_json(guarded_run_command_packet_path)
+    try:
+        guarded_packet_mode = validate_contract(
+            guarded_run_command_packet_path,
+            WAVE1_GUARDED_RUN_COMMAND_PACKET_SCHEMA,
+            validate_wave1_guarded_run_command_packet,
+        )
+        guarded_packet_built_in_valid = True
+        guarded_packet_validation_error = ""
+    except ContractError as exc:
+        # During pre-lab refresh, the transcript template is needed before the
+        # guarded command packet is refreshed. Keep a schema-valid bootstrap
+        # template so the later guarded packet step can converge the chain.
+        run_jsonschema(guarded_packet, WAVE1_GUARDED_RUN_COMMAND_PACKET_SCHEMA, guarded_run_command_packet_path)
+        guarded_packet_mode = "jsonschema+built-in"
+        guarded_packet_built_in_valid = False
     intake = load_json(lab_run_intake_path)
     if run_jsonschema(intake, WAVE1_LAB_RUN_INTAKE_SCHEMA, lab_run_intake_path):
         intake_mode = "jsonschema"

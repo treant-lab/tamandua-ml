@@ -3,12 +3,12 @@
   "kind": "MLGoalSnapshot",
   "metadata": {
     "report_id": "20260621T_ml_goal_snapshot_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T06:41:43.871145+00:00",
+    "generated_at": "2026-06-21T07:29:20.873568+00:00",
     "created_by": "tamandua-ml-goal-snapshot",
     "claim_boundary": "No-execution goal audit only. It does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
   "source": {
-    "master_handoff": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
+    "master_handoff": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
     "master_handoff_validation": "jsonschema+built-in"
   },
   "goal": {
@@ -549,7 +549,7 @@
     "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
     "wave1_pre_execution_transcript_contract_valid_before_run": false,
     "wave1_pre_execution_transcript_contract_missing_before_run": true,
-    "wave1_acceptance_intake_transcript_contract_validation": "failed",
+    "wave1_acceptance_intake_transcript_contract_validation": "missing",
     "wave1_acceptance_intake_transcript_contract_valid": false,
     "wave1_transcript_contract_valid_for_manifest_publish": false,
     "wave1_acquisition_transcript_guarded_run_command_packet_sha256": "",
@@ -573,7 +573,7 @@
     {
       "name": "master_handoff_valid",
       "passed": true,
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "goal_not_complete",

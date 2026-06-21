@@ -2,8 +2,8 @@
   "api_version": "tamandua.io/ml-execution-master-handoff/v1",
   "kind": "MLExecutionMasterHandoff",
   "metadata": {
-    "report_id": "20260621T_ml_execution_master_handoff_post_platform_onnx_runtime",
-    "generated_at": "2026-06-21T06:41:43.592579+00:00",
+    "report_id": "20260621T_ml_execution_master_handoff_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T07:29:20.581612+00:00",
     "created_by": "tamandua-ml-execution-master-handoff",
     "claim_boundary": "No-execution ML execution master handoff only. It summarizes validated coordination artifacts and does not set guards, run launchers, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
@@ -79,7 +79,7 @@
       "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
       "wave1_pre_execution_transcript_contract_valid_before_run": false,
       "wave1_pre_execution_transcript_contract_missing_before_run": true,
-      "wave1_acceptance_intake_transcript_contract_validation": "failed",
+      "wave1_acceptance_intake_transcript_contract_validation": "missing",
       "wave1_acceptance_intake_transcript_contract_valid": false,
       "wave1_transcript_contract_valid_for_manifest_publish": false,
       "wave1_acquisition_transcript_guarded_run_command_packet_sha256": "",
@@ -2028,7 +2028,7 @@
         {
           "order": 3,
           "step": "execute",
-          "artifact": "D:\\tamandua_ml_lab\\production\\manifest.json",
+          "artifact": "D:\\treant\\tamandua_ml_lab_data\\production\\manifest.json",
           "required_before": "post_acquisition_refresh",
           "guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
           "claim_boundary": "Real malware acquisition in isolated lab only; raw bytes remain outside Git."
@@ -2879,7 +2879,7 @@
     "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
     "wave1_pre_execution_transcript_contract_valid_before_run": false,
     "wave1_pre_execution_transcript_contract_missing_before_run": true,
-    "wave1_acceptance_intake_transcript_contract_validation": "failed",
+    "wave1_acceptance_intake_transcript_contract_validation": "missing",
     "wave1_acceptance_intake_transcript_contract_valid": false,
     "wave1_transcript_contract_valid_for_manifest_publish": false,
     "wave1_acquisition_transcript_guarded_run_command_packet_sha256": "",
