@@ -8,9 +8,10 @@ production path is the generated Wave 1 handoff under
 Do not run raw malware acquisition inside this Git checkout. Use an external
 lab data root such as `D:\treant\tamandua_ml_lab`, run validation-only first,
 and execute only through
-`wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute` with
+`wave_1_real_acquisition_launcher.ps1 -Execute` with
 `$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'` and a real
-`$env:VIRUSSHARE_API_KEY`.
+`$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY`. VirusShare remains a conditional
+fallback route if a later source decision selects it again.
 
 ## Prerequisites
 
@@ -26,17 +27,17 @@ From the repository root:
 
 ```powershell
 $env:TAMANDUA_ML_DATA_ROOT = "D:\treant\tamandua_ml_lab"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_readiness_launcher.ps1
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1
 ```
 
 The command above validates contracts without downloading malware or collecting
 goodware. Real acquisition requires `-Execute`, the explicit guard env, and the
-VirusShare secret in the isolated lab:
+MalwareBazaar auth key in the isolated lab:
 
 ```powershell
-$env:VIRUSSHARE_API_KEY = "<from-lab-secret-store>"
+$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = "<from-lab-secret-store>"
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = "1"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
 ```
 
 After the external manifest exists, use the generated post-acquisition refresh
@@ -121,9 +122,9 @@ For production-candidate evidence, resume through the guarded launcher, not a
 direct script call:
 
 ```powershell
-$env:VIRUSSHARE_API_KEY = "<from-lab-secret-store>"
+$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = "<from-lab-secret-store>"
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = "1"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
 Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue
 ```
 

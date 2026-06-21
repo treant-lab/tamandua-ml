@@ -18,7 +18,7 @@ launchers from the repository root so transcript capture, guard checks, and
 receipts are produced:
 
 ```powershell
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_readiness_launcher.ps1
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1
 ```
 
 Direct `download_production_dataset.py` calls are for dry-run/debugging only
@@ -26,10 +26,13 @@ unless followed by the governed launcher/receipt flow.
 Guarded acquisition uses the same launcher with explicit execution and guard:
 
 ```powershell
-$env:VIRUSSHARE_API_KEY = '<from-lab-secret-store>'
+$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = '<from-lab-secret-store>'
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
 ```
+
+VirusShare fallback launchers remain available only as conditional fallback
+evidence when a source decision selects that route.
 
 ### Individual Acquisition
 
