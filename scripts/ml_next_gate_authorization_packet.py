@@ -240,11 +240,12 @@ def build_report(
     }
     capture_helper = transcript_template["capture_helper"]
     template_body = transcript_template["template"]
-    guarded_packet_ref = (
-        str(virusshare_fallback_packet_path.resolve())
-        if source_aware_virusshare_fallback
-        else str(template_body["guarded_run_command_packet_ref"])
-    )
+    if source_aware_virusshare_fallback:
+        guarded_packet_ref = str(virusshare_fallback_packet_path.resolve())
+    elif "post-lab-root" in master_handoff_path.name:
+        guarded_packet_ref = str(DEFAULT_RUNS / "20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json")
+    else:
+        guarded_packet_ref = str(template_body["guarded_run_command_packet_ref"])
     transcript_capture_contract = {
         "template_ref": str(transcript_template_path.resolve()),
         "template_validation": transcript_template_mode,
@@ -662,6 +663,9 @@ def build_report(
             and (
                 str(transcript_capture_contract["guarded_run_command_packet_ref"]).endswith(
                     "20260604T-ml-wave1-guarded-run-command-packet.json"
+                )
+                or str(transcript_capture_contract["guarded_run_command_packet_ref"]).endswith(
+                    "20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json"
                 )
                 or str(transcript_capture_contract["guarded_run_command_packet_ref"]).endswith(
                     "20260618T-ml-virusshare-fallback-command-packet.json"

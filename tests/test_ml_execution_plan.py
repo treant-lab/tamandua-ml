@@ -87,7 +87,7 @@ def test_build_plan_contains_parallel_ml_waves() -> None:
     assert "docs/benchmarks/runs/20260604T-ml-wave1-go-no-go.json" in ml_data["required_artifacts"]
     assert "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json" in ml_data["required_artifacts"]
     assert "docs/benchmarks/runs/20260604T-ml-wave1-operator-handoff-index.json" in ml_data["required_artifacts"]
-    assert "docs/benchmarks/runs/20260604T-ml-wave1-guarded-run-command-packet.json" in ml_data["required_artifacts"]
+    assert "docs/benchmarks/runs/20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json" in ml_data["required_artifacts"]
     assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1" in ml_data[
         "required_artifacts"
     ]
@@ -399,7 +399,7 @@ def test_execution_plan_validator_rejects_acquisition_launcher_missing_guarded_r
     write_handoff(plan, handoff_dir)
     launcher = handoff_dir / "wave_1_real_acquisition_launcher.ps1"
     original = launcher.read_text(encoding="utf-8")
-    required_snippet = "--wave1-guarded-run-command-packet docs\\benchmarks\\runs\\20260604T-ml-wave1-guarded-run-command-packet.json"
+    required_snippet = "--wave1-guarded-run-command-packet docs\\benchmarks\\runs\\20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json"
     launcher.write_text(original.replace(required_snippet, "--removed-guarded-run-command-packet"), encoding="utf-8")
 
     try:
@@ -721,7 +721,7 @@ def test_write_handoff_materializes_wave_files(tmp_path: Path) -> None:
     assert "Coordination plan only" in readme
     assert "production validation pending" in readme
     assert "Wave 1 Operator Sequence" in readme
-    assert "20260604T-ml-wave1-guarded-run-command-packet.json" in readme
+    assert "20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json" in readme
     assert "wave_1_virusshare_fallback_acquisition_launcher.ps1" in readme
     assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in readme
     assert "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" in readme
@@ -755,7 +755,7 @@ def test_wave_1_real_acquisition_launcher_writes_transcript() -> None:
     assert "--wave1-lab-run-intake" in launcher
     assert "--wave1-pre-execution-checklist" in launcher
     assert "--wave1-execution-environment-preflight" in launcher
-    assert "--wave1-operator-go-no-go-summary docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-go-no-go-summary.json" in launcher
+    assert "--wave1-operator-go-no-go-summary docs\\benchmarks\\runs\\20260621T-ml-wave1-operator-go-no-go-summary-post-lab-root.json" in launcher
     assert "--wave1-lab-transcript-template" in launcher
     assert "--wave1-operator-launch-brief" not in launcher
     assert "20260604T-ml-wave1-real-acquisition.stdout.txt" in launcher
@@ -775,7 +775,7 @@ def test_wave_1_real_acquisition_launcher_writes_transcript() -> None:
     assert "$transcriptTemplateReport = Get-Content -Raw -LiteralPath $transcriptTemplatePath | ConvertFrom-Json" in launcher
     assert "$transcript = $transcriptTemplateReport.template" in launcher
     assert "Wave 1 transcript template acquisition command does not match launcher command." in launcher
-    assert "20260604T-ml-wave1-guarded-run-command-packet.json" in launcher
+    assert "20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json" in launcher
     assert "$transcript.returncode = [int]$returnCode" in launcher
     assert "api_version = 'tamandua.io/ml-wave1-acquisition-transcript/v1'" not in launcher
     assert "kind = 'MLWave1AcquisitionTranscript'" not in launcher
@@ -913,7 +913,7 @@ def test_wave_1_real_acquisition_launcher_is_guarded() -> None:
     assert "Run ml_prelab_validation_launcher.ps1 before guarded real acquisition." in launcher
     assert "--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json" in launcher
     assert "--wave1-pre-execution-checklist docs\\benchmarks\\runs\\20260621T-ml-wave1-pre-execution-checklist-post-lab-root.json" in launcher
-    assert "20260604T-ml-wave1-operator-go-no-go-summary.json" in launcher
+    assert "20260621T-ml-wave1-operator-go-no-go-summary-post-lab-root.json" in launcher
     assert "if (-not $wave1GoNoGo.operator_decision.ready_for_operator_go_no_go)" in launcher
     assert "Wave 1 operator go/no-go summary is not green; refusing real acquisition." in launcher
     assert "if ($wave1GoNoGo.operator_decision.execute_guard_env -ne 'TAMANDUA_ALLOW_ML_REAL_ACQUISITION')" in launcher
@@ -1194,7 +1194,7 @@ def test_ml_prelab_validation_launcher_runs_only_no_execution_sweeps() -> None:
     assert "--wave1-go-no-go docs\\benchmarks\\runs\\20260604T-ml-wave1-go-no-go.json" in launcher
     assert "--wave1-execute-guard docs\\benchmarks\\runs\\20260604T-ml-wave1-execute-guard-probe.json" in launcher
     assert "--wave1-operator-launch-brief docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json" in launcher
-    assert "--wave1-operator-go-no-go-summary docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-go-no-go-summary.json" in launcher
+    assert "--wave1-operator-go-no-go-summary docs\\benchmarks\\runs\\20260621T-ml-wave1-operator-go-no-go-summary-post-lab-root.json" in launcher
     assert "--wave1-post-acquisition-go-no-go-summary docs\\benchmarks\\runs\\20260604T-ml-wave1-post-acquisition-go-no-go-summary.json" in launcher
     assert "--wave1-execution-packet-consistency docs\\benchmarks\\runs\\20260604T-ml-wave1-execution-packet-consistency.json" in launcher
     assert "--wave1-lab-run-intake docs\\benchmarks\\runs\\20260604T-ml-wave1-lab-run-intake.json" in launcher
