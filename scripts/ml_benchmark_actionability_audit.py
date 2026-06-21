@@ -37,13 +37,13 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.json"
-DEFAULT_HANDOFF_BUNDLE = DEFAULT_RUNS / "20260620T2015Z-ml-benchmark-critical-path-handoff-bundle-contract-packets.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
+DEFAULT_HANDOFF_BUNDLE = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json"
 DEFAULT_HANDOFF_CONSISTENCY = (
-    DEFAULT_RUNS / "20260620T2025Z-ml-benchmark-critical-path-handoff-consistency-contract-packets.json"
+    DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.json"
 )
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2035Z-ml-benchmark-actionability-audit-contract-packets.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2035Z-ml-benchmark-actionability-audit-contract-packets.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-onnx-runtime.md"
 
 
 def load_json(path: Path) -> dict[str, Any]:

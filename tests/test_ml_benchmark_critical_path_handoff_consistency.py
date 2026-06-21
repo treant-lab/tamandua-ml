@@ -146,7 +146,7 @@ def test_build_report_passes_when_bundle_matches_critical_path(tmp_path: Path, m
     assert report["summary"]["source_mismatches"] == 0
     assert report["source_status_summary"]["critical_path_validated"] is True
     assert report["source_status_summary"]["handoff_bundle_validated"] is True
-    assert report["source_status_summary"]["check_count"] == 11
+    assert report["source_status_summary"]["check_count"] == 12
     assert report["source_status_summary"]["handoff_evidence_items_match_critical_path"] is True
     assert report["source_status_summary"]["validation_command_hashes_match"] is True
     assert report["source_status_summary"]["failed_checks"] == 0

@@ -18,9 +18,9 @@ def test_build_report_marks_current_benchmark_path_actionable() -> None:
     report = build_report(
         report_id="test_actionability_audit",
         queue_path=RUNS / "20260604T-ml-benchmark-unblock-queue.json",
-        critical_path=RUNS / "20260604T-ml-benchmark-critical-path.json",
-        handoff_bundle=RUNS / "20260604T-ml-benchmark-critical-path-handoff-bundle.json",
-        handoff_consistency=RUNS / "20260604T-ml-benchmark-critical-path-handoff-consistency.json",
+        critical_path=RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json",
+        handoff_bundle=RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json",
+        handoff_consistency=RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.json",
     )
 
     summary = report["summary"]
