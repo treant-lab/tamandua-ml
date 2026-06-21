@@ -106,6 +106,39 @@ def test_build_report_blocks_on_unready_waves_and_missing_artifacts(tmp_path: Pa
     assert report["completion_summary"]["goal_ready"] is False
 
 
+def test_wave1_requirement_title_tracks_current_source_route(tmp_path: Path, monkeypatch) -> None:
+    paths = {}
+    for spec in audit.READINESS_INPUTS:
+        path = tmp_path / f"{spec['name']}.json"
+        path.write_text("{}", encoding="utf-8")
+        paths[spec["path_arg"]] = path
+
+    def fake_validate_ref(path, schema, validator):
+        payload = {
+            "go_for_guarded_real_acquisition": False,
+            "ready_for_ml1_candidate": False,
+            "ready_for_ml2_ml3_parity": False,
+            "ready_for_ml4_service_benchmark": False,
+            "ready_for_ml5_pipeline_replay": False,
+            "ready_for_ml6_holdout": False,
+            "blockers": ["missing_dependency"],
+        }
+        return True, f"{path} valid", payload
+
+    monkeypatch.setattr(audit, "validate_ref", fake_validate_ref)
+    artifacts = artifact_paths(tmp_path)
+
+    report = build_report(tmp_path, paths, artifacts)
+    wave1 = next(
+        item
+        for item in report["completion_requirements"]
+        if item["requirement_id"] == "wave1_governed_acquisition"
+    )
+
+    assert wave1["title"] == "Current governed source acquisition completed in isolated lab"
+    assert "MalwareBazaar" not in wave1["title"]
+
+
 def test_build_report_namespaces_lane_blockers(tmp_path: Path, monkeypatch) -> None:
     paths = {}
     for spec in audit.READINESS_INPUTS:

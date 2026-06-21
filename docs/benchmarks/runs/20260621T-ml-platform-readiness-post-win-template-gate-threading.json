@@ -3,7 +3,7 @@
   "kind": "MLPlatformReadinessAudit",
   "metadata": {
     "report_id": "20260621T_ml_platform_readiness_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T11:12:43.696053+00:00",
+    "generated_at": "2026-06-21T11:57:17.657460+00:00",
     "created_by": "tamandua-ml-platform-readiness-audit",
     "claim_boundary": "No-execution ML platform readiness audit only. Does not acquire samples, train models, export ONNX, run inference, build fixtures, run benchmarks, or contact live services."
   },
@@ -19,8 +19,10 @@
   },
   "production_candidate_ready": false,
   "blockers": [
-    "invalid_readiness:ml1_candidate",
-    "ml1_candidate:invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
+    "ml1_candidate_not_ready",
+    "ml1_candidate:ml_execution_master_handoff_not_ready",
+    "ml1_candidate:manifest_publish_receipt_incomplete",
+    "ml1_candidate:missing_canonical_dataset_manifest",
     "ml2_ml3_parity_not_ready",
     "ml2_ml3_parity:wave2_ml1_readiness_valid",
     "ml2_ml3_parity:wave2_ml1_readiness_blocked",
@@ -82,12 +84,14 @@
       "lane": "Wave 2",
       "name": "ml1_candidate",
       "evidence_ref": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json",
-      "valid": false,
+      "valid": true,
       "ready": false,
       "ready_field": "ready_for_ml1_candidate",
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json (jsonschema+built-in)",
       "blockers": [
-        "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff"
+        "ml_execution_master_handoff_not_ready",
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest"
       ]
     },
     {
@@ -308,7 +312,7 @@
     {
       "requirement_id": "wave1_governed_acquisition",
       "lane": "Wave 1",
-      "title": "Governed MalwareBazaar/goodware acquisition completed in isolated lab",
+      "title": "Current governed source acquisition completed in isolated lab",
       "status": "incomplete",
       "evidence_refs": [
         {
@@ -374,7 +378,9 @@
         }
       ],
       "blockers": [
-        "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
+        "ml_execution_master_handoff_not_ready",
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
         "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
       ]
     },
@@ -398,7 +404,9 @@
         }
       ],
       "blockers": [
-        "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
+        "ml_execution_master_handoff_not_ready",
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
         "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
         "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
       ]
@@ -600,7 +608,9 @@
         "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
       ],
       "blockers": [
-        "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
+        "ml_execution_master_handoff_not_ready",
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
         "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
       ]
     },
@@ -617,7 +627,9 @@
         "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
       ],
       "blockers": [
-        "invalid_readiness:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff",
+        "ml_execution_master_handoff_not_ready",
+        "manifest_publish_receipt_incomplete",
+        "missing_canonical_dataset_manifest",
         "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
         "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-card.md"
       ]

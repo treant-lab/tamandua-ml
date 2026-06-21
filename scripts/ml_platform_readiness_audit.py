@@ -555,7 +555,7 @@ def build_report(
         requirement_state(
             requirement_id="wave1_governed_acquisition",
             lane="Wave 1",
-            title="Governed MalwareBazaar/goodware acquisition completed in isolated lab",
+            title="Current governed source acquisition completed in isolated lab",
             evidence=[wave1_acquisition_transcript, wave1_acquisition_receipt],
             blockers=lane_blockers["guarded_real_acquisition"],
         ),
