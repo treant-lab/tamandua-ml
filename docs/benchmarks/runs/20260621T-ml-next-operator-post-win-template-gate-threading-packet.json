@@ -3,11 +3,11 @@
   "kind": "MLNextOperatorPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_operator_post_win_template_gate_threading_packet",
-    "generated_at": "2026-06-21T12:11:30.962964+00:00",
+    "generated_at": "2026-06-21T15:24:55.827329+00:00",
     "created_by": "tamandua-ml-next-operator-packet",
     "claim_boundary": "No-execution operator digest only. It does not set guards, acquire samples, publish manifests, train models, export ONNX, run inference, run benchmarks, push mirrors, or contact live services."
   },
-  "source_authorization_packet": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json",
+  "source_authorization_packet": "docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-win-template-gate-threading-governed.json",
   "operator_decision": {
     "package_id": "ml_data_governed_acquisition",
     "ready_for_guarded_execution": false,

@@ -584,6 +584,7 @@ def render_handoff_readme(plan: dict[str, Any]) -> str:
     lines.append("- `wave_1_real_acquisition_launcher.ps1`: guarded launcher for real MalwareBazaar, vx/InTheWild inventory, and goodware acquisition.")
     lines.append("- `wave_1_virusshare_fallback_acquisition_launcher.ps1`: guarded launcher for real VirusShare fallback acquisition from the approved fallback packet.")
     lines.append("- `wave_1_virusshare_fallback_readiness_launcher.ps1`: no-execution readiness launcher for the VirusShare fallback command packet.")
+    lines.append("- `wave_1_virusshare_secret_ready_launcher.ps1`: no-execution refresh for the current post-403 VirusShare status, authorization, and operator packet after the lab secret is present.")
     lines.append("- `wave_1_post_acquisition_refresh_launcher.ps1`: no-execution refresh for Wave 1 receipts, ML-1 readiness, and closure gate after acquisition.")
     lines.append("- `wave_1_manifest_publish_launcher.ps1`: guarded launcher for sanitized manifest publication after acquisition.")
     lines.append("- `wave_2_ml1_candidate_launcher.ps1`: guarded launcher for candidate training, ONNX export, ML-1 benchmark, and model card generation.")
@@ -604,12 +605,13 @@ def render_handoff_readme(plan: dict[str, Any]) -> str:
             "1. Run `ml_prelab_validation_launcher.ps1` without execution guards.",
             "2. Run `wave_1_real_acquisition_launcher.ps1` in validation-only mode.",
             "3. If MalwareBazaar is blocked, run `wave_1_virusshare_fallback_readiness_launcher.ps1` to refresh the fallback packet check and print the guarded VirusShare sequence.",
-            "4. Run `wave_1_virusshare_fallback_acquisition_launcher.ps1` in validation-only mode if using the VirusShare fallback path.",
-            "5. In the isolated lab shell, run `$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'`, set `VIRUSSHARE_API_KEY` only if using the fallback path, then run the selected guarded acquisition command with `-Execute`.",
-            "6. Capture `20260604T-ml-wave1-real-acquisition-transcript.json` plus sanitized stdout/stderr hashes.",
-            "7. Run `wave_1_post_acquisition_refresh_launcher.ps1` without `-Execute`.",
-            "8. In a separate publish shell, run `$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'`, then run `wave_1_manifest_publish_launcher.ps1 -Execute`.",
-            "9. Clear `TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH` and rerun `wave_1_post_acquisition_refresh_launcher.ps1` before ML-1 training.",
+            "4. Set `VIRUSSHARE_API_KEY` from the isolated lab secret store, then run `wave_1_virusshare_secret_ready_launcher.ps1` without execution guards.",
+            "5. Run `wave_1_virusshare_fallback_acquisition_launcher.ps1` in validation-only mode if using the VirusShare fallback path.",
+            "6. In the isolated lab shell, run `$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'`, keep `VIRUSSHARE_API_KEY` in the process env only, then run the selected guarded acquisition command with `-Execute`.",
+            "7. Capture `20260604T-ml-wave1-real-acquisition-transcript.json` plus sanitized stdout/stderr hashes.",
+            "8. Run `wave_1_post_acquisition_refresh_launcher.ps1` without `-Execute`.",
+            "9. In a separate publish shell, run `$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'`, then run `wave_1_manifest_publish_launcher.ps1 -Execute`.",
+            "10. Clear `TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH` and rerun `wave_1_post_acquisition_refresh_launcher.ps1` before ML-1 training.",
             "",
             "The manifest publish step must publish only sanitized manifests and hashes. Raw malware bytes stay in `TAMANDUA_ML_DATA_ROOT` outside Git.",
         ]
@@ -2011,6 +2013,100 @@ def render_wave_1_virusshare_fallback_readiness_launcher() -> str:
     )
 
 
+def render_wave_1_virusshare_secret_ready_launcher() -> str:
+    return "\n".join(
+        [
+            "$ErrorActionPreference = 'Stop'",
+            "$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path",
+            "$repoRoot = Resolve-Path (Join-Path $scriptDir '..\\..\\..\\..')",
+            "Set-Location $repoRoot",
+            "",
+            "if ($env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION) {",
+            "    throw 'VirusShare secret-ready launcher is no-execution; unset TAMANDUA_ALLOW_ML_REAL_ACQUISITION.'",
+            "}",
+            "if ($env:TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD) {",
+            "    throw 'VirusShare secret-ready launcher keeps VX metadata-only; unset TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD.'",
+            "}",
+            "if ($env:TAMANDUA_ALLOW_ML_METADATA_PROBE) {",
+            "    throw 'VirusShare secret-ready launcher uses local artifacts only; unset TAMANDUA_ALLOW_ML_METADATA_PROBE.'",
+            "}",
+            "",
+            "$dataRoot = [Environment]::GetEnvironmentVariable('TAMANDUA_ML_DATA_ROOT', 'Process')",
+            "if ([string]::IsNullOrWhiteSpace($dataRoot) -or $dataRoot.StartsWith('<')) {",
+            "    throw 'Set TAMANDUA_ML_DATA_ROOT to the external isolated malware lab data root before VirusShare secret-ready refresh.'",
+            "}",
+            "$resolvedRepoRoot = [System.IO.Path]::GetFullPath($repoRoot).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)",
+            "$resolvedDataRoot = [System.IO.Path]::GetFullPath($dataRoot).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)",
+            "$repoPrefix = $resolvedRepoRoot + [System.IO.Path]::DirectorySeparatorChar",
+            "if ($resolvedDataRoot.Equals($resolvedRepoRoot, [System.StringComparison]::OrdinalIgnoreCase) -or $resolvedDataRoot.StartsWith($repoPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {",
+            "    throw 'TAMANDUA_ML_DATA_ROOT must point outside the Git checkout before VirusShare secret-ready refresh.'",
+            "}",
+            "$virusshareKey = [Environment]::GetEnvironmentVariable('VIRUSSHARE_API_KEY', 'Process')",
+            "if ([string]::IsNullOrWhiteSpace($virusshareKey) -or $virusshareKey.StartsWith('<') -or $virusshareKey -match 'placeholder|example|dummy|changeme|your[_-]?key') {",
+            "    throw 'Set a real non-placeholder VIRUSSHARE_API_KEY from the isolated lab secret store before VirusShare secret-ready refresh.'",
+            "}",
+            "",
+            "Write-Host 'Refreshing VirusShare post-secret readiness without acquisition, manifest publication, training, inference, benchmarks, or live services beyond the approved readiness checks.'",
+            "& powershell -NoProfile -File (Join-Path $scriptDir 'wave_1_virusshare_fallback_readiness_launcher.ps1')",
+            "if ($LASTEXITCODE -ne 0) { throw 'VirusShare fallback readiness refresh failed.' }",
+            "",
+            "python apps\\tamandua_ml\\scripts\\ml_execution_status.py `",
+            "    --handoff-dir docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff `",
+            "    --source-decision docs\\benchmarks\\runs\\20260621T-ml-wave1-source-decision-post-malwarebazaar-403.json `",
+            "    --output docs\\benchmarks\\runs\\20260621T-ml-execution-status-post-malwarebazaar-403-virusshare-lab-root.json `",
+            "    --markdown-output docs\\benchmarks\\runs\\20260621T-ml-execution-status-post-malwarebazaar-403-virusshare-lab-root.md `",
+            "    --report-id 20260621T_ml_execution_status_post_malwarebazaar_403_virusshare_lab_root",
+            "if ($LASTEXITCODE -ne 0) { throw 'Post-secret VirusShare execution status refresh failed.' }",
+            "",
+            "python apps\\tamandua_ml\\scripts\\run_ml_next_action.py `",
+            "    --status docs\\benchmarks\\runs\\20260621T-ml-execution-status-post-malwarebazaar-403-virusshare-lab-root.json `",
+            "    --source-decision docs\\benchmarks\\runs\\20260621T-ml-wave1-source-decision-post-malwarebazaar-403.json `",
+            "    --platform-readiness-audit docs\\benchmarks\\runs\\20260621T-ml-platform-readiness-post-win-template-gate-threading.json `",
+            "    --print-only `",
+            "    --output docs\\benchmarks\\runs\\20260621T-ml-next-action-post-malwarebazaar-403-virusshare-lab-root.run.json",
+            "if ($LASTEXITCODE -ne 0) { throw 'Post-secret VirusShare next-action refresh failed.' }",
+            "",
+            "python apps\\tamandua_ml\\scripts\\ml_next_gate_authorization_packet.py `",
+            "    --master-handoff docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json `",
+            "    --operator-launch-brief docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json `",
+            "    --next-action-validation-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-malwarebazaar-403-virusshare-lab-root.run.json `",
+            "    --transcript-template docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.template.json `",
+            "    --goal-snapshot docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json `",
+            "    --operator-roadmap docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md `",
+            "    --source-decision docs\\benchmarks\\runs\\20260621T-ml-wave1-source-decision-post-malwarebazaar-403.json `",
+            "    --virusshare-fallback-packet docs\\benchmarks\\runs\\20260618T-ml-virusshare-fallback-command-packet.json `",
+            "    --output docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-malwarebazaar-403-virusshare-lab-root.json `",
+            "    --markdown-output docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-malwarebazaar-403-virusshare-lab-root.md `",
+            "    --report-id 20260621T_ml_next_gate_authorization_post_malwarebazaar_403_virusshare_lab_root",
+            "if ($LASTEXITCODE -ne 0 -and -not (Test-Path 'docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-malwarebazaar-403-virusshare-lab-root.json')) {",
+            "    throw 'Post-secret VirusShare next-gate authorization failed before writing JSON.'",
+            "}",
+            "",
+            "python apps\\tamandua_ml\\scripts\\ml_next_operator_packet.py `",
+            "    --authorization-packet docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-malwarebazaar-403-virusshare-lab-root.json `",
+            "    --output docs\\benchmarks\\runs\\20260621T-ml-next-operator-post-malwarebazaar-403-virusshare-lab-root-packet.json `",
+            "    --markdown-output docs\\benchmarks\\runs\\20260621T-ml-next-operator-post-malwarebazaar-403-virusshare-lab-root-packet.md `",
+            "    --report-id 20260621T_ml_next_operator_post_malwarebazaar_403_virusshare_lab_root_packet",
+            "if ($LASTEXITCODE -ne 0) { throw 'Post-secret VirusShare next-operator packet refresh failed.' }",
+            "",
+            "python tools\\detection_validation\\validate_ml_contracts.py `",
+            "    --next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-malwarebazaar-403-virusshare-lab-root.run.json `",
+            "    --ml-next-gate-authorization-packet docs\\benchmarks\\runs\\20260621T-ml-next-gate-authorization-post-malwarebazaar-403-virusshare-lab-root.json `",
+            "    --ml-next-operator-packet docs\\benchmarks\\runs\\20260621T-ml-next-operator-post-malwarebazaar-403-virusshare-lab-root-packet.json",
+            "if ($LASTEXITCODE -ne 0) { throw 'Post-secret VirusShare packet contract validation failed.' }",
+            "",
+            "$operatorPacket = Get-Content 'docs\\benchmarks\\runs\\20260621T-ml-next-operator-post-malwarebazaar-403-virusshare-lab-root-packet.json' -Raw | ConvertFrom-Json",
+            "Write-Host ('ready_for_guarded_execution=' + $operatorPacket.operator_decision.ready_for_guarded_execution)",
+            "Write-Host ('authorized_for_guarded_execution=' + $operatorPacket.operator_decision.authorized_for_guarded_execution)",
+            "Write-Host ('publication_decision=' + $operatorPacket.operator_decision.publication_decision)",
+            "Write-Host ('source_auth.env=' + $operatorPacket.source_auth.env)",
+            "Write-Host 'Next step: run wave_1_virusshare_fallback_acquisition_launcher.ps1 in validation-only mode, then run the guarded acquisition only after the packet is authorized and the real acquisition guard is set.'",
+            "exit 0",
+            "",
+        ]
+    )
+
+
 def render_wave_1_manifest_publish_launcher() -> str:
     command = (
         "python apps\\tamandua_ml\\scripts\\publish_dataset_manifest.py "
@@ -3139,6 +3235,10 @@ def write_handoff(plan: dict[str, Any], handoff_dir: Path) -> None:
     )
     (handoff_dir / "wave_1_virusshare_fallback_readiness_launcher.ps1").write_text(
         render_wave_1_virusshare_fallback_readiness_launcher(),
+        encoding="utf-8",
+    )
+    (handoff_dir / "wave_1_virusshare_secret_ready_launcher.ps1").write_text(
+        render_wave_1_virusshare_secret_ready_launcher(),
         encoding="utf-8",
     )
     (handoff_dir / "wave_1_post_acquisition_refresh_launcher.ps1").write_text(

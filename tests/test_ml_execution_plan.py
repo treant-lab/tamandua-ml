@@ -27,6 +27,7 @@ from ml_execution_plan import (
     render_wave_1_real_acquisition_launcher,
     render_wave_1_virusshare_fallback_acquisition_launcher,
     render_wave_1_virusshare_fallback_readiness_launcher,
+    render_wave_1_virusshare_secret_ready_launcher,
     render_wave_2_ml1_candidate_launcher,
     render_wave_2_ml2_ml3_parity_launcher,
     render_wave_2_ml4_service_launcher,
@@ -707,6 +708,7 @@ def test_write_handoff_materializes_wave_files(tmp_path: Path) -> None:
     assert (tmp_path / "wave_1_real_acquisition_launcher.ps1").exists()
     assert (tmp_path / "wave_1_virusshare_fallback_acquisition_launcher.ps1").exists()
     assert (tmp_path / "wave_1_virusshare_fallback_readiness_launcher.ps1").exists()
+    assert (tmp_path / "wave_1_virusshare_secret_ready_launcher.ps1").exists()
     assert (tmp_path / "wave_1_post_acquisition_refresh_launcher.ps1").exists()
     assert (tmp_path / "wave_1_manifest_publish_launcher.ps1").exists()
     assert (tmp_path / "wave_2_ml1_candidate_launcher.ps1").exists()
@@ -724,6 +726,7 @@ def test_write_handoff_materializes_wave_files(tmp_path: Path) -> None:
     assert "20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json" in readme
     assert "wave_1_virusshare_fallback_acquisition_launcher.ps1" in readme
     assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in readme
+    assert "wave_1_virusshare_secret_ready_launcher.ps1" in readme
     assert "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" in readme
     assert "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'" in readme
     assert "wave_1_post_acquisition_refresh_launcher.ps1" in readme
@@ -831,6 +834,32 @@ def test_wave_1_virusshare_fallback_readiness_launcher_is_no_execution() -> None
     assert "Operator commands from packet:" in launcher
     assert "Start-Process" not in launcher
     assert "download_production_dataset.py --output" not in launcher
+
+
+def test_wave_1_virusshare_secret_ready_launcher_is_no_execution_post_secret_refresh() -> None:
+    launcher = render_wave_1_virusshare_secret_ready_launcher()
+
+    assert "VirusShare secret-ready launcher is no-execution" in launcher
+    assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION" in launcher
+    assert "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD" in launcher
+    assert "TAMANDUA_ALLOW_ML_METADATA_PROBE" in launcher
+    assert "TAMANDUA_ML_DATA_ROOT must point outside the Git checkout" in launcher
+    assert "Set a real non-placeholder VIRUSSHARE_API_KEY" in launcher
+    assert "wave_1_virusshare_fallback_readiness_launcher.ps1" in launcher
+    assert "ml_execution_status.py" in launcher
+    assert "run_ml_next_action.py" in launcher
+    assert "--print-only" in launcher
+    assert "ml_next_gate_authorization_packet.py" in launcher
+    assert "ml_next_operator_packet.py" in launcher
+    assert "20260621T-ml-next-action-post-malwarebazaar-403-virusshare-lab-root.run.json" in launcher
+    assert "20260621T-ml-next-gate-authorization-post-malwarebazaar-403-virusshare-lab-root.json" in launcher
+    assert "20260621T-ml-next-operator-post-malwarebazaar-403-virusshare-lab-root-packet.json" in launcher
+    assert "--ml-next-operator-packet docs\\benchmarks\\runs\\20260621T-ml-next-operator-post-malwarebazaar-403-virusshare-lab-root-packet.json" in launcher
+    assert "source_auth.env=" in launcher
+    assert "Start-Process" not in launcher
+    assert "-Execute" not in launcher
+    assert "download_production_dataset.py --output" not in launcher
+    assert "publish_dataset_manifest.py" not in launcher
 
 
 def test_wave_1_virusshare_fallback_acquisition_launcher_is_guarded_and_writes_transcript() -> None:
