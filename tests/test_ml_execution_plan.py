@@ -91,17 +91,17 @@ def test_build_plan_contains_parallel_ml_waves() -> None:
     assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1" in ml_data[
         "required_artifacts"
     ]
-    assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1" in ml_data[
+    assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1" not in ml_data[
         "required_artifacts"
     ]
-    assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_readiness_launcher.ps1" in ml_data[
+    assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_readiness_launcher.ps1" not in ml_data[
         "required_artifacts"
     ]
     assert "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_post_acquisition_refresh_launcher.ps1" in ml_data["required_artifacts"]
     assert any("wave_1_post_acquisition_refresh_launcher.ps1" in command for command in ml_data["safe_commands"])
     assert any("wave_1_real_acquisition_launcher.ps1" in command for command in ml_data["safe_commands"])
-    assert any("wave_1_virusshare_fallback_acquisition_launcher.ps1" in command for command in ml_data["safe_commands"])
-    assert any("wave_1_virusshare_fallback_readiness_launcher.ps1" in command for command in ml_data["safe_commands"])
+    assert not any("wave_1_virusshare_fallback_acquisition_launcher.ps1" in command for command in ml_data["safe_commands"])
+    assert not any("wave_1_virusshare_fallback_readiness_launcher.ps1" in command for command in ml_data["safe_commands"])
     assert any("--dry-run-plan" in command and "--resume" in command for command in ml_data["safe_commands"])
     assert not any("download_production_dataset.py" in command and "--dry-run-plan" not in command for command in ml_data["safe_commands"])
     assert len(ml_data["safe_command_fingerprints"]) == len(ml_data["safe_commands"])
@@ -660,7 +660,7 @@ def test_wave_1_handoff_keeps_vx_inventory_only() -> None:
     assert "TAMANDUA_ML_DATA_ROOT" in handoff
     assert "Approved launcher path:" in handoff
     assert "wave_1_real_acquisition_launcher.ps1" in handoff
-    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute" in handoff
+    assert "wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute" not in handoff
     assert "wave_1_manifest_publish_launcher.ps1 -Execute" in handoff
     assert handoff.count("wave_1_post_acquisition_refresh_launcher.ps1") >= 2
     assert "Underlying commands for lab debugging only:" in handoff

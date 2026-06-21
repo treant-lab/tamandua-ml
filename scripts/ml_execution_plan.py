@@ -144,8 +144,6 @@ def build_packages(environ: dict[str, str] | None = None) -> list[MlPackage]:
                 "apps/tamandua_ml/scripts/download_production_dataset.py",
                 "apps/tamandua_ml/scripts/publish_dataset_manifest.py",
                 "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1",
-                "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1",
-                "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_readiness_launcher.ps1",
                 "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_manifest_publish_launcher.ps1",
                 "docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_post_acquisition_refresh_launcher.ps1",
             ],
@@ -155,8 +153,6 @@ def build_packages(environ: dict[str, str] | None = None) -> list[MlPackage]:
             "safe_commands": [
                 "python apps/tamandua_ml/scripts/download_production_dataset.py --output $env:TAMANDUA_ML_DATA_ROOT/production --samples-per-class 10000 --skip-vt-validation --vx-inventory docs/benchmarks/runs/ml-vx-inthewild-inventory.json --resume --dry-run-plan --dry-run-output docs/benchmarks/runs/ml-prod-candidate-v1-acquisition-dry-run.json",
                 "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1",
-                "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1",
-                "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_readiness_launcher.ps1",
                 "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_post_acquisition_refresh_launcher.ps1",
                 "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_manifest_publish_launcher.ps1",
             ],
@@ -513,9 +509,6 @@ def render_wave_handoff(plan: dict[str, Any], wave_number: int) -> str:
         "ml_data_governed_acquisition": [
             "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1",
             "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_real_acquisition_launcher.ps1 -Execute",
-            "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1",
-            "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute",
-            "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_virusshare_fallback_readiness_launcher.ps1",
             "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_post_acquisition_refresh_launcher.ps1",
             "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_manifest_publish_launcher.ps1 -Execute",
             "powershell -NoProfile -File docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/wave_1_post_acquisition_refresh_launcher.ps1",
