@@ -219,6 +219,10 @@ def test_build_report_marks_real_agent_onnx_results_as_pass(tmp_path: Path) -> N
     report = build_report(args(fixture=str(fixture), cargo_output=str(cargo_output), agent_results=str(agent_results)))
 
     assert report["quality_gate"]["status"] == "pass"
+    assert report["environment"]["onnxruntime_version"] == "1.21.0"
+    assert report["environment"]["onnxruntime_version_source"] == "fixture"
+    assert "runner_onnxruntime_python_version" in report["environment"]
+    assert "runner_ort_dylib_path" in report["environment"]
     assert report["metrics"]["verdict_agreement"] == 1.0
     assert report["metrics"]["confidence_delta_p95"] == 0.00001
     assert next(check for check in report["quality_gate"]["checks"] if check["name"] == "rust_agent_onnx_parity")[

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import platform
 import subprocess
 from datetime import datetime, timezone
@@ -41,6 +42,14 @@ def command_output(command: list[str]) -> str | None:
         return None
     output = (completed.stdout or completed.stderr or "").strip()
     return output or None
+
+
+def python_onnxruntime_version() -> str | None:
+    try:
+        import onnxruntime as ort  # type: ignore[import-not-found]
+    except Exception:
+        return None
+    return str(getattr(ort, "__version__", "") or "") or None
 
 
 def parse_cargo_output(path: Path | None) -> dict[str, Any]:
@@ -303,6 +312,9 @@ def build_report(args: argparse.Namespace) -> dict[str, Any]:
             "rust_version": command_output(["rustc", "--version"]),
             "cargo_version": command_output(["cargo", "--version"]),
             "onnxruntime_version": fixture.get("environment", {}).get("onnxruntime_version"),
+            "onnxruntime_version_source": "fixture",
+            "runner_onnxruntime_python_version": python_onnxruntime_version(),
+            "runner_ort_dylib_path": os.environ.get("ORT_DYLIB_PATH"),
             "agent_features": ["onnx", "ml-local"] if status == "pass" else ["fixture-contract"],
         },
         "metrics": {
