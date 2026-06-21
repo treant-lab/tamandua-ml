@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_VALIDATOR = ROOT / "tools/detection_validation/validate_ml_contracts.py"
 DEFAULT_PRELAB = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff/ml_prelab_validation_launcher.ps1"

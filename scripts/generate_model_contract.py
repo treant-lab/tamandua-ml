@@ -18,11 +18,14 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_TEMPLATE = ROOT / "docs/apps/tamandua_ml/examples/ml_model_contract_malware_smell_onnx_v1.json"
 PRODUCTION_CANDIDATE_DATASET_ID = "ml-prod-candidate-v1"
 PRODUCTION_CANDIDATE_REPORT_ID = "ml_prod_candidate_v1_ml1"
 PRODUCTION_CANDIDATE_MANIFEST_REF = "docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json"
+PRODUCTION_CANDIDATE_CONTRACT_REF = "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -60,8 +63,25 @@ def is_passed_production_candidate(report: dict[str, Any], manifest: dict[str, A
     return not reasons, reasons
 
 
-def quality_checks(report: dict[str, Any], manifest: dict[str, Any]) -> tuple[str, list[dict[str, str]]]:
+def onnx_metadata_reasons(metadata: dict[str, Any]) -> list[str]:
+    reasons: list[str] = []
+    if metadata.get("contract_ref") != PRODUCTION_CANDIDATE_CONTRACT_REF:
+        reasons.append(f"ONNX metadata contract_ref is {metadata.get('contract_ref')!r}")
+    if metadata.get("model_contract_type") != "malware_smell_onnx":
+        reasons.append(f"ONNX metadata model_contract_type is {metadata.get('model_contract_type')!r}")
+    if metadata.get("input_shape") != [1, 3, 64, 64]:
+        reasons.append(f"ONNX metadata input_shape is {metadata.get('input_shape')!r}")
+    if metadata.get("num_classes") != 8:
+        reasons.append(f"ONNX metadata num_classes is {metadata.get('num_classes')!r}")
+    if metadata.get("opset_version") != 17:
+        reasons.append(f"ONNX metadata opset_version is {metadata.get('opset_version')!r}")
+    return reasons
+
+
+def quality_checks(report: dict[str, Any], manifest: dict[str, Any], onnx_metadata: dict[str, Any]) -> tuple[str, list[dict[str, str]]]:
     passed, reasons = is_passed_production_candidate(report, manifest)
+    metadata_reasons = onnx_metadata_reasons(onnx_metadata)
+    metadata_passed = not metadata_reasons
     checks: list[dict[str, str]] = [
         {"name": "contract_schema_valid", "status": "pass"},
         {
@@ -78,11 +98,18 @@ def quality_checks(report: dict[str, Any], manifest: dict[str, Any]) -> tuple[st
         },
         {
             "name": "agent_release_boundary_declared",
-            "status": "pass" if passed else "fail",
+            "status": "pass" if passed and metadata_passed else "fail",
             "notes": "This contract remains scoped to ML-1; parity, service, signature, and rollout gates are separate required evidence.",
         },
+        {
+            "name": "onnx_metadata_candidate_binding",
+            "status": "pass" if metadata_passed else "fail",
+            "notes": "ONNX sidecar references the canonical candidate model contract and expected Malware-SMELL interface."
+            if metadata_passed
+            else "; ".join(metadata_reasons),
+        },
     ]
-    return ("pass" if passed else "fail"), checks
+    return ("pass" if passed and metadata_passed else "fail"), checks
 
 
 def file_sha256(path: Path) -> str:
@@ -91,6 +118,16 @@ def file_sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def load_onnx_metadata(metadata_path: Path) -> dict[str, Any]:
+    try:
+        metadata = load_json(metadata_path)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"ONNX metadata sidecar is not valid JSON: {metadata_path}") from exc
+    if not isinstance(metadata, dict):
+        raise ValueError(f"ONNX metadata sidecar must contain a JSON object: {metadata_path}")
+    return metadata
 
 
 def build_contract(
@@ -107,8 +144,15 @@ def build_contract(
     if not onnx_model.is_file():
         raise ValueError(f"ONNX model artifact is not a file: {onnx_model}")
 
+    metadata_path = onnx_model.with_suffix(".json")
+    if not metadata_path.exists():
+        raise FileNotFoundError(f"ONNX metadata sidecar does not exist: {metadata_path}")
+    if not metadata_path.is_file():
+        raise ValueError(f"ONNX metadata sidecar is not a file: {metadata_path}")
+    onnx_metadata = load_onnx_metadata(metadata_path)
+
     contract = copy.deepcopy(template)
-    status, checks = quality_checks(report, manifest)
+    status, checks = quality_checks(report, manifest, onnx_metadata)
     contract["metadata"] = {
         "contract_id": contract_id,
         "version": version,
@@ -119,11 +163,6 @@ def build_contract(
     contract["artifact"]["file_name"] = onnx_model.name
     contract["artifact"]["sha256"] = file_sha256(onnx_model)
     contract["artifact"]["size_bytes"] = onnx_model.stat().st_size
-    metadata_path = onnx_model.with_suffix(".json")
-    if not metadata_path.exists():
-        raise FileNotFoundError(f"ONNX metadata sidecar does not exist: {metadata_path}")
-    if not metadata_path.is_file():
-        raise ValueError(f"ONNX metadata sidecar is not a file: {metadata_path}")
     contract["artifact"]["metadata_file"] = metadata_path.name
     contract["artifact"]["metadata_sha256_required"] = True
     contract["artifact"]["metadata_sha256"] = file_sha256(metadata_path)

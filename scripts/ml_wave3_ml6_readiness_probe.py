@@ -18,7 +18,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -187,12 +189,15 @@ def inspect_model_card(path: Path, model_contract: Path) -> tuple[list[dict[str,
         "ml1_model_card_present": path.exists(),
         "ml1_model_card_nonempty": False,
         "ml1_model_card_references_contract": False,
+        "ml1_model_card_readiness": "",
+        "ml1_model_card_readiness_production_candidate": False,
     }
     add_check(checks, "ml1_model_card_present", path.exists(), str(path))
     if not path.exists():
         blockers.append("missing_ml1_model_card")
         add_check(checks, "ml1_model_card_nonempty", False, str(path))
         add_check(checks, "ml1_model_card_references_contract", False, str(model_contract))
+        add_check(checks, "ml1_model_card_readiness_production_candidate", False, str(path))
         return checks, blockers, summary
 
     try:
@@ -202,18 +207,59 @@ def inspect_model_card(path: Path, model_contract: Path) -> tuple[list[dict[str,
         blockers.append("ml1_model_card_unreadable")
         add_check(checks, "ml1_model_card_nonempty", False, detail)
         add_check(checks, "ml1_model_card_references_contract", False, detail)
+        add_check(checks, "ml1_model_card_readiness_production_candidate", False, detail)
         return checks, blockers, summary
 
     nonempty = bool(content.strip())
-    references_contract = model_contract.name in content and "Readiness:" in content and "Model contract:" in content
+    references_contract = model_contract.name in content and "Model contract:" in content
+    readiness = ""
+    for line in content.splitlines():
+        if line.strip().lower().startswith("readiness:"):
+            readiness = line.split(":", 1)[1].strip().strip("`")
+            break
+    readiness_ok = readiness == "production_candidate"
     summary["ml1_model_card_nonempty"] = nonempty
     summary["ml1_model_card_references_contract"] = references_contract
+    summary["ml1_model_card_readiness"] = readiness
+    summary["ml1_model_card_readiness_production_candidate"] = readiness_ok
     add_check(checks, "ml1_model_card_nonempty", nonempty, str(path))
     add_check(checks, "ml1_model_card_references_contract", references_contract, model_contract.name)
+    add_check(checks, "ml1_model_card_readiness_production_candidate", readiness_ok, readiness or "missing")
     if not nonempty:
         blockers.append("ml1_model_card_empty")
     if not references_contract:
         blockers.append("ml1_model_card_missing_contract_ref")
+    if not readiness_ok:
+        blockers.append("ml1_model_card_not_production_candidate")
+    return checks, blockers, summary
+
+
+def inspect_model_contract_quality(path: Path, exists: bool) -> tuple[list[dict[str, Any]], list[str], dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    blockers: list[str] = []
+    summary = {
+        "ml1_model_contract_quality_gate_status": "",
+        "ml1_model_contract_quality_gate_passed": False,
+    }
+    if not exists:
+        add_check(checks, "ml1_model_contract_quality_gate_passed", False, str(path))
+        return checks, blockers, summary
+
+    try:
+        contract = load_json(path)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        add_check(checks, "ml1_model_contract_quality_gate_passed", False, str(exc))
+        blockers.append("ml1_model_contract_quality_gate_not_pass")
+        return checks, blockers, summary
+
+    quality_gates = contract.get("quality_gates") if isinstance(contract.get("quality_gates"), dict) else {}
+    status = str(quality_gates.get("status", ""))
+    passed = status == "pass"
+    summary["ml1_model_contract_quality_gate_status"] = status
+    summary["ml1_model_contract_quality_gate_passed"] = passed
+    add_check(checks, "ml1_model_contract_quality_gate_passed", passed, status or "missing")
+    if not passed:
+        blockers.append("ml1_model_contract_quality_gate_not_pass")
     return checks, blockers, summary
 
 
@@ -421,6 +467,12 @@ def build_report(
         blockers.append("missing_ml1_model_contract")
         add_check(checks, "ml1_model_contract_valid", False, str(model_contract))
 
+    contract_quality_checks, contract_quality_blockers, contract_quality_summary = inspect_model_contract_quality(
+        model_contract, model_contract_exists
+    )
+    checks.extend(contract_quality_checks)
+    blockers.extend(contract_quality_blockers)
+
     model_card_checks, model_card_blockers, model_card_summary = inspect_model_card(model_card, model_contract)
     checks.extend(model_card_checks)
     blockers.extend(model_card_blockers)
@@ -535,6 +587,7 @@ def build_report(
                 "ml1_benchmark_report_present": ml1_exists,
                 "ml1_model_contract_present": model_contract_exists,
                 "ml1_model_contract_valid": model_contract_validation == "jsonschema+built-in",
+                **contract_quality_summary,
                 **model_card_summary,
                 "training_cutoff_present": cutoff_ok,
                 "training_cutoff_iso8601": cutoff_format_ok,

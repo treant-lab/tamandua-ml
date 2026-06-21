@@ -96,7 +96,26 @@ def write_win_template_probe(path: Path, *, inference_status: str = "not_run") -
                 "inference": {
                     "status": inference_status,
                     "reason": "test",
+                    "prediction_summary": {"total": 1, "malicious": 0, "benign": 1, "other": 0}
+                    if inference_status == "completed"
+                    else None,
                     "predictions": predictions,
+                },
+                "safe_fixture_behavior_summary": {
+                    "scope": "safe_synthetic_win_template_fixtures",
+                    "all_fixtures_declared_non_malware": True,
+                    "fixture_count": 1,
+                    "local_inference_completed": inference_status == "completed",
+                    "malicious_prediction_count": 0,
+                    "suspicious_prediction_count": 0,
+                    "false_positive_candidate_sample_ids": [],
+                    "suspicious_candidate_sample_ids": [],
+                    "safe_fixture_ids": ["win_template_pe_minimal_benign"],
+                    "claim_boundary": (
+                        "A malicious or suspicious verdict here is model behavior on non-malware synthetic fixtures. "
+                        "It is a false-positive candidate for investigation, not malware detection evidence."
+                    ),
+                    "production_gate_impact": "no_go_for_detection_claims",
                 },
             }
         ),
@@ -175,6 +194,8 @@ def test_build_report_attaches_safe_win_template_probe_without_promoting_to_pass
     assert report["quality_gate"]["status"] == "partial"
     assert probe_check["status"] == "pass"
     assert '"inference_status": "completed"' in probe_check["details"]
+    assert '"safe_fixture_behavior_summary_present": true' in probe_check["details"]
+    assert '"production_gate_impact": "no_go_for_detection_claims"' in probe_check["details"]
     assert probe_artifact["sha256"] is not None
 
 

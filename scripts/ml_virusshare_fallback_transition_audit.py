@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_READINESS = DEFAULT_RUNS / "20260620T-ml-virusshare-fallback-readiness-secret-hardened.json"
 DEFAULT_PACKET_CHECK = DEFAULT_RUNS / "20260618T-ml-virusshare-fallback-command-packet-check.json"

@@ -19,7 +19,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_DOCKERFILE = ROOT / "docker/training-lab/Dockerfile"
 DEFAULT_COMPOSE = ROOT / "docker/training-lab/docker-compose.yml"
 DEFAULT_GITATTRIBUTES = ROOT / ".gitattributes"

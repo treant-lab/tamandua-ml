@@ -18,7 +18,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_MODULE_DIR = ROOT / "infra/azure/ml-lab"
 DEFAULT_ADR = ROOT / "docs/architecture/adr/ADR-0001-local-first-ml-development.md"
 DEFAULT_ROADMAP = ROOT / "ROADMAP.md"

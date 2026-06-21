@@ -55,9 +55,13 @@ def test_build_report_marks_ml5_pipeline_replay_go(monkeypatch, tmp_path: Path) 
                 "ml1_benchmark_report_present": True,
                 "ml1_model_contract_present": True,
                 "ml1_model_contract_valid": True,
+                "ml1_model_contract_quality_gate_status": "pass",
+                "ml1_model_contract_quality_gate_passed": True,
                 "ml1_model_card_present": True,
                 "ml1_model_card_nonempty": True,
                 "ml1_model_card_references_contract": True,
+                "ml1_model_card_readiness": "production_candidate",
+                "ml1_model_card_readiness_production_candidate": True,
                 "ml3_agent_parity_report_present": True,
                 "ml4_service_report_present": True,
                 "ml5_replay_outcomes_present": True,
@@ -109,5 +113,8 @@ def test_build_report_marks_ml5_pipeline_replay_go(monkeypatch, tmp_path: Path) 
     assert report["source_status_summary"]["goal_complete"] is False
     assert report["source_status_summary"]["next_unproven_requirement_id"] == "wave1_governed_acquisition"
     assert report["source_status_summary"]["operator_sequence_steps"] == 2
+    assert report["source_status_summary"]["ml1_model_contract_quality_gate_passed"] is True
+    assert report["source_status_summary"]["ml1_model_card_readiness_production_candidate"] is True
+    assert next(check for check in report["checks"] if check["name"] == "pipeline_replay_inputs_ready")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_sequence_ready")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_guard_commands_preserved")["passed"] is True

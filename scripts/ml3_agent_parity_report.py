@@ -99,6 +99,7 @@ def parse_win_template_probe(path: Path | None) -> dict[str, Any]:
         raise ValueError(f"{path}: invalid WIN-TEMPLATE probe kind")
     target = data.get("win_template_target") if isinstance(data.get("win_template_target"), dict) else {}
     inference = data.get("inference") if isinstance(data.get("inference"), dict) else {}
+    behavior = data.get("safe_fixture_behavior_summary") if isinstance(data.get("safe_fixture_behavior_summary"), dict) else {}
     fixtures = data.get("fixtures") if isinstance(data.get("fixtures"), list) else []
     predictions = inference.get("predictions") if isinstance(inference.get("predictions"), list) else []
     status = str(inference.get("status") or "unknown")
@@ -113,6 +114,11 @@ def parse_win_template_probe(path: Path | None) -> dict[str, Any]:
         "endpoint_contacted": endpoint_contacted,
         "hostname": target.get("hostname"),
         "agent_id": target.get("agent_id"),
+        "safe_fixture_behavior_summary_present": bool(behavior),
+        "all_fixtures_declared_non_malware": behavior.get("all_fixtures_declared_non_malware"),
+        "false_positive_candidate_sample_ids": behavior.get("false_positive_candidate_sample_ids", []),
+        "malicious_prediction_count_on_safe_fixtures": behavior.get("malicious_prediction_count", 0),
+        "production_gate_impact": behavior.get("production_gate_impact"),
         "path": path.as_posix(),
     }
 

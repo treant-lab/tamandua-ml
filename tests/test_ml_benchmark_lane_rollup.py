@@ -105,6 +105,10 @@ def test_build_report_rolls_up_pending_items(monkeypatch, tmp_path: Path) -> Non
                 "summary": {
                     "upstream_ready_validation_only": 1,
                     "upstream_blocked": 5,
+                    "contract_packets_validated": 0,
+                    "contract_packets_all_validated": True,
+                    "next_operator_publication_decision": "hold_do_not_push",
+                    "ml2_ml3_agent_smoke_unblocks_production": False,
                     "pending_by_category": {"dependency": 0, "artifact": 1, "env": 0, "other": 0},
                     "resolved_by_category": {"dependency": 0, "artifact": 0, "env": 0, "other": 0},
                 },
@@ -129,7 +133,14 @@ def test_build_report_rolls_up_pending_items(monkeypatch, tmp_path: Path) -> Non
                     "benchmark_unblock_validation_status": str(status_path),
                     "benchmark_unblock_handoff_consistency": str(consistency_path),
                 },
-                "summary": {"upstream_ready_validation_only": 1, "upstream_blocked": 5},
+                "summary": {
+                    "upstream_ready_validation_only": 1,
+                    "upstream_blocked": 5,
+                    "contract_packets_validated": 0,
+                    "contract_packets_all_validated": True,
+                    "next_operator_publication_decision": "hold_do_not_push",
+                    "ml2_ml3_agent_smoke_unblocks_production": False,
+                },
             }
         ),
         encoding="utf-8",

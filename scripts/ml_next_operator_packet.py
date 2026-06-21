@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_RUNS = ROOT / "docs" / "benchmarks" / "runs"
 DEFAULT_AUTH_PACKET = DEFAULT_RUNS / "20260621T-ml-next-gate-authorization-post-platform-onnx-runtime-governed.json"
 DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-next-operator-post-platform-onnx-runtime-packet.json"

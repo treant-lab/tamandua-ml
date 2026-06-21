@@ -20,7 +20,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 ML_ROOT = ROOT / "apps" / "tamandua_ml"
 DEFAULT_MODEL_DIR = ML_ROOT / "models"
 DEFAULT_OUTPUT = ROOT / "docs" / "benchmarks" / "runs" / "20260619T-win-template-ml-probe.json"
@@ -195,6 +197,42 @@ def run_local_inference(model_dir: Path, fixtures: list[ProbeFixture]) -> dict[s
     }
 
 
+def safe_fixture_behavior_summary(
+    fixtures: list[ProbeFixture],
+    inference: dict[str, Any],
+) -> dict[str, Any]:
+    """Summarize checkpoint behavior on deterministic non-malware fixtures."""
+    safe_fixture_ids = [fixture.sample_id for fixture in fixtures]
+    predictions = inference.get("predictions") if isinstance(inference.get("predictions"), list) else []
+    malicious_predictions = [
+        str(item.get("sample_id"))
+        for item in predictions
+        if str(item.get("prediction")) == "malicious"
+    ]
+    suspicious_predictions = [
+        str(item.get("sample_id"))
+        for item in predictions
+        if str(item.get("prediction")) == "suspicious"
+    ]
+    completed = inference.get("status") == "completed"
+    return {
+        "scope": "safe_synthetic_win_template_fixtures",
+        "all_fixtures_declared_non_malware": True,
+        "fixture_count": len(fixtures),
+        "local_inference_completed": completed,
+        "malicious_prediction_count": len(malicious_predictions) if completed else 0,
+        "suspicious_prediction_count": len(suspicious_predictions) if completed else 0,
+        "false_positive_candidate_sample_ids": malicious_predictions if completed else [],
+        "suspicious_candidate_sample_ids": suspicious_predictions if completed else [],
+        "safe_fixture_ids": safe_fixture_ids,
+        "claim_boundary": (
+            "A malicious or suspicious verdict here is model behavior on non-malware synthetic fixtures. "
+            "It is a false-positive candidate for investigation, not malware detection evidence."
+        ),
+        "production_gate_impact": "no_go_for_detection_claims",
+    }
+
+
 def build_probe_report(
     *,
     model_dir: Path,
@@ -212,6 +250,7 @@ def build_probe_report(
             "predictions": [],
         }
     )
+    behavior_summary = safe_fixture_behavior_summary(fixtures, inference)
     return {
         "api_version": "tamandua.io/ml-win-template-probe/v1",
         "kind": "MLWinTemplateProbe",
@@ -240,6 +279,7 @@ def build_probe_report(
         },
         "fixtures": [fixture_metadata(fixture) for fixture in fixtures],
         "inference": inference,
+        "safe_fixture_behavior_summary": behavior_summary,
         "next_agent_bound_command": (
             "python tools\\detection_validation\\tamandua_detection_validation.py "
             "--execute "

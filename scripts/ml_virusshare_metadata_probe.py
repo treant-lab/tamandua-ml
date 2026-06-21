@@ -24,7 +24,9 @@ except ImportError:  # pragma: no cover - CLI environment only.
     requests = None  # type: ignore[assignment]
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 METADATA_PROBE_GUARD_ENV = "TAMANDUA_ALLOW_ML_METADATA_PROBE"
 VIRUSSHARE_HASHLIST_BASE = "https://virusshare.com/hashfiles"
 DEFAULT_ARCHIVE = "00400"

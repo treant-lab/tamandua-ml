@@ -17,7 +17,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_MANIFEST = ROOT / "tools/mirror_deploy/mirror_manifest.json"
 DEFAULT_OUTPUT = ROOT / "docs/benchmarks/runs/20260618T-ml-mirror-publication-audit.json"
 DEFAULT_MARKDOWN = ROOT / "docs/benchmarks/runs/20260618T-ml-mirror-publication-audit.md"

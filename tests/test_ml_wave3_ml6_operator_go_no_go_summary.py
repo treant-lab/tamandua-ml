@@ -52,9 +52,13 @@ def test_build_report_marks_ml6_holdout_go(monkeypatch, tmp_path: Path) -> None:
                 "ml1_benchmark_report_present": True,
                 "ml1_model_contract_present": True,
                 "ml1_model_contract_valid": True,
+                "ml1_model_contract_quality_gate_status": "pass",
+                "ml1_model_contract_quality_gate_passed": True,
                 "ml1_model_card_present": True,
                 "ml1_model_card_nonempty": True,
                 "ml1_model_card_references_contract": True,
+                "ml1_model_card_readiness": "production_candidate",
+                "ml1_model_card_readiness_production_candidate": True,
                 "training_cutoff_present": True,
                 "training_cutoff_iso8601": True,
                 "vx_inventory_present": True,
@@ -111,5 +115,8 @@ def test_build_report_marks_ml6_holdout_go(monkeypatch, tmp_path: Path) -> None:
     assert report["source_status_summary"]["goal_complete"] is False
     assert report["source_status_summary"]["next_unproven_requirement_id"] == "wave1_governed_acquisition"
     assert report["source_status_summary"]["operator_sequence_steps"] == 2
+    assert report["source_status_summary"]["ml1_model_contract_quality_gate_passed"] is True
+    assert report["source_status_summary"]["ml1_model_card_readiness_production_candidate"] is True
+    assert next(check for check in report["checks"] if check["name"] == "ml1_candidate_ready_for_holdout")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_sequence_ready")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_guard_commands_preserved")["passed"] is True

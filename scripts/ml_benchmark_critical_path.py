@@ -18,8 +18,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ml_repo_root import resolve_root
 
-ROOT = Path(__file__).resolve().parents[3]
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -34,8 +36,8 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_ROLLUP = DEFAULT_RUNS / "20260620T1955Z-ml-benchmark-lane-rollup-contract-packets.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260620T1935Z-ml-benchmark-unblock-validation-status-contract-packets.json"
+DEFAULT_ROLLUP = DEFAULT_RUNS / "20260621T-ml-benchmark-lane-rollup-post-onnx-runtime.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-onnx-runtime.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 NON_GOAL_EVIDENCE_STATUSES = {
     "missing",
@@ -548,13 +550,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rollup", type=Path, default=DEFAULT_ROLLUP)
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.json")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json")
     parser.add_argument(
         "--markdown-output",
         type=Path,
-        default=DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.md",
+        default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.md",
     )
-    parser.add_argument("--report-id", default="20260620T2005Z_ml_benchmark_critical_path_contract_packets")
+    parser.add_argument("--report-id", default="20260621T_ml_benchmark_critical_path_post_onnx_runtime")
     return parser.parse_args()
 
 

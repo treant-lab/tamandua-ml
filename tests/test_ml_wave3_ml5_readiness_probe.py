@@ -57,6 +57,17 @@ def replay_outcomes() -> dict:
     }
 
 
+def write_candidate_model_artifacts(contract: Path, card: Path, *, contract_status: str = "pass", readiness: str = "production_candidate") -> None:
+    contract.write_text(
+        json.dumps({"artifact": {"sha256": "0" * 64, "size_bytes": 4}, "quality_gates": {"status": contract_status}}),
+        encoding="utf-8",
+    )
+    card.write_text(
+        f"Readiness: `{readiness}`\nModel contract: ml-prod-candidate-v1-model-contract.json\n",
+        encoding="utf-8",
+    )
+
+
 def write_wave2_readiness(
     path: Path,
     *,
@@ -150,8 +161,7 @@ def test_build_report_ready_when_replay_dependencies_exist(tmp_path: Path, monke
     paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     paths["ml4"].write_text(json.dumps(benchmark_report("ML-4")), encoding="utf-8")
     paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
@@ -186,7 +196,11 @@ def test_build_report_ready_when_replay_dependencies_exist(tmp_path: Path, monke
     assert report["source"]["source_status_summary"]["ml5_replay_outcomes_have_pipeline_verdicts"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_present"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_valid"] is True
+    assert report["source"]["source_status_summary"]["ml1_model_contract_quality_gate_status"] == "pass"
+    assert report["source"]["source_status_summary"]["ml1_model_contract_quality_gate_passed"] is True
     assert report["source"]["source_status_summary"]["ml1_model_card_references_contract"] is True
+    assert report["source"]["source_status_summary"]["ml1_model_card_readiness"] == "production_candidate"
+    assert report["source"]["source_status_summary"]["ml1_model_card_readiness_production_candidate"] is True
     assert report["source"]["source_status_summary"]["ml3_agent_side_evidence_quality_gate_passed"] is True
     assert report["source"]["source_status_summary"]["ml3_agent_side_evidence_win_template_attached"] is True
     assert report["source"]["source_status_summary"]["required_inputs_present"] == 3
@@ -216,8 +230,7 @@ def test_build_report_blocks_when_wave2_parity_guard_proof_mismatches(tmp_path: 
         paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
     paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
@@ -264,8 +277,7 @@ def test_build_report_blocks_when_wave2_service_guards_are_set(tmp_path: Path, m
         paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
     paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
     paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
@@ -314,8 +326,7 @@ def test_build_report_blocks_replay_outcomes_with_raw_samples(tmp_path: Path, mo
     outcomes = replay_outcomes()
     outcomes["samples"][0]["binary_content"] = "base64-raw-sample"
     paths["outcomes"].write_text(json.dumps(outcomes), encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
@@ -340,3 +351,99 @@ def test_build_report_blocks_replay_outcomes_with_raw_samples(tmp_path: Path, mo
     assert report["ready_for_ml5_pipeline_replay"] is False
     assert "ml5_replay_outcomes_contain_raw_samples" in report["blockers"]
     assert report["source"]["source_status_summary"]["ml5_replay_outcomes_no_raw_samples"] is False
+
+
+def test_build_report_blocks_when_model_contract_quality_gate_not_pass(tmp_path: Path, monkeypatch) -> None:
+    launcher = tmp_path / "wave_3_ml5_pipeline_launcher.ps1"
+    launcher.write_text("Write-Host validation", encoding="utf-8")
+    parity_readiness = tmp_path / "parity-readiness.json"
+    service_readiness = tmp_path / "service-readiness.json"
+    write_wave2_readiness(parity_readiness, ready_field="ready_for_ml2_ml3_parity")
+    write_wave2_readiness(service_readiness, ready_field="ready_for_ml4_service_benchmark")
+
+    paths = {
+        "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
+        "ml3": tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        "ml3_agent_side": tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
+        "ml4": tmp_path / "ml-prod-candidate-v1-ml4-api.json",
+        "outcomes": tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
+        "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
+        "card": tmp_path / "ml-prod-candidate-v1-model-card.md",
+    }
+    for lane, key in [("ML-1", "ml1"), ("ML-3", "ml3"), ("ML-4", "ml4")]:
+        paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
+    paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
+    paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"], contract_status="fail")
+
+    monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
+    monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
+    for required in probe.REQUIRED_INPUTS:
+        required.write_text("ok", encoding="utf-8")
+
+    report = probe.build_report(
+        report_id="test",
+        status_path=tmp_path / "status.json",
+        ml2_ml3_readiness_path=parity_readiness,
+        ml4_readiness_path=service_readiness,
+        ml1_report=paths["ml1"],
+        model_contract=paths["contract"],
+        model_card=paths["card"],
+        ml3_report=paths["ml3"],
+        ml3_agent_side_evidence=paths["ml3_agent_side"],
+        ml4_report=paths["ml4"],
+        replay_outcomes=paths["outcomes"],
+        launcher=launcher,
+    )
+
+    assert report["ready_for_ml5_pipeline_replay"] is False
+    assert "ml1_model_contract_quality_gate_not_pass" in report["blockers"]
+    assert report["source"]["source_status_summary"]["ml1_model_contract_quality_gate_status"] == "fail"
+
+
+def test_build_report_blocks_when_model_card_not_production_candidate(tmp_path: Path, monkeypatch) -> None:
+    launcher = tmp_path / "wave_3_ml5_pipeline_launcher.ps1"
+    launcher.write_text("Write-Host validation", encoding="utf-8")
+    parity_readiness = tmp_path / "parity-readiness.json"
+    service_readiness = tmp_path / "service-readiness.json"
+    write_wave2_readiness(parity_readiness, ready_field="ready_for_ml2_ml3_parity")
+    write_wave2_readiness(service_readiness, ready_field="ready_for_ml4_service_benchmark")
+
+    paths = {
+        "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
+        "ml3": tmp_path / "ml-prod-candidate-v1-ml3-agent-parity.json",
+        "ml3_agent_side": tmp_path / "20260620T-ml3-agent-parity-with-win-template.json",
+        "ml4": tmp_path / "ml-prod-candidate-v1-ml4-api.json",
+        "outcomes": tmp_path / "ml-prod-candidate-v1-ml5-replay-outcomes.json",
+        "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
+        "card": tmp_path / "ml-prod-candidate-v1-model-card.md",
+    }
+    for lane, key in [("ML-1", "ml1"), ("ML-3", "ml3"), ("ML-4", "ml4")]:
+        paths[key].write_text(json.dumps(benchmark_report(lane)), encoding="utf-8")
+    paths["ml3_agent_side"].write_text(json.dumps(agent_side_ml3_report()), encoding="utf-8")
+    paths["outcomes"].write_text(json.dumps(replay_outcomes()), encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"], readiness="not_production_ready")
+
+    monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
+    monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
+    for required in probe.REQUIRED_INPUTS:
+        required.write_text("ok", encoding="utf-8")
+
+    report = probe.build_report(
+        report_id="test",
+        status_path=tmp_path / "status.json",
+        ml2_ml3_readiness_path=parity_readiness,
+        ml4_readiness_path=service_readiness,
+        ml1_report=paths["ml1"],
+        model_contract=paths["contract"],
+        model_card=paths["card"],
+        ml3_report=paths["ml3"],
+        ml3_agent_side_evidence=paths["ml3_agent_side"],
+        ml4_report=paths["ml4"],
+        replay_outcomes=paths["outcomes"],
+        launcher=launcher,
+    )
+
+    assert report["ready_for_ml5_pipeline_replay"] is False
+    assert "ml1_model_card_not_production_candidate" in report["blockers"]
+    assert report["source"]["source_status_summary"]["ml1_model_card_readiness"] == "not_production_ready"

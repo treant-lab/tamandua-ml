@@ -18,8 +18,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ml_repo_root import resolve_root
 
-ROOT = Path(__file__).resolve().parents[3]
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 

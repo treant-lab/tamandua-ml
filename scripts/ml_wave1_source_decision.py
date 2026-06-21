@@ -10,7 +10,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MALWAREBAZAAR_PROBE = DEFAULT_RUNS / "20260618T-ml-malwarebazaar-metadata-probe.json"
 DEFAULT_VIRUSSHARE_READINESS = DEFAULT_RUNS / "20260620T-ml-virusshare-fallback-readiness-secret-hardened.json"

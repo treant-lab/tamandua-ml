@@ -21,7 +21,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 sys.path.insert(0, str(ROOT / "apps" / "tamandua_ml" / "scripts"))
 
 from ml_goal_snapshot import goal_snapshot  # noqa: E402

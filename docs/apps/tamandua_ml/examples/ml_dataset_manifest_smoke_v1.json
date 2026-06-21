@@ -1,0 +1,106 @@
+{
+  "api_version": "tamandua.io/ml-dataset-manifest/v1",
+  "kind": "MLDatasetManifest",
+  "metadata": {
+    "dataset_id": "tamandua_ml_smoke_contract",
+    "version": "v1",
+    "created_at": "2026-06-03T21:40:00-03:00",
+    "created_by": "tamandua-ml-contracts",
+    "purpose": "smoke",
+    "description": "Synthetic contract fixture for ML dataset manifest validation. It does not reference raw malware samples.",
+    "claim_boundary": "Validates manifest shape only; not valid for production detection claims.",
+    "git_commit": "workspace"
+  },
+  "storage": {
+    "raw_samples_in_git": false,
+    "raw_sample_storage": "synthetic://tamandua/ml/smoke-contract",
+    "manifest_path": "docs/apps/tamandua_ml/examples/ml_dataset_manifest_smoke_v1.json",
+    "dvc_remote": null,
+    "retention_policy": "No raw samples are stored for this fixture."
+  },
+  "sources": [
+    {
+      "source_id": "synthetic_smoke_goodware",
+      "source_type": "synthetic",
+      "role": "goodware",
+      "url": null,
+      "acquisition_command": null,
+      "acquired_at": "2026-06-03T21:40:00-03:00",
+      "operator": "tamandua-ml-contracts",
+      "isolated_lab_required": false,
+      "notes": "Shape-only fixture source."
+    },
+    {
+      "source_id": "synthetic_smoke_malware",
+      "source_type": "synthetic",
+      "role": "malware",
+      "url": null,
+      "acquisition_command": null,
+      "acquired_at": "2026-06-03T21:40:00-03:00",
+      "operator": "tamandua-ml-contracts",
+      "isolated_lab_required": false,
+      "notes": "Shape-only fixture source; no executable payload exists."
+    }
+  ],
+  "splits": {
+    "strategy": "none",
+    "seed": 0,
+    "ratios": {
+      "train": 0.0,
+      "validation": 0.0,
+      "test": 0.0,
+      "holdout": 0.0
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "smoke-goodware-0001",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sha1": null,
+      "md5": null,
+      "label": "goodware",
+      "label_source": "synthetic",
+      "label_confidence": 1.0,
+      "family": null,
+      "source_id": "synthetic_smoke_goodware",
+      "split": "smoke",
+      "file_type": "unknown",
+      "size_bytes": 0,
+      "storage_ref": "synthetic://tamandua/ml/smoke-contract/goodware-0001",
+      "raw_malware": false,
+      "tags": ["contract-fixture"]
+    },
+    {
+      "sample_id": "smoke-malware-0001",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha1": null,
+      "md5": null,
+      "label": "malware",
+      "label_source": "synthetic",
+      "label_confidence": 1.0,
+      "family": "synthetic.contract",
+      "source_id": "synthetic_smoke_malware",
+      "split": "smoke",
+      "file_type": "unknown",
+      "size_bytes": 0,
+      "storage_ref": "synthetic://tamandua/ml/smoke-contract/malware-0001",
+      "raw_malware": false,
+      "tags": ["contract-fixture"]
+    }
+  ],
+  "quality_gates": {
+    "status": "pass",
+    "checks": [
+      {
+        "name": "raw_samples_not_in_git",
+        "status": "pass",
+        "details": "Fixture contains metadata only and synthetic storage references."
+      },
+      {
+        "name": "source_references_resolve",
+        "status": "pass",
+        "details": "All sample source_id values are declared in sources."
+      }
+    ]
+  }
+}

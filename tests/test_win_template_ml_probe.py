@@ -32,6 +32,9 @@ def test_win_template_probe_default_is_metadata_only(tmp_path: Path) -> None:
     assert report["win_template_target"]["hostname"] == "WIN-TEMPLATE"
     assert report["win_template_target"]["endpoint_contacted"] is False
     assert report["inference"]["status"] == "not_run"
+    assert report["safe_fixture_behavior_summary"]["local_inference_completed"] is False
+    assert report["safe_fixture_behavior_summary"]["false_positive_candidate_sample_ids"] == []
+    assert report["safe_fixture_behavior_summary"]["production_gate_impact"] == "no_go_for_detection_claims"
     assert report["model"]["checkpoint_present"] is False
     assert len(report["fixtures"]) >= 4
     for fixture in report["fixtures"]:
@@ -68,6 +71,11 @@ def test_win_template_probe_can_record_mocked_local_predictions(monkeypatch, tmp
     assert report["inference"]["status"] == "completed"
     assert report["inference"]["prediction_summary"]["malicious"] == 1
     assert len(report["inference"]["predictions"]) == len(report["fixtures"])
+    assert report["safe_fixture_behavior_summary"]["local_inference_completed"] is True
+    assert report["safe_fixture_behavior_summary"]["false_positive_candidate_sample_ids"] == [
+        "win_template_pe_minimal_benign"
+    ]
+    assert "not malware detection evidence" in report["safe_fixture_behavior_summary"]["claim_boundary"]
 
 
 def test_win_template_probe_cli_writes_report_without_loading_model(tmp_path: Path) -> None:
@@ -89,4 +97,5 @@ def test_win_template_probe_cli_writes_report_without_loading_model(tmp_path: Pa
     assert "WIN-TEMPLATE ML probe saved to:" in completed.stdout
     report = json.loads(output_path.read_text(encoding="utf-8"))
     assert report["inference"]["status"] == "not_run"
+    assert report["safe_fixture_behavior_summary"]["local_inference_completed"] is False
     assert report["model"]["checkpoint_present"] is False

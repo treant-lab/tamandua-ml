@@ -12,7 +12,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 DEFAULT_DATA_ROOT = Path(os.environ.get("TAMANDUA_ML_DATA_ROOT", ""))
 DEFAULT_DRY_RUN = ROOT / "docs/benchmarks/runs/20260618T-ml-virusshare-fallback-dry-run.json"
 DEFAULT_HASHLIST_PROBE = ROOT / "docs/benchmarks/runs/20260618T-ml-virusshare-metadata-probe.json"

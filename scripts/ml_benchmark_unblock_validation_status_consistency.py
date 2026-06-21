@@ -17,8 +17,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ml_repo_root import resolve_root
 
-ROOT = Path(__file__).resolve().parents[3]
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -36,7 +38,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_QUEUE = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-queue.json"
-DEFAULT_STATUS = DEFAULT_RUNS / "20260620T1935Z-ml-benchmark-unblock-validation-status-contract-packets.json"
+DEFAULT_STATUS = DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-post-onnx-runtime.json"
 DEFAULT_HANDOFF_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-unblock-handoff-consistency.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 GOAL_STATUS_FIELDS = [
@@ -508,14 +510,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_RUNS / "20260620T1945Z-ml-benchmark-unblock-validation-status-consistency-contract-packets.json",
+        default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-consistency-post-onnx-runtime.json",
     )
     parser.add_argument(
         "--markdown-output",
         type=Path,
-        default=DEFAULT_RUNS / "20260620T1945Z-ml-benchmark-unblock-validation-status-consistency-contract-packets.md",
+        default=DEFAULT_RUNS / "20260621T-ml-benchmark-unblock-validation-status-consistency-post-onnx-runtime.md",
     )
-    parser.add_argument("--report-id", default="20260620T1945Z_ml_benchmark_unblock_validation_status_consistency_contract_packets")
+    parser.add_argument("--report-id", default="20260621T_ml_benchmark_unblock_validation_status_consistency_post_onnx_runtime")
     return parser.parse_args()
 
 

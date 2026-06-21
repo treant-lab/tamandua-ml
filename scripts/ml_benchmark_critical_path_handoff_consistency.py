@@ -17,8 +17,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ml_repo_root import resolve_root
 
-ROOT = Path(__file__).resolve().parents[3]
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -34,8 +36,8 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260620T2005Z-ml-benchmark-critical-path-contract-packets.json"
-DEFAULT_BUNDLE = DEFAULT_RUNS / "20260620T2015Z-ml-benchmark-critical-path-handoff-bundle-contract-packets.json"
+DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime.json"
+DEFAULT_BUNDLE = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-bundle.json"
 CATEGORY_NAMES = ("dependency", "artifact", "env", "other")
 
 
@@ -432,9 +434,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--critical-path", type=Path, default=DEFAULT_CRITICAL_PATH)
     parser.add_argument("--bundle", type=Path, default=DEFAULT_BUNDLE)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2025Z-ml-benchmark-critical-path-handoff-consistency-contract-packets.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260620T2025Z-ml-benchmark-critical-path-handoff-consistency-contract-packets.md")
-    parser.add_argument("--report-id", default="20260620T2025Z_ml_benchmark_critical_path_handoff_consistency_contract_packets")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-onnx-runtime-handoff-consistency.md")
+    parser.add_argument("--report-id", default="20260621T_ml_benchmark_critical_path_post_onnx_runtime_handoff_consistency")
     return parser.parse_args()
 
 

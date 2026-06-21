@@ -1,0 +1,87 @@
+{
+  "api_version": "tamandua.io/ml-benchmark-report/v1",
+  "kind": "MLBenchmarkReport",
+  "metadata": {
+    "report_id": "tamandua_ml_smoke_contract_report",
+    "created_at": "2026-06-03T21:40:00-03:00",
+    "created_by": "tamandua-ml-contracts",
+    "git_commit": "workspace",
+    "command": "python tools/detection_validation/validate_ml_contracts.py"
+  },
+  "lane": "ML-0",
+  "subject": {
+    "type": "training_pipeline",
+    "name": "tamandua-ml-contract-smoke",
+    "version": "v1",
+    "artifact_hashes": {},
+    "input_contract": {
+      "name": "binary-to-64x64-grayscale",
+      "input_name": "image",
+      "shape": [1, 1, 64, 64],
+      "preprocessing": "Synthetic contract fixture. Production Malware-SMELL uses binary bytes rendered as 64x64 grayscale image.",
+      "threshold": null
+    }
+  },
+  "dataset": {
+    "dataset_id": "tamandua_ml_smoke_contract",
+    "manifest_ref": "docs/apps/tamandua_ml/examples/ml_dataset_manifest_smoke_v1.json",
+    "sample_counts": {
+      "total": 2,
+      "malware": 1,
+      "goodware": 1,
+      "unknown": 0
+    }
+  },
+  "environment": {
+    "os": "contract-fixture",
+    "python_version": "contract-fixture",
+    "rust_version": null,
+    "onnxruntime_version": null,
+    "agent_features": []
+  },
+  "metrics": {
+    "accuracy": null,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "false_positive_rate": null,
+    "false_negative_rate": null,
+    "roc_auc": null,
+    "verdict_agreement": null,
+    "confidence_delta_p95": null,
+    "latency_ms_p50": null,
+    "latency_ms_p95": null,
+    "latency_ms_p99": null,
+    "throughput_per_second": null,
+    "memory_mb_peak": null,
+    "ml_contribution": {
+      "ml_only": 0,
+      "ml_assisted": 0,
+      "deterministic_only": 0,
+      "missed": 0
+    }
+  },
+  "quality_gate": {
+    "status": "pass",
+    "checks": [
+      {
+        "name": "contract_shape",
+        "status": "pass",
+        "details": "The report validates the ML-0 benchmark report contract only."
+      },
+      {
+        "name": "production_claim",
+        "status": "pass",
+        "details": "The claim boundary explicitly excludes production detection claims."
+      }
+    ]
+  },
+  "claim_boundary": "Contract fixture only; does not benchmark model quality, agent inference, or production detection.",
+  "artifacts": [
+    {
+      "name": "dataset_manifest",
+      "path": "docs/apps/tamandua_ml/examples/ml_dataset_manifest_smoke_v1.json",
+      "sha256": null
+    }
+  ]
+}

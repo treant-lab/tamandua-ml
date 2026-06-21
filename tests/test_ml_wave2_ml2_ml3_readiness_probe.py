@@ -43,7 +43,14 @@ def write_ml1_readiness(path: Path, *, ready: bool = True, mismatch_count: int =
     )
 
 
-def write_onnx_metadata(path: Path, *, contract_ref: str = "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json") -> None:
+def write_onnx_metadata(
+    path: Path,
+    *,
+    contract_ref: str = "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json",
+    input_shape: list[int] | None = None,
+    num_classes: int = 8,
+    opset_version: int = 17,
+) -> None:
     path.write_text(
         json.dumps(
             {
@@ -52,6 +59,9 @@ def write_onnx_metadata(path: Path, *, contract_ref: str = "docs/benchmarks/runs
                 "model_contract_type": "malware_smell_onnx",
                 "input_name": "input",
                 "output_name": "output",
+                "input_shape": input_shape or [1, 3, 64, 64],
+                "num_classes": num_classes,
+                "opset_version": opset_version,
                 "image_size": 64,
                 "preprocessing_version": "binary_to_image_64_rgb_v1",
             }
@@ -201,6 +211,10 @@ def test_build_report_ready_when_candidate_artifacts_exist(tmp_path: Path, monke
     assert report["source"]["source_status_summary"]["ort_dylib_meets_minimum_for_agent_onnx_parity"] is True
     assert report["source"]["source_status_summary"]["candidate_onnx_model_size_bytes"] == 4
     assert report["source"]["source_status_summary"]["candidate_onnx_model_sha256"]
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_interface_valid"] is True
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_input_shape"] == [1, 3, 64, 64]
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_num_classes"] == 8
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_opset_version"] == 17
     assert report["source"]["source_status_summary"]["ml1_model_contract_artifact_sha256_matches_onnx"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_artifact_size_matches_onnx"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_metadata_sha256_matches_sidecar"] is True
@@ -362,6 +376,45 @@ def test_build_report_blocks_when_onnx_metadata_uses_wrong_contract_ref(tmp_path
     assert report["source"]["source_status_summary"]["candidate_onnx_metadata_contract_ref"] == (
         "docs/apps/tamandua_ml/examples/ml_model_contract_malware_smell_onnx_v1.json"
     )
+
+
+def test_build_report_blocks_when_onnx_metadata_interface_drifts(tmp_path: Path, monkeypatch) -> None:
+    launcher = tmp_path / "wave_2_ml2_ml3_parity_launcher.ps1"
+    launcher.write_text("Write-Host validation", encoding="utf-8")
+    data_root = tmp_path / "external_lab"
+    ml1_report = tmp_path / "ml-prod-candidate-v1-ml1.json"
+    onnx_model = tmp_path / "ml-prod-candidate-v1-artifacts" / "malware_smell.onnx"
+    ml1_readiness = tmp_path / "ml1-readiness.json"
+    ml1_report.write_text(json.dumps(candidate_ml1_report()), encoding="utf-8")
+    onnx_model.parent.mkdir()
+    onnx_model.write_bytes(b"onnx")
+    write_onnx_metadata(onnx_model.with_suffix(".json"), input_shape=[1, 1, 64, 64], num_classes=2, opset_version=16)
+    write_ml1_readiness(ml1_readiness)
+
+    monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
+    monkeypatch.setattr(probe, "rustc_version_probe", lambda: rustc_probe())
+    monkeypatch.setattr(probe, "onnxruntime_dylib_probe", lambda: ort_probe())
+    monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(5)])
+    for required in probe.REQUIRED_INPUTS:
+        required.write_text("ok", encoding="utf-8")
+
+    report = probe.build_report(
+        report_id="test",
+        status_path=tmp_path / "status.json",
+        ml1_readiness_path=ml1_readiness,
+        ml1_report=ml1_report,
+        onnx_model=onnx_model,
+        onnx_metadata=onnx_model.with_suffix(".json"),
+        launcher=launcher,
+        data_root=data_root,
+    )
+
+    assert report["ready_for_ml2_ml3_parity"] is False
+    assert "candidate_onnx_metadata_wrong_interface" in report["blockers"]
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_interface_valid"] is False
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_input_shape"] == [1, 1, 64, 64]
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_num_classes"] == 2
+    assert report["source"]["source_status_summary"]["candidate_onnx_metadata_opset_version"] == 16
 
 
 def test_build_report_blocks_noncanonical_onnx_path(tmp_path: Path, monkeypatch) -> None:

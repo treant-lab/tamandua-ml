@@ -19,7 +19,9 @@ from typing import Any
 from urllib.parse import urlparse
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -200,12 +202,15 @@ def inspect_model_card(path: Path, model_contract: Path) -> tuple[list[dict[str,
         "present": exists,
         "nonempty": nonempty,
         "references_contract": False,
+        "readiness": "",
+        "readiness_production_candidate": False,
     }
     add_check(checks, "ml1_model_card_present", exists, str(path))
     if not exists:
         blockers.append("missing_ml1_model_card")
         add_check(checks, "ml1_model_card_nonempty", False, str(path))
         add_check(checks, "ml1_model_card_references_contract", False, str(model_contract))
+        add_check(checks, "ml1_model_card_readiness_production_candidate", False, str(path))
         return checks, blockers, summary
 
     add_check(checks, "ml1_model_card_nonempty", nonempty, str(path.stat().st_size))
@@ -219,6 +224,47 @@ def inspect_model_card(path: Path, model_contract: Path) -> tuple[list[dict[str,
     if not references_contract:
         blockers.append("ml1_model_card_missing_contract_reference")
 
+    readiness = ""
+    for line in content.splitlines():
+        if line.strip().lower().startswith("readiness:"):
+            readiness = line.split(":", 1)[1].strip().strip("`")
+            break
+    readiness_ok = readiness == "production_candidate"
+    summary["readiness"] = readiness
+    summary["readiness_production_candidate"] = readiness_ok
+    add_check(checks, "ml1_model_card_readiness_production_candidate", readiness_ok, readiness or "missing")
+    if not readiness_ok:
+        blockers.append("ml1_model_card_not_production_candidate")
+
+    return checks, blockers, summary
+
+
+def inspect_model_contract_quality(path: Path, exists: bool) -> tuple[list[dict[str, Any]], list[str], dict[str, Any]]:
+    checks: list[dict[str, Any]] = []
+    blockers: list[str] = []
+    summary = {
+        "quality_gate_status": "",
+        "quality_gate_passed": False,
+    }
+    if not exists:
+        add_check(checks, "ml1_model_contract_quality_gate_passed", False, str(path))
+        return checks, blockers, summary
+
+    try:
+        contract = load_json(path)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        add_check(checks, "ml1_model_contract_quality_gate_passed", False, str(exc))
+        blockers.append("ml1_model_contract_quality_gate_not_pass")
+        return checks, blockers, summary
+
+    quality_gates = contract.get("quality_gates") if isinstance(contract.get("quality_gates"), dict) else {}
+    status = str(quality_gates.get("status", ""))
+    passed = status == "pass"
+    summary["quality_gate_status"] = status
+    summary["quality_gate_passed"] = passed
+    add_check(checks, "ml1_model_contract_quality_gate_passed", passed, status or "missing")
+    if not passed:
+        blockers.append("ml1_model_contract_quality_gate_not_pass")
     return checks, blockers, summary
 
 
@@ -328,6 +374,12 @@ def build_report(
         blockers.append("missing_ml1_model_contract")
         add_check(checks, "ml1_model_contract_valid", False, str(model_contract))
 
+    contract_quality_checks, contract_quality_blockers, contract_quality_summary = inspect_model_contract_quality(
+        model_contract, model_contract_exists
+    )
+    checks.extend(contract_quality_checks)
+    blockers.extend(contract_quality_blockers)
+
     model_card_checks, model_card_blockers, model_card_summary = inspect_model_card(model_card, model_contract)
     checks.extend(model_card_checks)
     blockers.extend(model_card_blockers)
@@ -394,9 +446,13 @@ def build_report(
                 "ml1_benchmark_report_present": ml1_exists,
                 "ml1_model_contract_present": model_contract_exists,
                 "ml1_model_contract_valid": model_contract_validation == "jsonschema+built-in",
+                "ml1_model_contract_quality_gate_status": contract_quality_summary["quality_gate_status"],
+                "ml1_model_contract_quality_gate_passed": contract_quality_summary["quality_gate_passed"],
                 "ml1_model_card_present": model_card_summary["present"],
                 "ml1_model_card_nonempty": model_card_summary["nonempty"],
                 "ml1_model_card_references_contract": model_card_summary["references_contract"],
+                "ml1_model_card_readiness": model_card_summary["readiness"],
+                "ml1_model_card_readiness_production_candidate": model_card_summary["readiness_production_candidate"],
                 "api_key_present": api_key_present,
                 **base_url_summary,
                 "ml4_launcher_exists": launcher.exists(),

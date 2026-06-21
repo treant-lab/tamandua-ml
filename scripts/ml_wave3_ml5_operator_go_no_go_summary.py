@@ -12,7 +12,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -29,7 +31,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260620T2125Z-ml-wave3-ml5-readiness-ml2-ml3-packets.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-onnx-runtime.json"
 
 
 def stable_sha256(value: Any) -> str:
@@ -151,9 +153,11 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml5_readine
         and readiness_summary["ml5_replay_outcomes_present"] is True
         and readiness_summary["ml1_model_contract_present"] is True
         and readiness_summary["ml1_model_contract_valid"] is True
+        and readiness_summary["ml1_model_contract_quality_gate_passed"] is True
         and readiness_summary["ml1_model_card_present"] is True
         and readiness_summary["ml1_model_card_nonempty"] is True
-        and readiness_summary["ml1_model_card_references_contract"] is True,
+        and readiness_summary["ml1_model_card_references_contract"] is True
+        and readiness_summary["ml1_model_card_readiness_production_candidate"] is True,
         json.dumps(
             {
                 "required_inputs_present": readiness_summary["required_inputs_present"],
@@ -162,9 +166,11 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml5_readine
                 "ml5_replay_outcomes_present": readiness_summary["ml5_replay_outcomes_present"],
                 "ml1_model_contract_present": readiness_summary["ml1_model_contract_present"],
                 "ml1_model_contract_valid": readiness_summary["ml1_model_contract_valid"],
+                "ml1_model_contract_quality_gate_passed": readiness_summary["ml1_model_contract_quality_gate_passed"],
                 "ml1_model_card_present": readiness_summary["ml1_model_card_present"],
                 "ml1_model_card_nonempty": readiness_summary["ml1_model_card_nonempty"],
                 "ml1_model_card_references_contract": readiness_summary["ml1_model_card_references_contract"],
+                "ml1_model_card_readiness_production_candidate": readiness_summary["ml1_model_card_readiness_production_candidate"],
             },
             sort_keys=True,
         ),
@@ -266,9 +272,13 @@ def build_report(*, report_id: str, acceptance_checklist_path: Path, ml5_readine
             "ml1_benchmark_report_present": bool(readiness_summary["ml1_benchmark_report_present"]),
             "ml1_model_contract_present": bool(readiness_summary["ml1_model_contract_present"]),
             "ml1_model_contract_valid": bool(readiness_summary["ml1_model_contract_valid"]),
+            "ml1_model_contract_quality_gate_status": str(readiness_summary["ml1_model_contract_quality_gate_status"]),
+            "ml1_model_contract_quality_gate_passed": bool(readiness_summary["ml1_model_contract_quality_gate_passed"]),
             "ml1_model_card_present": bool(readiness_summary["ml1_model_card_present"]),
             "ml1_model_card_nonempty": bool(readiness_summary["ml1_model_card_nonempty"]),
             "ml1_model_card_references_contract": bool(readiness_summary["ml1_model_card_references_contract"]),
+            "ml1_model_card_readiness": str(readiness_summary["ml1_model_card_readiness"]),
+            "ml1_model_card_readiness_production_candidate": bool(readiness_summary["ml1_model_card_readiness_production_candidate"]),
             "ml3_agent_parity_report_present": bool(readiness_summary["ml3_agent_parity_report_present"]),
             "ml4_service_report_present": bool(readiness_summary["ml4_service_report_present"]),
             "ml5_replay_outcomes_present": bool(readiness_summary["ml5_replay_outcomes_present"]),
@@ -353,9 +363,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wave1-acceptance-checklist", type=Path, default=DEFAULT_ACCEPTANCE)
     parser.add_argument("--wave3-ml5-readiness", type=Path, default=DEFAULT_READINESS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260620T2127Z-ml-wave3-ml5-readiness-ml2-ml3-packets-go-no-go.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260620T2127Z-ml-wave3-ml5-readiness-ml2-ml3-packets-go-no-go.md")
-    parser.add_argument("--report-id", default="20260620T2127Z_ml_wave3_ml5_readiness_ml2_ml3_packets_go_no_go")
+    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-onnx-runtime-go-no-go.json")
+    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-onnx-runtime-go-no-go.md")
+    parser.add_argument("--report-id", default="20260621T_ml_wave3_ml5_readiness_post_onnx_runtime_go_no_go")
     return parser.parse_args()
 
 

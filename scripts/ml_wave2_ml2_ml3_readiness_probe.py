@@ -21,7 +21,9 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[3]
+from ml_repo_root import resolve_root
+
+ROOT = resolve_root(__file__)
 TOOLS = ROOT / "tools" / "detection_validation"
 sys.path.insert(0, str(TOOLS))
 
@@ -288,8 +290,12 @@ def inspect_candidate_onnx_metadata(path: Path) -> tuple[list[dict[str, Any]], l
         "size_bytes": 0,
         "contract_ref": "",
         "model_contract_type": "",
+        "input_shape": [],
+        "num_classes": 0,
+        "opset_version": 0,
         "io_names_valid": False,
         "preprocessing_valid": False,
+        "interface_valid": False,
     }
     if not path.exists() or not path.is_file():
         add_check(checks, "candidate_onnx_metadata_present", False, str(path))
@@ -297,6 +303,7 @@ def inspect_candidate_onnx_metadata(path: Path) -> tuple[list[dict[str, Any]], l
         add_check(checks, "candidate_onnx_metadata_contract_type_valid", False, "missing")
         add_check(checks, "candidate_onnx_metadata_io_names_valid", False, "missing")
         add_check(checks, "candidate_onnx_metadata_preprocessing_valid", False, "missing")
+        add_check(checks, "candidate_onnx_metadata_interface_valid", False, "missing")
         return checks, ["missing_candidate_onnx_metadata"], summary
 
     summary["present"] = True
@@ -314,12 +321,16 @@ def inspect_candidate_onnx_metadata(path: Path) -> tuple[list[dict[str, Any]], l
             "candidate_onnx_metadata_contract_type_valid",
             "candidate_onnx_metadata_io_names_valid",
             "candidate_onnx_metadata_preprocessing_valid",
+            "candidate_onnx_metadata_interface_valid",
         ):
             add_check(checks, name, False, detail)
         return checks, ["candidate_onnx_metadata_invalid"], summary
 
     summary["contract_ref"] = str(metadata.get("contract_ref", ""))
     summary["model_contract_type"] = str(metadata.get("model_contract_type", ""))
+    summary["input_shape"] = metadata.get("input_shape", []) if isinstance(metadata.get("input_shape"), list) else []
+    summary["num_classes"] = int(metadata.get("num_classes", 0)) if isinstance(metadata.get("num_classes"), int) else 0
+    summary["opset_version"] = int(metadata.get("opset_version", 0)) if isinstance(metadata.get("opset_version"), int) else 0
     contract_ref_ok = summary["contract_ref"] == "docs/benchmarks/runs/ml-prod-candidate-v1-model-contract.json"
     add_check(checks, "candidate_onnx_metadata_contract_ref_candidate", contract_ref_ok, summary["contract_ref"])
     if not contract_ref_ok:
@@ -346,6 +357,21 @@ def inspect_candidate_onnx_metadata(path: Path) -> tuple[list[dict[str, Any]], l
     )
     if not preprocessing_ok:
         blockers.append("candidate_onnx_metadata_wrong_preprocessing")
+
+    interface_ok = (
+        summary["input_shape"] == [1, 3, 64, 64]
+        and summary["num_classes"] == 8
+        and summary["opset_version"] == 17
+    )
+    summary["interface_valid"] = interface_ok
+    add_check(
+        checks,
+        "candidate_onnx_metadata_interface_valid",
+        interface_ok,
+        f"input_shape={summary['input_shape']}; num_classes={summary['num_classes']}; opset_version={summary['opset_version']}",
+    )
+    if not interface_ok:
+        blockers.append("candidate_onnx_metadata_wrong_interface")
 
     return checks, blockers, summary
 
@@ -677,8 +703,12 @@ def build_report(
                 "candidate_onnx_metadata_sha256": onnx_metadata_summary["sha256"],
                 "candidate_onnx_metadata_contract_ref": onnx_metadata_summary["contract_ref"],
                 "candidate_onnx_metadata_model_contract_type": onnx_metadata_summary["model_contract_type"],
+                "candidate_onnx_metadata_input_shape": onnx_metadata_summary["input_shape"],
+                "candidate_onnx_metadata_num_classes": onnx_metadata_summary["num_classes"],
+                "candidate_onnx_metadata_opset_version": onnx_metadata_summary["opset_version"],
                 "candidate_onnx_metadata_io_names_valid": onnx_metadata_summary["io_names_valid"],
                 "candidate_onnx_metadata_preprocessing_valid": onnx_metadata_summary["preprocessing_valid"],
+                "candidate_onnx_metadata_interface_valid": onnx_metadata_summary["interface_valid"],
                 "rustc_version": rustc_probe["version"],
                 "rustc_minimum_version": MIN_RUSTC_FOR_AGENT_ONNX_PARITY_TEXT,
                 "rustc_present_for_agent_onnx_parity": bool(rustc_probe["present"]),

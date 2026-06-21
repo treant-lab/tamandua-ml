@@ -54,6 +54,17 @@ def vx_inventory_payload(*, used_in_training: bool = False) -> dict:
     }
 
 
+def write_candidate_model_artifacts(contract: Path, card: Path, *, contract_status: str = "pass", readiness: str = "production_candidate") -> None:
+    contract.write_text(
+        json.dumps({"artifact": {"sha256": "0" * 64, "size_bytes": 4}, "quality_gates": {"status": contract_status}}),
+        encoding="utf-8",
+    )
+    card.write_text(
+        f"Readiness: `{readiness}`\nModel contract: ml-prod-candidate-v1-model-contract.json\n",
+        encoding="utf-8",
+    )
+
+
 def write_ml1_readiness(path: Path, *, ready: bool = True, mismatch_count: int = 0, guards_unset: bool = True) -> None:
     path.write_text(
         json.dumps(
@@ -164,8 +175,7 @@ def test_build_report_ready_when_holdout_dependencies_exist(tmp_path: Path, monk
         "outcomes": tmp_path / "ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
     }
     paths["ml1"].write_text(json.dumps(candidate_ml1_report()), encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
     paths["vx"].write_text(json.dumps(vx_inventory_payload()), encoding="utf-8")
     paths["outcomes"].write_text("{}", encoding="utf-8")
 
@@ -194,7 +204,11 @@ def test_build_report_ready_when_holdout_dependencies_exist(tmp_path: Path, monk
     assert report["source"]["source_status_summary"]["wave2_ml1_ml_lab_standby_guards_unset"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_present"] is True
     assert report["source"]["source_status_summary"]["ml1_model_contract_valid"] is True
+    assert report["source"]["source_status_summary"]["ml1_model_contract_quality_gate_status"] == "pass"
+    assert report["source"]["source_status_summary"]["ml1_model_contract_quality_gate_passed"] is True
     assert report["source"]["source_status_summary"]["ml1_model_card_references_contract"] is True
+    assert report["source"]["source_status_summary"]["ml1_model_card_readiness"] == "production_candidate"
+    assert report["source"]["source_status_summary"]["ml1_model_card_readiness_production_candidate"] is True
     assert report["source"]["source_status_summary"]["training_cutoff_iso8601"] is True
     assert report["source"]["source_status_summary"]["vx_inventory_contract_valid"] is True
     assert report["source"]["source_status_summary"]["vx_inventory_archive_count"] == 1
@@ -228,8 +242,7 @@ def test_build_report_blocks_when_ml1_lab_guard_proof_mismatches(tmp_path: Path,
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
     for required in probe.REQUIRED_INPUTS:
         required.write_text("ok", encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     report = probe.build_report(
         report_id="test",
@@ -271,8 +284,7 @@ def test_build_report_blocks_when_ml1_lab_guards_are_set(tmp_path: Path, monkeyp
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
     for required in probe.REQUIRED_INPUTS:
         required.write_text("ok", encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     report = probe.build_report(
         report_id="test",
@@ -314,8 +326,7 @@ def test_build_report_blocks_when_vx_inventory_is_marked_training(tmp_path: Path
     monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
     for required in probe.REQUIRED_INPUTS:
         required.write_text("ok", encoding="utf-8")
-    paths["contract"].write_text("{}", encoding="utf-8")
-    paths["card"].write_text("Readiness: pass\nModel contract: ml-prod-candidate-v1-model-contract.json\n", encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"])
 
     report = probe.build_report(
         report_id="test",
@@ -334,3 +345,88 @@ def test_build_report_blocks_when_vx_inventory_is_marked_training(tmp_path: Path
     assert report["ready_for_ml6_holdout"] is False
     assert "vx_inventory_used_in_training" in report["blockers"]
     assert report["source"]["source_status_summary"]["vx_inventory_used_in_training"] is True
+
+
+def test_build_report_blocks_when_model_contract_quality_gate_not_pass(tmp_path: Path, monkeypatch) -> None:
+    launcher = tmp_path / "wave_3_ml6_holdout_launcher.ps1"
+    launcher.write_text("Write-Host validation", encoding="utf-8")
+    ml1_readiness = tmp_path / "ml1-readiness.json"
+    write_ml1_readiness(ml1_readiness)
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness)
+    paths = {
+        "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
+        "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
+        "card": tmp_path / "ml-prod-candidate-v1-model-card.md",
+        "vx": tmp_path / "ml-vx-inthewild-inventory.json",
+        "outcomes": tmp_path / "ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+    }
+    paths["ml1"].write_text(json.dumps(candidate_ml1_report()), encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"], contract_status="fail")
+    paths["vx"].write_text(json.dumps(vx_inventory_payload()), encoding="utf-8")
+    paths["outcomes"].write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
+    monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
+    for required in probe.REQUIRED_INPUTS:
+        required.write_text("ok", encoding="utf-8")
+
+    report = probe.build_report(
+        report_id="test",
+        status_path=tmp_path / "status.json",
+        ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
+        ml1_report=paths["ml1"],
+        model_contract=paths["contract"],
+        model_card=paths["card"],
+        vx_inventory=paths["vx"],
+        holdout_outcomes=paths["outcomes"],
+        launcher=launcher,
+        environ={"TAMANDUA_ML_TRAINING_CUTOFF": "2026-06-04T20:00:00Z"},
+    )
+
+    assert report["ready_for_ml6_holdout"] is False
+    assert "ml1_model_contract_quality_gate_not_pass" in report["blockers"]
+
+
+def test_build_report_blocks_when_model_card_not_production_candidate(tmp_path: Path, monkeypatch) -> None:
+    launcher = tmp_path / "wave_3_ml6_holdout_launcher.ps1"
+    launcher.write_text("Write-Host validation", encoding="utf-8")
+    ml1_readiness = tmp_path / "ml1-readiness.json"
+    write_ml1_readiness(ml1_readiness)
+    ml5_readiness = tmp_path / "ml5-readiness.json"
+    write_ml5_readiness(ml5_readiness)
+    paths = {
+        "ml1": tmp_path / "ml-prod-candidate-v1-ml1.json",
+        "contract": tmp_path / "ml-prod-candidate-v1-model-contract.json",
+        "card": tmp_path / "ml-prod-candidate-v1-model-card.md",
+        "vx": tmp_path / "ml-vx-inthewild-inventory.json",
+        "outcomes": tmp_path / "ml-prod-candidate-v1-ml6-holdout-prediction-outcomes.json",
+    }
+    paths["ml1"].write_text(json.dumps(candidate_ml1_report()), encoding="utf-8")
+    write_candidate_model_artifacts(paths["contract"], paths["card"], readiness="not_production_ready")
+    paths["vx"].write_text(json.dumps(vx_inventory_payload()), encoding="utf-8")
+    paths["outcomes"].write_text("{}", encoding="utf-8")
+
+    monkeypatch.setattr(probe, "validate_artifact", lambda *args: (True, f"{args[0]} valid", "jsonschema+built-in"))
+    monkeypatch.setattr(probe, "REQUIRED_INPUTS", [tmp_path / f"input_{index}.txt" for index in range(3)])
+    for required in probe.REQUIRED_INPUTS:
+        required.write_text("ok", encoding="utf-8")
+
+    report = probe.build_report(
+        report_id="test",
+        status_path=tmp_path / "status.json",
+        ml1_readiness_path=ml1_readiness,
+        ml5_readiness_path=ml5_readiness,
+        ml1_report=paths["ml1"],
+        model_contract=paths["contract"],
+        model_card=paths["card"],
+        vx_inventory=paths["vx"],
+        holdout_outcomes=paths["outcomes"],
+        launcher=launcher,
+        environ={"TAMANDUA_ML_TRAINING_CUTOFF": "2026-06-04T20:00:00Z"},
+    )
+
+    assert report["ready_for_ml6_holdout"] is False
+    assert "ml1_model_card_not_production_candidate" in report["blockers"]
+    assert report["source"]["source_status_summary"]["ml1_model_card_readiness"] == "not_production_ready"
