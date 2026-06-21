@@ -172,6 +172,14 @@ def resolve_repo_ref(ref: str) -> Path:
     return path if path.is_absolute() else ROOT / path
 
 
+def repo_ref(path: Path) -> str:
+    resolved = path.expanduser().resolve()
+    try:
+        return resolved.relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
 def vx_policy_summary(vx_policy: dict[str, Any]) -> dict[str, Any]:
     return {
         "wave1_guarded_packet_vx_archive_download_guard_env": str(vx_policy["vx_archive_download_guard_env"]),
@@ -196,6 +204,30 @@ def next_action_validation_evidence(
     run: dict[str, Any],
     action: dict[str, Any],
 ) -> dict[str, Any]:
+    if action.get("validation_command") is None:
+        return {
+            "artifact": repo_ref(next_action_validation_run_path),
+            "artifact_validation": validation_mode,
+            "mode": "validation_only",
+            "returncode": None,
+            "package_id": action["package_id"],
+            "action_type": action["action_type"],
+            "wave": int(action["wave"]),
+            "execute_guard_env": None,
+            "command": "no_validation_command_for_env_remediation",
+            "execute_guard_absent": True,
+            "command_validation_only": True,
+            "selected_action_only": True,
+            "full_platform_sweep": False,
+            "no_real_operation_evidence": True,
+            "no_real_acquisition_evidence": True,
+            "guarded_would_run_command_printed": False,
+            "data_root_outside_repo": False,
+            "safety_assertions_passed": False,
+            "matches_next_gate": False,
+            "ready_validation_only_evidence": False,
+        }
+
     safety = run["safety_assertions"]
     validation_scope = run["validation_scope"]
     platform_alignment = run.get("platform_alignment", {})
@@ -229,7 +261,7 @@ def next_action_validation_evidence(
         and int(validation_scope["selected_wave"]) == int(action["wave"])
     )
     return {
-        "artifact": str(next_action_validation_run_path),
+        "artifact": repo_ref(next_action_validation_run_path),
         "artifact_validation": validation_mode,
         "mode": run["mode"],
         "returncode": returncode,
@@ -974,25 +1006,25 @@ def build_report(
             ),
         },
         "source": {
-            "execution_status": str(execution_status_path),
+            "execution_status": repo_ref(execution_status_path),
             "execution_status_validation": execution_status_mode,
-            "parallel_work_packages": str(parallel_work_packages_path),
+            "parallel_work_packages": repo_ref(parallel_work_packages_path),
             "parallel_work_packages_validation": parallel_mode,
-            "platform_readiness_audit": str(platform_readiness_path),
+            "platform_readiness_audit": repo_ref(platform_readiness_path),
             "platform_readiness_audit_validation": platform_mode,
-            "wave1_operator_handoff_index": str(wave1_operator_handoff_path),
+            "wave1_operator_handoff_index": repo_ref(wave1_operator_handoff_path),
             "wave1_operator_handoff_index_validation": wave1_mode,
-            "wave1_guarded_run_command_packet": str(guarded_packet_path),
+            "wave1_guarded_run_command_packet": repo_ref(guarded_packet_path),
             "wave1_guarded_run_command_packet_validation": "jsonschema" if guarded_packet_schema_validated else "failed",
-            "benchmark_critical_path": str(benchmark_critical_path_path),
+            "benchmark_critical_path": repo_ref(benchmark_critical_path_path),
             "benchmark_critical_path_validation": critical_path_mode,
-            "benchmark_actionability_audit": str(benchmark_actionability_audit_path),
+            "benchmark_actionability_audit": repo_ref(benchmark_actionability_audit_path),
             "benchmark_actionability_audit_validation": actionability_mode,
-            "unblock_validation_status": str(unblock_validation_status_path),
+            "unblock_validation_status": repo_ref(unblock_validation_status_path),
             "unblock_validation_status_validation": unblock_validation_mode,
-            "prelab_contract_coverage": str(prelab_contract_coverage_path),
+            "prelab_contract_coverage": repo_ref(prelab_contract_coverage_path),
             "prelab_contract_coverage_validation": prelab_mode,
-            "next_action_validation_run": str(next_action_validation_run_path),
+            "next_action_validation_run": repo_ref(next_action_validation_run_path),
             "next_action_validation_run_validation": next_action_validation_mode,
             "source_status_summary": source_summary,
         },
@@ -1025,7 +1057,7 @@ def build_report(
             "next_gate_validation_command": action.get("validation_command"),
             "next_gate_execute_command": action.get("execute_command"),
             "next_gate_execute_guard_env": action.get("execute_guard_env"),
-            "next_gate_validation_run": str(next_action_validation_run_path),
+            "next_gate_validation_run": repo_ref(next_action_validation_run_path),
             "next_gate_validation_run_ready": next_action_validation["ready_validation_only_evidence"],
             "next_gate_validation_run_returncode": next_action_validation["returncode"],
             "next_gate_validation_run_safety_assertions_passed": next_action_validation["safety_assertions_passed"],
