@@ -125,14 +125,16 @@ For production-candidate evidence, resume through the guarded launcher, not a
 direct script call:
 
 ```powershell
-$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = "<from-lab-secret-store>"
+$env:VIRUSSHARE_API_KEY = "<from-lab-secret-store>"
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = "1"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
 Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue
 ```
 
 The underlying script still uses `--resume`; the launcher owns that command and
-the required transcript/receipt chain.
+the required transcript/receipt chain. The older MalwareBazaar launcher remains
+historical evidence after the 403 response; do not use it as the current
+production-candidate acquisition path.
 
 ## Check Progress
 
