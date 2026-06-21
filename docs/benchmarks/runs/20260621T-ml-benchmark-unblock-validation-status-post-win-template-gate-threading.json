@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkUnblockValidationStatus",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_validation_status_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T06:08:57.254380+00:00",
+    "generated_at": "2026-06-21T06:26:17.939181+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-validation-status",
     "claim_boundary": "No-execution ML benchmark unblock validation status only. It inspects queue, handoff consistency, expected evidence paths, and env presence without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },
@@ -60,8 +60,8 @@
         "contract_packets_validated": 3,
         "contract_packets_all_validated": true,
         "next_operator_publication_decision": "hold_do_not_push",
-        "next_operator_ready_for_guarded_execution": false,
-        "next_operator_blocker_count": 2,
+        "next_operator_ready_for_guarded_execution": true,
+        "next_operator_blocker_count": 0,
         "ml2_ml3_agent_smoke_decision": "no_go",
         "ml2_ml3_agent_smoke_unblocks_production": false,
         "ml2_ml3_agent_smoke_valid": true

@@ -282,6 +282,11 @@ def test_build_report_authorizes_only_guarded_next_gate(monkeypatch, tmp_path: P
     assert report["source_status_summary"]["failed_checks"] == 0
     assert report["source_status_summary"]["operator_sequence_steps"] == 2
     assert report["source_status_summary"]["post_execution_sequence_steps"] == 3
+    assert report["source_status_summary"]["source_aware_virusshare_fallback"] is False
+    assert report["source_status_summary"]["effective_source_route"] == "malwarebazaar_governed_acquisition"
+    assert report["source_status_summary"]["effective_source_auth_env"] == "TAMANDUA_MALWAREBAZAAR_AUTH_KEY"
+    assert report["source_status_summary"]["virusshare_api_key_required"] is False
+    assert report["source_status_summary"]["virusshare_fallback_blockers"] == []
     assert report["source_status_summary"]["manifest_publish_guard_env"] == "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH"
     assert report["vx_policy"] == {
         "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",

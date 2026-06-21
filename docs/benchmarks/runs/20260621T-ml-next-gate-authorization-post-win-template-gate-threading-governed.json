@@ -3,7 +3,7 @@
   "kind": "MLNextGateAuthorizationPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_gate_authorization_post_win_template_gate_threading_governed",
-    "generated_at": "2026-06-21T06:09:13.398974+00:00",
+    "generated_at": "2026-06-21T06:26:20.873431+00:00",
     "created_by": "tamandua-ml-next-gate-authorization-packet",
     "claim_boundary": "No-execution authorization packet only. It records the next guarded ML gate and does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
@@ -25,7 +25,7 @@
   "source_artifact_hashes": {
     "master_handoff": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
-      "sha256": "222462b6afd399f7d6bcf7e05f2e7a68a175876d1091da19c62789120acd8e13"
+      "sha256": "91a1d130264d1eb1688cd61cfbceeb19567ff9c1868085cfca2b832b88bac246"
     },
     "operator_launch_brief": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json",
@@ -41,7 +41,7 @@
     },
     "goal_snapshot": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
-      "sha256": "c153d57f9a92fabfc4126f538754121f339d00c3f13724201b00750fdf4cced8"
+      "sha256": "8d307e8842982198a596d648ba157242577af4b26c974579a30301e8416f9f29"
     },
     "operator_roadmap": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md",
@@ -103,12 +103,14 @@
     "source_aware_virusshare_fallback": false,
     "source_decision_status": "waiting_for_usable_virusshare_secret",
     "source_decision_selected_route": "virusshare_fallback",
+    "effective_source_route": "malwarebazaar_governed_acquisition",
+    "effective_source_auth_env": "TAMANDUA_MALWAREBAZAAR_AUTH_KEY",
+    "malwarebazaar_auth_key_required": true,
+    "malwarebazaar_auth_key_present": true,
+    "malwarebazaar_auth_key_value_redacted": "present",
     "virusshare_api_key_required": false,
     "virusshare_fallback_readiness_ready": false,
-    "virusshare_fallback_blockers": [
-      "virusshare_api_key_present",
-      "virusshare_api_key_not_placeholder"
-    ],
+    "virusshare_fallback_blockers": [],
     "manifest_publish_guard_env": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
     "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
     "vx_archive_download_guard_present": false,

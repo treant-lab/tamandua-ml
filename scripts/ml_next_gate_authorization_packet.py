@@ -78,6 +78,13 @@ def _parse_packet_data_root(packet: dict[str, Any], fallback: str) -> str:
     return fallback
 
 
+def _env_snapshot_status(next_action_run: dict[str, Any], name: str) -> dict[str, Any]:
+    for item in next_action_run.get("env_snapshot", {}).get("status_required_env", []):
+        if isinstance(item, dict) and item.get("name") == name:
+            return dict(item)
+    return {"name": name, "present": False, "placeholder": False, "value_redacted": "missing_or_placeholder"}
+
+
 def build_report(
     *,
     report_id: str,
@@ -135,6 +142,18 @@ def build_report(
     selected_package_id = str(selected_action.get("package_id", next_gate["package_id"]))
     env_remediation_selected = selected_action_type in {"set_required_env", "fix_required_env"}
     source_aware_virusshare_fallback = selected_package_id == "ml_data_virusshare_fallback"
+    source_decision_summary = source_decision.get("source_status_summary", {})
+    source_decision_selected_route = str(source_decision_summary.get("selected_route", ""))
+    if source_aware_virusshare_fallback:
+        effective_source_route = "virusshare_fallback"
+        effective_source_auth_env = "VIRUSSHARE_API_KEY"
+    elif selected_package_id == "ml_data_governed_acquisition":
+        effective_source_route = "malwarebazaar_governed_acquisition"
+        effective_source_auth_env = "TAMANDUA_MALWAREBAZAAR_AUTH_KEY"
+    else:
+        effective_source_route = source_decision_selected_route
+        effective_source_auth_env = ""
+    malwarebazaar_auth = _env_snapshot_status(next_action_run, "TAMANDUA_MALWAREBAZAAR_AUTH_KEY")
     if env_remediation_selected:
         validation_command = None
         execute_command = None
@@ -708,13 +727,23 @@ def build_report(
             "operator_sequence_steps": len(operator_sequence),
             "post_execution_sequence_steps": len(post_execution_sequence),
             "source_aware_virusshare_fallback": source_aware_virusshare_fallback,
-            "source_decision_status": str(source_decision.get("source_status_summary", {}).get("decision_status", "")),
-            "source_decision_selected_route": str(source_decision.get("source_status_summary", {}).get("selected_route", "")),
+            "source_decision_status": str(source_decision_summary.get("decision_status", "")),
+            "source_decision_selected_route": source_decision_selected_route,
+            "effective_source_route": effective_source_route,
+            "effective_source_auth_env": effective_source_auth_env,
+            "malwarebazaar_auth_key_required": selected_package_id == "ml_data_governed_acquisition",
+            "malwarebazaar_auth_key_present": bool(malwarebazaar_auth.get("present"))
+            and not bool(malwarebazaar_auth.get("placeholder")),
+            "malwarebazaar_auth_key_value_redacted": str(malwarebazaar_auth.get("value_redacted", "missing_or_placeholder")),
             "virusshare_api_key_required": source_aware_virusshare_fallback,
             "virusshare_fallback_readiness_ready": bool(
                 virusshare_fallback_packet.get("readiness_snapshot", {}).get("ready_for_guarded_virusshare_fallback", False)
             ),
-            "virusshare_fallback_blockers": virusshare_fallback_packet.get("readiness_snapshot", {}).get("blockers", []),
+            "virusshare_fallback_blockers": (
+                virusshare_fallback_packet.get("readiness_snapshot", {}).get("blockers", [])
+                if source_aware_virusshare_fallback or env_remediation_selected
+                else []
+            ),
             "manifest_publish_guard_env": "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH",
             "vx_archive_download_guard_env": vx_guard_env,
             "vx_archive_download_guard_present": vx_policy["vx_archive_download_guard_present"],

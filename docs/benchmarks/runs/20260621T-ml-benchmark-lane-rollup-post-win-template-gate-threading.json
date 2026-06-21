@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkLaneRollup",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_lane_rollup_post_onnx_runtime",
-    "generated_at": "2026-06-21T06:08:57.815164+00:00",
+    "generated_at": "2026-06-21T06:26:18.754102+00:00",
     "created_by": "tamandua-ml-benchmark-lane-rollup",
     "claim_boundary": "No-execution ML benchmark lane rollup only. It summarizes existing matrix and unblock status artifacts without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },

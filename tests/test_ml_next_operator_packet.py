@@ -199,3 +199,93 @@ def test_operator_packet_for_env_remediation_has_no_guarded_commands(monkeypatch
     assert "No guarded execution is authorized by this packet." in markdown
     assert "-Execute" not in markdown
     assert "TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'" not in markdown
+
+
+def test_operator_packet_governed_acquisition_does_not_require_virusshare(monkeypatch, tmp_path: Path) -> None:
+    authorization_path = tmp_path / "authorization.json"
+    authorization_path.write_text("{}", encoding="utf-8")
+
+    def fake_load_json(path: Path) -> dict:
+        assert path == authorization_path
+        return {
+            "kind": "MLNextGateAuthorizationPacket",
+            "authorized_for_guarded_execution": True,
+            "authorization": {
+                "package_id": "ml_data_governed_acquisition",
+                "action_type": "launch_package",
+                "validation_command": ".\\handoff\\wave_1_real_acquisition_launcher.ps1",
+                "execute_command": ".\\handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
+                "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
+            },
+            "source_status_summary": {
+                "effective_source_route": "malwarebazaar_governed_acquisition",
+                "effective_source_auth_env": "TAMANDUA_MALWAREBAZAAR_AUTH_KEY",
+                "malwarebazaar_auth_key_required": True,
+                "malwarebazaar_auth_key_present": True,
+                "virusshare_fallback_blockers": [
+                    "virusshare_api_key_present",
+                    "virusshare_api_key_not_placeholder",
+                ],
+                "virusshare_fallback_readiness_ready": False,
+                "source_decision_selected_route": "virusshare_fallback",
+                "benchmark_standalone_detection_surface_covered": True,
+                "benchmark_agent_onnx_detection_surface_covered": True,
+                "benchmark_tamandua_detection_surface_covered": True,
+                "benchmark_detection_surface_contract_ready": True,
+                "next_unproven_requirement_id": "wave1_governed_acquisition",
+                "goal_missing_requirements": 9,
+                "wave1_pre_execution_transcript_contract_validation_before_run": "missing",
+                "wave1_pre_execution_transcript_contract_valid_before_run": False,
+                "wave1_pre_execution_transcript_contract_missing_before_run": True,
+                "wave1_acceptance_intake_transcript_contract_validation": "missing",
+                "wave1_acceptance_intake_transcript_contract_valid": False,
+                "wave1_transcript_contract_valid_for_manifest_publish": False,
+            },
+            "operator_sequence": [
+                {"mode": "validation_only", "command": ".\\handoff\\wave_1_real_acquisition_launcher.ps1"},
+                {
+                    "mode": "guarded_execute",
+                    "guard_set_command": "$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'",
+                    "command": ".\\handoff\\wave_1_real_acquisition_launcher.ps1 -Execute",
+                    "required_env": {
+                        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+                        "TAMANDUA_ALLOW_ML_REAL_ACQUISITION": "1",
+                    },
+                    "guard_cleanup_command": (
+                        "Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue"
+                    ),
+                },
+            ],
+            "post_execution_sequence": [
+                {"mode": "post_acquisition_refresh", "command": ".\\handoff\\wave_1_post_acquisition_refresh_launcher.ps1"},
+                {
+                    "mode": "guarded_manifest_publish",
+                    "guard_set_command": "$env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH = '1'",
+                    "command": ".\\handoff\\wave_1_manifest_publish_launcher.ps1 -Execute",
+                    "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH -ErrorAction SilentlyContinue",
+                },
+                {"mode": "post_manifest_refresh", "command": ".\\handoff\\wave_1_post_acquisition_refresh_launcher.ps1"},
+            ],
+            "vx_policy": {
+                "vx_archive_download_guard_env": "TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD",
+                "vx_download_authorized_by_this_packet": False,
+                "vx_inventory_metadata_only": True,
+                "vx_samples_allowed_in_training_splits": False,
+            },
+            "checks": [{"name": "next_action_validation_run_ready", "passed": True}],
+        }
+
+    monkeypatch.setattr(packet, "load_json", fake_load_json)
+
+    report = packet.build_report(report_id="test", authorization_packet_path=authorization_path)
+    markdown = packet.render_markdown(report)
+
+    assert report["operator_decision"]["ready_for_guarded_execution"] is True
+    assert report["operator_decision"]["publication_decision"] == "hold_do_not_push"
+    assert report["operator_decision"]["blockers"] == []
+    assert report["source_auth"]["selected_route"] == "malwarebazaar_governed_acquisition"
+    assert report["source_auth"]["env"] == "TAMANDUA_MALWAREBAZAAR_AUTH_KEY"
+    assert report["source_auth"]["present"] is True
+    assert report["source_status_summary"]["blocker_count"] == 0
+    assert "VIRUSSHARE_API_KEY" not in markdown
+    assert "wave_1_real_acquisition_launcher.ps1 -Execute" in markdown
