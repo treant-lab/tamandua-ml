@@ -90,6 +90,8 @@ def goal_snapshot_from_path_and_bundle(path_report: dict[str, Any], bundle: dict
         "next_unproven_execute_guard_env",
     ]
     for field in fields:
+        if field not in path_summary or field not in bundle_summary:
+            raise ValueError(f"critical path handoff goal snapshot missing: {field}")
         if path_summary[field] != bundle_summary[field]:
             raise ValueError(f"critical path handoff goal snapshot mismatch: {field}")
     return {
@@ -247,7 +249,31 @@ def build_report(*, report_id: str, critical_path: Path, bundle_path: Path) -> d
 
     path_summary = path_report.get("summary", {}) if isinstance(path_report.get("summary"), dict) else {}
     bundle_summary = bundle.get("summary", {}) if isinstance(bundle.get("summary"), dict) else {}
-    goal_snapshot = goal_snapshot_from_path_and_bundle(path_report, bundle)
+    try:
+        goal_snapshot = goal_snapshot_from_path_and_bundle(path_report, bundle)
+        add_check(checks, "goal_snapshot_matches_sources", True, "critical path and handoff bundle goal snapshots match")
+    except ValueError as exc:
+        blockers.append("critical_path_handoff_goal_snapshot_mismatch")
+        add_check(checks, "goal_snapshot_matches_sources", False, str(exc))
+        source_goal = path_report.get("source", {}).get("source_status_summary", {})
+        if not isinstance(source_goal, dict):
+            source_goal = {}
+        goal_snapshot = {
+            "goal_complete": bool(source_goal.get("goal_complete", False)),
+            "completion_state": str(source_goal.get("completion_state", "not_executed")),
+            "goal_missing_requirements": int(source_goal.get("goal_missing_requirements", 9)),
+            "goal_required_evidence_total": int(source_goal.get("goal_required_evidence_total", 0)),
+            "goal_present_required_evidence": int(source_goal.get("goal_present_required_evidence", 0)),
+            "goal_usable_required_evidence": int(source_goal.get("goal_usable_required_evidence", 0)),
+            "goal_missing_required_evidence": int(source_goal.get("goal_missing_required_evidence", 0)),
+            "goal_unusable_present_required_evidence": int(source_goal.get("goal_unusable_present_required_evidence", 0)),
+            "next_unproven_requirement_id": str(source_goal.get("next_unproven_requirement_id", "wave1_governed_acquisition")),
+            "next_unproven_requirement_phase": str(source_goal.get("next_unproven_requirement_phase", "01-wave1-manifest-publication")),
+            "next_unproven_execute_guard_env": str(source_goal.get("next_unproven_execute_guard_env", "TAMANDUA_ALLOW_ML_REAL_ACQUISITION")),
+            "missing_requirement_ids": source_goal.get("missing_requirement_ids", []),
+            "evidence_status_summary": source_goal.get("evidence_status_summary", {}),
+            "next_unproven_requirement": source_goal.get("next_unproven_requirement", {}),
+        }
     pending_by_category = read_category_counts(path_summary, "pending_by_category")
     resolved_by_category = read_category_counts(path_summary, "resolved_by_category")
     bundle_pending_by_category = read_category_counts(bundle_summary, "pending_by_category")
