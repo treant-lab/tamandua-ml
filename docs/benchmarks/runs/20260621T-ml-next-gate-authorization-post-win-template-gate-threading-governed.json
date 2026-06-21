@@ -3,7 +3,7 @@
   "kind": "MLNextGateAuthorizationPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_gate_authorization_post_win_template_gate_threading_governed",
-    "generated_at": "2026-06-21T08:41:01.770518+00:00",
+    "generated_at": "2026-06-21T08:45:10.247916+00:00",
     "created_by": "tamandua-ml-next-gate-authorization-packet",
     "claim_boundary": "No-execution authorization packet only. It records the next guarded ML gate and does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
@@ -45,7 +45,7 @@
     },
     "operator_roadmap": {
       "path": "docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md",
-      "sha256": "82e1a04cf9a03aac16669e45a9738184ce6fd59589b4a984052cb36a37252405"
+      "sha256": "24f5f9dbca2553ce02e2c0933f83a15e6ab529c8c5a97dd48a98b75f4732cc5b"
     },
     "source_decision": {
       "path": "docs\\benchmarks\\runs\\20260620T-ml-wave1-source-decision-secret-hardened.json",
