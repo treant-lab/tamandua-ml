@@ -4,7 +4,7 @@ Phase: `04-service-benchmark`
 Category: `artifact`
 Target: `missing_ml4_service_report`
 Impacted lanes: `ML-5`
-Pending items: `ml-benchmark-unblock-024`
+Pending items: `ml-benchmark-unblock-027`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.js
 
 ## Resolution Plan
 
-- kind=`wave2_ml4_service` command_available=`True` guard=`TAMANDUA_ALLOW_ML_SERVICE_BENCH` source_items=`ml-benchmark-unblock-024`
+- kind=`wave2_ml4_service` command_available=`True` guard=`TAMANDUA_ALLOW_ML_SERVICE_BENCH` source_items=`ml-benchmark-unblock-027`
   - Run the wave2_ml4_service launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_SERVICE_BENCH` is set in the isolated lab. Produce `ml-prod-candidate-v1-ml4-api.json` from the guarded FastAPI benchmark with a clean http/https base URL origin, API auth, ML-1 candidate evidence, and quality_gate.status=pass.
 
 ```powershell

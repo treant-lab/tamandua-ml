@@ -3,12 +3,12 @@
   "kind": "MLGoalSnapshot",
   "metadata": {
     "report_id": "20260621T_ml_goal_snapshot_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T10:30:52.880539+00:00",
+    "generated_at": "2026-06-21T12:11:22.672686+00:00",
     "created_by": "tamandua-ml-goal-snapshot",
     "claim_boundary": "No-execution goal audit only. It does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
   "source": {
-    "master_handoff": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
+    "master_handoff": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
     "master_handoff_validation": "jsonschema+built-in"
   },
   "goal": {
@@ -87,9 +87,9 @@
           "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
           "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
         ],
-        "platform_status": "missing",
+        "platform_status": "incomplete",
         "platform_blockers": [
-          "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
+          "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.json",
           "unusable_evidence:blocked_artifact:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acquisition-receipt.json"
         ],
         "evidence_state": "not_proven",
@@ -189,6 +189,7 @@
         ],
         "platform_status": "missing",
         "platform_blockers": [
+          "ml_execution_master_handoff_not_ready",
           "manifest_publish_receipt_incomplete",
           "missing_canonical_dataset_manifest",
           "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json"
@@ -230,6 +231,7 @@
         ],
         "platform_status": "missing",
         "platform_blockers": [
+          "ml_execution_master_handoff_not_ready",
           "manifest_publish_receipt_incomplete",
           "missing_canonical_dataset_manifest",
           "missing_evidence:D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-model-contract.json",
@@ -573,7 +575,7 @@
     {
       "name": "master_handoff_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "goal_not_complete",

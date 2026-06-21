@@ -4,7 +4,7 @@ Phase: `05-platform-replay`
 Category: `other`
 Target: `ml5_pipeline_report`
 Impacted lanes: `ML-5`
-Pending items: `ml-benchmark-unblock-038`
+Pending items: `ml-benchmark-unblock-041`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-ml5-pipeli
 
 ## Resolution Plan
 
-- kind=`wave3_ml5_pipeline` command_available=`True` guard=`TAMANDUA_ALLOW_ML_PIPELINE_REPLAY` source_items=`ml-benchmark-unblock-038`
+- kind=`wave3_ml5_pipeline` command_available=`True` guard=`TAMANDUA_ALLOW_ML_PIPELINE_REPLAY` source_items=`ml-benchmark-unblock-041`
   - Run the wave3_ml5_pipeline launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PIPELINE_REPLAY` is set in the isolated lab. Resolve upstream benchmark blocker `ml5_pipeline_report`.
 
 ```powershell

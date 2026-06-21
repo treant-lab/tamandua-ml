@@ -4,7 +4,7 @@ Phase: `02-ml1-candidate-quality`
 Category: `artifact`
 Target: `missing_ml1_model_card`
 Impacted lanes: `ML-4`, `ML-5`, `ML-6`
-Pending items: `ml-benchmark-unblock-018`, `ml-benchmark-unblock-021`, `ml-benchmark-unblock-027`
+Pending items: `ml-benchmark-unblock-021`, `ml-benchmark-unblock-024`, `ml-benchmark-unblock-030`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-model-card
 
 ## Resolution Plan
 
-- kind=`ml1_model_card_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-018,ml-benchmark-unblock-021,ml-benchmark-unblock-027`
+- kind=`ml1_model_card_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-021,ml-benchmark-unblock-024,ml-benchmark-unblock-030`
   - Run the ml1_model_card_builder launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `None` is set in the isolated lab. Produce `ml-prod-candidate-v1-model-card.md` from the canonical ML-1 benchmark, dataset manifest, and generated model contract; the card must reference the candidate contract and readiness.
 
 ```powershell

@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkUnblockValidationStatusConsistency",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_validation_status_consistency_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T11:06:55.098330+00:00",
+    "generated_at": "2026-06-21T12:10:44.764751+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-validation-status-consistency",
     "claim_boundary": "No-execution ML benchmark unblock validation status consistency probe only. Does not run launchers, commands, acquisition, training, inference, publication, benchmarks, or live services."
   },
@@ -66,9 +66,9 @@
     "consistent": true
   },
   "configuration": {
-    "benchmark_unblock_queue": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json",
-    "benchmark_unblock_validation_status": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json",
-    "benchmark_unblock_handoff_consistency": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-handoff-consistency-post-win-template-gate-threading.json"
+    "benchmark_unblock_queue": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json",
+    "benchmark_unblock_validation_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json",
+    "benchmark_unblock_handoff_consistency": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json"
   },
   "summary": {
     "queue_items": 43,
@@ -108,27 +108,27 @@
     {
       "name": "benchmark_unblock_queue_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "benchmark_unblock_validation_status_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-validation-status-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "benchmark_unblock_handoff_consistency_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-handoff-consistency-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json (jsonschema+built-in)"
     },
     {
       "name": "status_source_matches_queue",
       "passed": true,
-      "detail": "status=docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json expected=docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json"
+      "detail": "status=docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json expected=D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json"
     },
     {
       "name": "status_source_matches_handoff_consistency",
       "passed": true,
-      "detail": "status=docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-handoff-consistency-post-win-template-gate-threading.json expected=docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-handoff-consistency-post-win-template-gate-threading.json"
+      "detail": "status=docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json expected=D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json"
     },
     {
       "name": "all_queue_items_have_status",

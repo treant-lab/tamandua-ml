@@ -4,7 +4,7 @@ Phase: `05-platform-replay`
 Category: `artifact`
 Target: `missing_ml5_replay_outcomes`
 Impacted lanes: `ML-5`
-Pending items: `ml-benchmark-unblock-025`
+Pending items: `ml-benchmark-unblock-028`
 
 ## Claim Boundary
 
@@ -31,7 +31,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-ml5-replay
 
 ## Resolution Plan
 
-- kind=`ml5_outcome_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-025`
+- kind=`ml5_outcome_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-028`
   - Build metadata-only ML-5 replay outcomes from governed replay result metadata after ML-3 and ML-4 are green. The builder validates malicious/benign coverage, deterministic_detected/ml_detected verdicts, and raw-sample exclusion before writing the artifact.
 
 ```powershell

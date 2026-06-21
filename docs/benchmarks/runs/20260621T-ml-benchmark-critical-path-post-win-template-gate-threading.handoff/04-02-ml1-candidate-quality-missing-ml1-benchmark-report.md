@@ -4,7 +4,7 @@ Phase: `02-ml1-candidate-quality`
 Category: `artifact`
 Target: `missing_ml1_benchmark_report`
 Impacted lanes: `ML-1`, `ML-2`, `ML-3`, `ML-4`, `ML-5`, `ML-6`
-Pending items: `ml-benchmark-unblock-011`, `ml-benchmark-unblock-015`, `ml-benchmark-unblock-017`, `ml-benchmark-unblock-020`, `ml-benchmark-unblock-026`, `ml-benchmark-unblock-032`
+Pending items: `ml-benchmark-unblock-014`, `ml-benchmark-unblock-018`, `ml-benchmark-unblock-020`, `ml-benchmark-unblock-023`, `ml-benchmark-unblock-029`, `ml-benchmark-unblock-035`
 
 ## Claim Boundary
 
@@ -30,7 +30,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-ml1.json`,
 
 ## Resolution Plan
 
-- kind=`wave2_ml1_candidate` command_available=`True` guard=`TAMANDUA_ALLOW_ML_TRAINING` source_items=`ml-benchmark-unblock-011,ml-benchmark-unblock-015,ml-benchmark-unblock-017,ml-benchmark-unblock-020,ml-benchmark-unblock-026`
+- kind=`wave2_ml1_candidate` command_available=`True` guard=`TAMANDUA_ALLOW_ML_TRAINING` source_items=`ml-benchmark-unblock-014,ml-benchmark-unblock-018,ml-benchmark-unblock-020,ml-benchmark-unblock-023,ml-benchmark-unblock-029`
   - Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Produce `ml-prod-candidate-v1-ml1.json` with lane ML-1, dataset_id `ml-prod-candidate-v1`, canonical manifest ref, malware/goodware sample coverage, and quality_gate.status=pass.
 
 ```powershell

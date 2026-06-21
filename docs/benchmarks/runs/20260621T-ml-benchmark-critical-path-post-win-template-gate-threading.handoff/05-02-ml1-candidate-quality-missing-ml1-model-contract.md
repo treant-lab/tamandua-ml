@@ -4,7 +4,7 @@ Phase: `02-ml1-candidate-quality`
 Category: `artifact`
 Target: `missing_ml1_model_contract`
 Impacted lanes: `ML-2`, `ML-3`, `ML-4`, `ML-5`, `ML-6`
-Pending items: `ml-benchmark-unblock-012`, `ml-benchmark-unblock-016`, `ml-benchmark-unblock-019`, `ml-benchmark-unblock-022`, `ml-benchmark-unblock-028`
+Pending items: `ml-benchmark-unblock-015`, `ml-benchmark-unblock-019`, `ml-benchmark-unblock-022`, `ml-benchmark-unblock-025`, `ml-benchmark-unblock-031`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-model-cont
 
 ## Resolution Plan
 
-- kind=`ml1_model_contract_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-012,ml-benchmark-unblock-016,ml-benchmark-unblock-019,ml-benchmark-unblock-022,ml-benchmark-unblock-028`
+- kind=`ml1_model_contract_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-015,ml-benchmark-unblock-019,ml-benchmark-unblock-022,ml-benchmark-unblock-025,ml-benchmark-unblock-031`
   - Run the ml1_model_contract_builder launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `None` is set in the isolated lab. Produce `ml-prod-candidate-v1-model-contract.json` from the canonical ML-1 benchmark, dataset manifest, and ONNX artifact; the contract must validate against schemas/ml_model_contract_v1.schema.json.
 
 ```powershell

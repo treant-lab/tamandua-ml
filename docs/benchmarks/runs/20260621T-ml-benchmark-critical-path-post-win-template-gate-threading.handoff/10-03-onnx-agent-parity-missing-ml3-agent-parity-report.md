@@ -4,7 +4,7 @@ Phase: `03-onnx-agent-parity`
 Category: `artifact`
 Target: `missing_ml3_agent_parity_report`
 Impacted lanes: `ML-5`
-Pending items: `ml-benchmark-unblock-023`
+Pending items: `ml-benchmark-unblock-026`
 
 ## Claim Boundary
 
@@ -30,7 +30,7 @@ Expected evidence path(s): `docs/benchmarks/runs/20260620T-ml3-agent-parity-with
 
 ## Resolution Plan
 
-- kind=`wave2_ml2_ml3_parity` command_available=`True` guard=`TAMANDUA_ALLOW_ML_PARITY` source_items=`ml-benchmark-unblock-023`
+- kind=`wave2_ml2_ml3_parity` command_available=`True` guard=`TAMANDUA_ALLOW_ML_PARITY` source_items=`ml-benchmark-unblock-026`
   - Run the wave2_ml2_ml3_parity launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PARITY` is set in the isolated lab. Produce canonical `ml-prod-candidate-v1-ml3-agent-parity.json`; the report must prove production-candidate fixture consumption, sample_count, verdict agreement, probability delta limits, and Rust agent ONNX parity evidence. `20260621T-ml3-agent-parity-with-win-template-local-inference.json` is useful synthetic agent-side evidence and records the current WIN-TEMPLATE false-positive candidate, but it does not satisfy this candidate artifact gate.
 
 ```powershell

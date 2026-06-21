@@ -4,7 +4,7 @@ Phase: `06-cross-time-holdout`
 Category: `artifact`
 Target: `missing_ml6_holdout_prediction_outcomes`
 Impacted lanes: `ML-6`
-Pending items: `ml-benchmark-unblock-029`
+Pending items: `ml-benchmark-unblock-032`
 
 ## Claim Boundary
 
@@ -31,7 +31,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdou
 
 ## Resolution Plan
 
-- kind=`ml6_outcome_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-029`
+- kind=`ml6_outcome_builder` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-032`
   - Build metadata-only ML-6 holdout prediction outcomes from governed holdout result metadata after the explicit ISO-8601 training cutoff is set. VX/InTheWild remains metadata-only holdout_candidate evidence and raw samples are excluded.
 
 ```powershell

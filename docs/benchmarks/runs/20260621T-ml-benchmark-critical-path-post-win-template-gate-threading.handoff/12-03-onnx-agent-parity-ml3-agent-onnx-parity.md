@@ -4,7 +4,7 @@ Phase: `03-onnx-agent-parity`
 Category: `other`
 Target: `ml3_agent_onnx_parity`
 Impacted lanes: `ML-3`
-Pending items: `ml-benchmark-unblock-036`
+Pending items: `ml-benchmark-unblock-039`
 
 ## Claim Boundary
 
@@ -31,7 +31,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/
 
 ## Resolution Plan
 
-- kind=`wave2_ml2_ml3_parity` command_available=`True` guard=`TAMANDUA_ALLOW_ML_PARITY` source_items=`ml-benchmark-unblock-036`
+- kind=`wave2_ml2_ml3_parity` command_available=`True` guard=`TAMANDUA_ALLOW_ML_PARITY` source_items=`ml-benchmark-unblock-039`
   - Run the wave2_ml2_ml3_parity launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_PARITY` is set in the isolated lab. Resolve upstream benchmark blocker `ml3_agent_onnx_parity`.
 
 ```powershell

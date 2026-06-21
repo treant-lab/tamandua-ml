@@ -4,7 +4,7 @@ Phase: `03-onnx-agent-parity`
 Category: `artifact`
 Target: `missing_candidate_onnx_model`
 Impacted lanes: `ML-2`, `ML-3`
-Pending items: `ml-benchmark-unblock-010`, `ml-benchmark-unblock-014`
+Pending items: `ml-benchmark-unblock-013`, `ml-benchmark-unblock-017`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-artifacts/
 
 ## Resolution Plan
 
-- kind=`wave2_ml1_candidate` command_available=`True` guard=`TAMANDUA_ALLOW_ML_TRAINING` source_items=`ml-benchmark-unblock-010,ml-benchmark-unblock-014`
+- kind=`wave2_ml1_candidate` command_available=`True` guard=`TAMANDUA_ALLOW_ML_TRAINING` source_items=`ml-benchmark-unblock-013,ml-benchmark-unblock-017`
   - Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Export canonical `ml-prod-candidate-v1-artifacts/malware_smell.onnx`; ML-2/ML-3 readiness records nonzero byte size, lowercase SHA-256, and canonical artifact path before parity can run.
 
 ```powershell

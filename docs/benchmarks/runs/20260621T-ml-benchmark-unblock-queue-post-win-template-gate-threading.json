@@ -3,18 +3,18 @@
   "kind": "MLBenchmarkUnblockQueue",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_queue_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T10:59:59.541630+00:00",
+    "generated_at": "2026-06-21T12:02:04.575449+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-queue",
     "claim_boundary": "No-execution ML benchmark unblock queue only. It normalizes blocked benchmark lane inputs and does not execute launchers, acquire samples, train models, run inference, run benchmarks, publish manifests, or contact services."
   },
   "source": {
-    "benchmark_execution_matrix": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-execution-matrix.json",
+    "benchmark_execution_matrix": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-execution-matrix.json",
     "benchmark_execution_matrix_validation": "jsonschema+built-in",
-    "benchmark_handoff_bundle": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-bundle.json",
+    "benchmark_handoff_bundle": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-bundle.json",
     "benchmark_handoff_bundle_validation": "jsonschema+built-in",
-    "benchmark_handoff_consistency": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-consistency.json",
+    "benchmark_handoff_consistency": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-consistency.json",
     "benchmark_handoff_consistency_validation": "jsonschema+built-in",
-    "ml_platform_readiness_audit": "docs\\benchmarks\\runs\\20260621T-ml-platform-readiness-post-win-template-gate-threading.json",
+    "ml_platform_readiness_audit": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-platform-readiness-post-win-template-gate-threading.json",
     "ml_platform_readiness_audit_validation": "jsonschema+built-in",
     "source_status_summary": {
       "benchmark_execution_matrix_validated": true,
@@ -861,9 +861,9 @@
       "parallel_group": "model-quality",
       "category": "other",
       "target": "wave1_governed_acquisition",
-      "blocker": "completion_requirement:wave1_governed_acquisition:missing",
+      "blocker": "completion_requirement:wave1_governed_acquisition:incomplete",
       "handoff_ref": "docs/benchmarks/runs/20260604T-ml-benchmark-execution-matrix.handoff/ml-1-isolated-model-quality.md",
-      "description": "Complete platform requirement `wave1_governed_acquisition` before `ML-1` can contribute production-candidate evidence. Governed MalwareBazaar/goodware acquisition completed in isolated lab",
+      "description": "Complete platform requirement `wave1_governed_acquisition` before `ML-1` can contribute production-candidate evidence. Current governed source acquisition completed in isolated lab",
       "resolution_state": "pending",
       "resolution_plan": {
         "kind": "wave1_governed_acquisition",

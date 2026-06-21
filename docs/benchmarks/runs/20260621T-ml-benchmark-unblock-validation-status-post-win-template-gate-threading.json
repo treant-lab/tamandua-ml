@@ -3,16 +3,16 @@
   "kind": "MLBenchmarkUnblockValidationStatus",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_validation_status_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T11:06:47.636140+00:00",
+    "generated_at": "2026-06-21T12:10:44.625793+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-validation-status",
     "claim_boundary": "No-execution ML benchmark unblock validation status only. It inspects queue, handoff consistency, expected evidence paths, and env presence without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },
   "source": {
     "benchmark_unblock_queue": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-queue-post-win-template-gate-threading.json",
     "benchmark_unblock_queue_validation": "jsonschema+built-in",
-    "benchmark_unblock_handoff_bundle": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-handoff-bundle-post-win-template-gate-threading.json",
+    "benchmark_unblock_handoff_bundle": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-bundle.json",
     "benchmark_unblock_handoff_bundle_validation": "jsonschema+built-in",
-    "benchmark_unblock_handoff_consistency": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-unblock-handoff-consistency-post-win-template-gate-threading.json",
+    "benchmark_unblock_handoff_consistency": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-unblock-handoff-consistency.json",
     "benchmark_unblock_handoff_consistency_validation": "jsonschema+built-in",
     "source_status_summary": {
       "benchmark_unblock_queue_validation": "jsonschema+built-in",
@@ -1100,7 +1100,7 @@
       "parallel_group": "model-quality",
       "category": "other",
       "target": "wave1_governed_acquisition",
-      "blocker": "completion_requirement:wave1_governed_acquisition:missing",
+      "blocker": "completion_requirement:wave1_governed_acquisition:incomplete",
       "priority": 36,
       "primary_resolved": false,
       "evidence_paths": [
@@ -1117,7 +1117,7 @@
         "execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
         "operator_note": "Run Wave 1 validation-only first. Guarded execute is allowed only in the isolated lab with the real acquisition guard set; post-acquisition refresh and guarded manifest publication remain governed by the Wave 1 operator sequence. Keep TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD unset; VX/InTheWild remains metadata-only holdout_candidate context and must not enter train/validation/test splits."
       },
-      "detail": "manual review required for blocker: completion_requirement:wave1_governed_acquisition:missing"
+      "detail": "manual review required for blocker: completion_requirement:wave1_governed_acquisition:incomplete"
     },
     {
       "unblock_id": "ml-benchmark-unblock-037",

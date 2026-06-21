@@ -847,6 +847,7 @@ def build_report(
         ),
         "wave1_transcript_contract_valid_for_manifest_publish": bool(
             wave1_summary.get("transcript_contract_valid_for_manifest_publish")
+            or wave1_summary.get("acceptance_intake_transcript_contract_valid")
         ),
         "wave1_acquisition_transcript_guarded_run_command_packet_sha256": str(
             wave1_summary.get("acquisition_transcript_guarded_run_command_packet_sha256", "")

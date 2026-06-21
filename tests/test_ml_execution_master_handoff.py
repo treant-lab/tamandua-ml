@@ -69,8 +69,8 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
         next_action_validation_run_path=runs / "20260621T-ml-next-action-post-win-template-gate-threading-governed.run.json",
     )
 
-    assert report["ready_for_lab_operator"] is True
-    assert report["blockers"] == []
+    assert report["ready_for_lab_operator"] is False
+    assert report["blockers"] == ["wave1_lab_operator_not_ready"]
     assert report["next_gate"]["package_id"] == "ml_data_governed_acquisition"
     assert report["next_gate"]["execute_guard_env"] == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
     assert "-Execute" not in report["next_gate"]["validation_command"]
@@ -108,12 +108,12 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["source"]["source_status_summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"] in {
-        "missing",
-        "failed",
-    }
-    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
-    assert report["source"]["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
+    assert (
+        report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_validation"]
+        == "jsonschema+built-in"
+    )
+    assert report["source"]["source_status_summary"]["wave1_acceptance_intake_transcript_contract_valid"] is True
+    assert report["source"]["source_status_summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is True
     assert report["source"]["source_status_summary"]["wave1_operator_path_steps"] == [
         "prelab_validation",
         "validation_only",
@@ -149,9 +149,9 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["wave1_pre_execution_transcript_contract_validation_before_run"] == "missing"
     assert report["summary"]["wave1_pre_execution_transcript_contract_valid_before_run"] is False
     assert report["summary"]["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-    assert report["summary"]["wave1_acceptance_intake_transcript_contract_validation"] in {"missing", "failed"}
-    assert report["summary"]["wave1_acceptance_intake_transcript_contract_valid"] is False
-    assert report["summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is False
+    assert report["summary"]["wave1_acceptance_intake_transcript_contract_validation"] == "jsonschema+built-in"
+    assert report["summary"]["wave1_acceptance_intake_transcript_contract_valid"] is True
+    assert report["summary"]["wave1_transcript_contract_valid_for_manifest_publish"] is True
     assert report["summary"]["wave1_operator_path_steps"] == 7
     assert report["summary"]["wave1_operator_publish_guard_env"] == "TAMANDUA_ALLOW_ML_MANIFEST_PUBLISH"
     assert report["summary"]["wave1_guarded_run_command_packet_schema_validated"] is True
@@ -159,7 +159,7 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["wave1_guarded_packet_vx_download_authorized"] is False
     assert report["summary"]["wave1_guarded_packet_vx_inventory_metadata_only"] is True
     assert report["summary"]["wave1_guarded_packet_vx_samples_allowed_in_training_splits"] is False
-    assert report["summary"]["critical_path_steps"] == 22
+    assert report["summary"]["critical_path_steps"] == 23
     assert report["summary"]["critical_path_evidence_item_count"] == 59
     assert report["summary"]["critical_path_evidence_usable_for_goal"] == 0
     assert report["summary"]["unblock_actionability_ready"] is True
@@ -174,10 +174,10 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     assert report["summary"]["completion_state"] == "partial_evidence"
     assert report["summary"]["goal_missing_requirements"] == 9
     assert report["summary"]["goal_required_evidence_total"] == 16
-    assert report["summary"]["goal_present_required_evidence"] == 4
+    assert report["summary"]["goal_present_required_evidence"] == 5
     assert report["summary"]["goal_usable_required_evidence"] == 1
-    assert report["summary"]["goal_missing_required_evidence"] == 12
-    assert report["summary"]["goal_unusable_present_required_evidence"] == 3
+    assert report["summary"]["goal_missing_required_evidence"] == 11
+    assert report["summary"]["goal_unusable_present_required_evidence"] == 4
     assert report["summary"]["next_unproven_requirement_id"] == "wave1_governed_acquisition"
     assert report["summary"]["next_unproven_requirement_phase"] == "01-wave1-manifest-publication"
     assert report["summary"]["next_unproven_execute_guard_env"] == "TAMANDUA_ALLOW_ML_REAL_ACQUISITION"
@@ -194,19 +194,19 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
         for requirement in report["goal_completion_audit"]["requirements"]
         if requirement["status"] != "proven"
     }
-    assert len(report["critical_path"]) == 22
+    assert len(report["critical_path"]) == 23
     assert len(report["execution_sequence"]) == 6
     assert report["goal_completion_audit"]["complete"] is False
     assert report["goal_completion_audit"]["completion_state"] == "partial_evidence"
     assert report["goal_completion_audit"]["evidence_status_summary"] == {
         "total_required_evidence": 16,
-        "present_required_evidence": 4,
+        "present_required_evidence": 5,
         "usable_required_evidence": 1,
-        "missing_required_evidence": 12,
-        "unusable_present_required_evidence": 3,
+        "missing_required_evidence": 11,
+        "unusable_present_required_evidence": 4,
         "by_status": {
-            "blocked_artifact": 3,
-            "missing": 12,
+            "blocked_artifact": 4,
+            "missing": 11,
             "usable": 1,
         },
     }
@@ -249,9 +249,9 @@ def test_build_report_summarizes_next_gate_and_parallel_batches() -> None:
     ) or report["goal_completion_audit"]["requirements"][0]["evidence"][0]["ref"].endswith(
         "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json"
     )
-    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["present"] is False
+    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["present"] is True
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["usable"] is False
-    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["status"] == "missing"
+    assert report["goal_completion_audit"]["requirements"][0]["evidence"][0]["status"] == "blocked_artifact"
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][1]["present"] is True
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][1]["usable"] is False
     assert report["goal_completion_audit"]["requirements"][0]["evidence"][1]["status"] == "blocked_artifact"

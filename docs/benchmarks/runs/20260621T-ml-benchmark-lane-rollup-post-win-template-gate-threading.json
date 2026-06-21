@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkLaneRollup",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_lane_rollup_post_onnx_runtime",
-    "generated_at": "2026-06-21T06:41:42.022476+00:00",
+    "generated_at": "2026-06-21T12:10:51.572666+00:00",
     "created_by": "tamandua-ml-benchmark-lane-rollup",
     "claim_boundary": "No-execution ML benchmark lane rollup only. It summarizes existing matrix and unblock status artifacts without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },
@@ -27,49 +27,52 @@
       "status_validated": true,
       "status_consistency_validated": true,
       "source_alignment_verified": true,
-      "source_status_pending_items": 40,
-      "rollup_pending_items": 40,
+      "source_status_pending_items": 43,
+      "rollup_pending_items": 43,
       "pending_item_ids": [
         "ml-benchmark-unblock-001",
-        "ml-benchmark-unblock-008",
-        "ml-benchmark-unblock-032",
-        "ml-benchmark-unblock-033",
-        "ml-benchmark-unblock-034",
-        "ml-benchmark-unblock-002",
-        "ml-benchmark-unblock-009",
-        "ml-benchmark-unblock-010",
         "ml-benchmark-unblock-011",
-        "ml-benchmark-unblock-012",
         "ml-benchmark-unblock-035",
+        "ml-benchmark-unblock-036",
+        "ml-benchmark-unblock-037",
+        "ml-benchmark-unblock-002",
         "ml-benchmark-unblock-003",
+        "ml-benchmark-unblock-012",
         "ml-benchmark-unblock-013",
         "ml-benchmark-unblock-014",
         "ml-benchmark-unblock-015",
-        "ml-benchmark-unblock-016",
-        "ml-benchmark-unblock-036",
+        "ml-benchmark-unblock-038",
         "ml-benchmark-unblock-004",
+        "ml-benchmark-unblock-005",
+        "ml-benchmark-unblock-016",
         "ml-benchmark-unblock-017",
         "ml-benchmark-unblock-018",
         "ml-benchmark-unblock-019",
-        "ml-benchmark-unblock-030",
-        "ml-benchmark-unblock-037",
-        "ml-benchmark-unblock-005",
+        "ml-benchmark-unblock-039",
         "ml-benchmark-unblock-006",
+        "ml-benchmark-unblock-007",
         "ml-benchmark-unblock-020",
         "ml-benchmark-unblock-021",
         "ml-benchmark-unblock-022",
+        "ml-benchmark-unblock-033",
+        "ml-benchmark-unblock-040",
+        "ml-benchmark-unblock-008",
+        "ml-benchmark-unblock-009",
         "ml-benchmark-unblock-023",
         "ml-benchmark-unblock-024",
         "ml-benchmark-unblock-025",
-        "ml-benchmark-unblock-038",
-        "ml-benchmark-unblock-039",
-        "ml-benchmark-unblock-007",
         "ml-benchmark-unblock-026",
         "ml-benchmark-unblock-027",
         "ml-benchmark-unblock-028",
+        "ml-benchmark-unblock-041",
+        "ml-benchmark-unblock-042",
+        "ml-benchmark-unblock-010",
         "ml-benchmark-unblock-029",
+        "ml-benchmark-unblock-030",
         "ml-benchmark-unblock-031",
-        "ml-benchmark-unblock-040"
+        "ml-benchmark-unblock-032",
+        "ml-benchmark-unblock-034",
+        "ml-benchmark-unblock-043"
       ],
       "matrix_lanes": 7,
       "rollup_lanes": 7,
@@ -112,7 +115,7 @@
       "next_operator_publication_decision": "hold_do_not_push",
       "ml2_ml3_agent_smoke_unblocks_production": false,
       "pending_by_category": {
-        "dependency": 7,
+        "dependency": 10,
         "artifact": 22,
         "env": 2,
         "other": 9
@@ -123,17 +126,17 @@
         "env": 0,
         "other": 0
       },
-      "dependency_pending": 7,
+      "dependency_pending": 10,
       "artifact_pending": 22,
       "env_pending": 2,
       "goal_complete": false,
       "completion_state": "partial_evidence",
       "goal_missing_requirements": 9,
       "goal_required_evidence_total": 16,
-      "goal_present_required_evidence": 4,
+      "goal_present_required_evidence": 5,
       "goal_usable_required_evidence": 1,
-      "goal_missing_required_evidence": 12,
-      "goal_unusable_present_required_evidence": 3,
+      "goal_missing_required_evidence": 11,
+      "goal_unusable_present_required_evidence": 4,
       "next_unproven_requirement_id": "wave1_governed_acquisition",
       "next_unproven_requirement_phase": "01-wave1-manifest-publication",
       "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
@@ -150,13 +153,13 @@
       ],
       "evidence_status_summary": {
         "total_required_evidence": 16,
-        "present_required_evidence": 4,
+        "present_required_evidence": 5,
         "usable_required_evidence": 1,
-        "missing_required_evidence": 12,
-        "unusable_present_required_evidence": 3,
+        "missing_required_evidence": 11,
+        "unusable_present_required_evidence": 4,
         "by_status": {
-          "blocked_artifact": 3,
-          "missing": 12,
+          "blocked_artifact": 4,
+          "missing": 11,
           "usable": 1
         }
       },
@@ -192,7 +195,7 @@
     "agent_onnx_detection_surface_covered": true,
     "tamandua_detection_surface_covered": true,
     "benchmark_detection_surface_contract_ready": true,
-    "total_pending_items": 40,
+    "total_pending_items": 43,
     "upstream_ready_validation_only": 1,
     "upstream_blocked": 5,
     "contract_packets_all_validated": true,
@@ -200,7 +203,7 @@
     "next_operator_publication_decision": "hold_do_not_push",
     "ml2_ml3_agent_smoke_unblocks_production": false,
     "pending_by_category": {
-      "dependency": 7,
+      "dependency": 10,
       "artifact": 22,
       "env": 2,
       "other": 9
@@ -211,7 +214,7 @@
       "env": 0,
       "other": 0
     },
-    "dependency_pending": 7,
+    "dependency_pending": 10,
     "artifact_pending": 22,
     "env_pending": 2,
     "goal_complete": false,
@@ -274,8 +277,8 @@
       },
       "next_pending_items": [
         "ml-benchmark-unblock-001",
-        "ml-benchmark-unblock-008",
-        "ml-benchmark-unblock-032"
+        "ml-benchmark-unblock-011",
+        "ml-benchmark-unblock-035"
       ],
       "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
       "claim_boundary": "Standalone model quality only; does not prove ONNX, agent, service, or platform impact."
@@ -296,17 +299,17 @@
       "parallel_group": "parity",
       "current_status": "blocked_artifact",
       "ready_for_benchmark": false,
-      "pending_total": 6,
+      "pending_total": 7,
       "pending_by_category": {
-        "dependency": 1,
+        "dependency": 2,
         "artifact": 4,
         "env": 0,
         "other": 1
       },
       "next_pending_items": [
         "ml-benchmark-unblock-002",
-        "ml-benchmark-unblock-009",
-        "ml-benchmark-unblock-010"
+        "ml-benchmark-unblock-003",
+        "ml-benchmark-unblock-012"
       ],
       "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
       "claim_boundary": "ONNX parity only; does not prove Rust agent execution or service behavior."
@@ -327,17 +330,17 @@
       "parallel_group": "parity",
       "current_status": "blocked_artifact",
       "ready_for_benchmark": false,
-      "pending_total": 6,
+      "pending_total": 7,
       "pending_by_category": {
-        "dependency": 1,
+        "dependency": 2,
         "artifact": 4,
         "env": 0,
         "other": 1
       },
       "next_pending_items": [
-        "ml-benchmark-unblock-003",
-        "ml-benchmark-unblock-013",
-        "ml-benchmark-unblock-014"
+        "ml-benchmark-unblock-004",
+        "ml-benchmark-unblock-005",
+        "ml-benchmark-unblock-016"
       ],
       "execute_guard_env": "TAMANDUA_ALLOW_ML_PARITY",
       "claim_boundary": "Agent-local inference evidence only; fixture evidence is not final Rust ONNX parity."
@@ -358,17 +361,17 @@
       "parallel_group": "service",
       "current_status": "blocked_env",
       "ready_for_benchmark": false,
-      "pending_total": 6,
+      "pending_total": 7,
       "pending_by_category": {
-        "dependency": 1,
+        "dependency": 2,
         "artifact": 3,
         "env": 1,
         "other": 1
       },
       "next_pending_items": [
-        "ml-benchmark-unblock-004",
-        "ml-benchmark-unblock-017",
-        "ml-benchmark-unblock-018"
+        "ml-benchmark-unblock-006",
+        "ml-benchmark-unblock-007",
+        "ml-benchmark-unblock-020"
       ],
       "execute_guard_env": "TAMANDUA_ALLOW_ML_SERVICE_BENCH",
       "claim_boundary": "Live service integration only; does not prove full Tamandua replay or holdout robustness."
@@ -397,9 +400,9 @@
         "other": 2
       },
       "next_pending_items": [
-        "ml-benchmark-unblock-005",
-        "ml-benchmark-unblock-006",
-        "ml-benchmark-unblock-020"
+        "ml-benchmark-unblock-008",
+        "ml-benchmark-unblock-009",
+        "ml-benchmark-unblock-023"
       ],
       "execute_guard_env": "TAMANDUA_ALLOW_ML_PIPELINE_REPLAY",
       "claim_boundary": "Full platform replay evidence only; does not replace cross-time holdout robustness."
@@ -428,9 +431,9 @@
         "other": 1
       },
       "next_pending_items": [
-        "ml-benchmark-unblock-007",
-        "ml-benchmark-unblock-026",
-        "ml-benchmark-unblock-027"
+        "ml-benchmark-unblock-010",
+        "ml-benchmark-unblock-029",
+        "ml-benchmark-unblock-030"
       ],
       "execute_guard_env": "TAMANDUA_ALLOW_ML_HOLDOUT",
       "claim_boundary": "Robustness evidence only; VX inventory is metadata-only unless separately approved."

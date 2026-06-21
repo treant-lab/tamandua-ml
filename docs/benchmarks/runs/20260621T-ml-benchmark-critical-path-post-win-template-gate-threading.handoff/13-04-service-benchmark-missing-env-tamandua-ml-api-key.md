@@ -4,7 +4,7 @@ Phase: `04-service-benchmark`
 Category: `env`
 Target: `missing_env:TAMANDUA_ML_API_KEY`
 Impacted lanes: `ML-4`
-Pending items: `ml-benchmark-unblock-030`
+Pending items: `ml-benchmark-unblock-033`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Required non-placeholder input for `missing_env:TAMANDUA_ML_API_KEY` exists in t
 
 ## Resolution Plan
 
-- kind=`ml4_api_key_env_validation` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-030`
+- kind=`ml4_api_key_env_validation` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-033`
   - Validate that TAMANDUA_ML_API_KEY is set out-of-band and is not the placeholder. The command redacts the value and does not write it to artifacts; do not inline the API key.
 
 ```powershell

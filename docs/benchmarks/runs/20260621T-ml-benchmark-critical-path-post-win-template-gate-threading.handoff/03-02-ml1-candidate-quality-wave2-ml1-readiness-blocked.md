@@ -4,7 +4,7 @@ Phase: `02-ml1-candidate-quality`
 Category: `dependency`
 Target: `wave2_ml1_readiness_blocked`
 Impacted lanes: `ML-2`, `ML-3`, `ML-4`, `ML-6`
-Pending items: `ml-benchmark-unblock-002`, `ml-benchmark-unblock-003`, `ml-benchmark-unblock-004`, `ml-benchmark-unblock-007`
+Pending items: `ml-benchmark-unblock-002`, `ml-benchmark-unblock-004`, `ml-benchmark-unblock-006`, `ml-benchmark-unblock-010`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/20260604T-ml-wave2-ml1-readines
 
 ## Resolution Plan
 
-- kind=`wave2_ml1_candidate` command_available=`True` guard=`TAMANDUA_ALLOW_ML_TRAINING` source_items=`ml-benchmark-unblock-002,ml-benchmark-unblock-003,ml-benchmark-unblock-004,ml-benchmark-unblock-007`
+- kind=`wave2_ml1_candidate` command_available=`True` guard=`TAMANDUA_ALLOW_ML_TRAINING` source_items=`ml-benchmark-unblock-002,ml-benchmark-unblock-004,ml-benchmark-unblock-006,ml-benchmark-unblock-010`
   - Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml1_readiness_blocked`.
 
 ```powershell

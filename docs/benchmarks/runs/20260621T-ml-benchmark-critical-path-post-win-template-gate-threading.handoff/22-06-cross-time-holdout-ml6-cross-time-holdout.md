@@ -4,7 +4,7 @@ Phase: `06-cross-time-holdout`
 Category: `other`
 Target: `ml6_cross_time_holdout`
 Impacted lanes: `ML-6`
-Pending items: `ml-benchmark-unblock-040`
+Pending items: `ml-benchmark-unblock-043`
 
 ## Claim Boundary
 
@@ -30,7 +30,7 @@ Expected evidence path(s): `docs/benchmarks/runs/ml-prod-candidate-v1-ml6-holdou
 
 ## Resolution Plan
 
-- kind=`wave3_ml6_holdout` command_available=`True` guard=`TAMANDUA_ALLOW_ML_HOLDOUT` source_items=`ml-benchmark-unblock-040`
+- kind=`wave3_ml6_holdout` command_available=`True` guard=`TAMANDUA_ALLOW_ML_HOLDOUT` source_items=`ml-benchmark-unblock-043`
   - Run the wave3_ml6_holdout launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_HOLDOUT` is set in the isolated lab. Resolve upstream benchmark blocker `ml6_cross_time_holdout`.
 
 ```powershell

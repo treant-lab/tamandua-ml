@@ -4,7 +4,7 @@ Phase: `01-wave1-manifest-publication`
 Category: `dependency`
 Target: `manifest_publish_receipt_incomplete`
 Impacted lanes: `ML-1`
-Pending items: `ml-benchmark-unblock-001`, `ml-benchmark-unblock-033`
+Pending items: `ml-benchmark-unblock-001`, `ml-benchmark-unblock-036`
 
 ## Claim Boundary
 
@@ -38,7 +38,7 @@ Expected evidence path(s): `docs/benchmarks/runs/20260604T-ml-wave1-acceptance-c
 
 ## Resolution Plan
 
-- kind=`wave1_governed_acquisition` command_available=`True` guard=`TAMANDUA_ALLOW_ML_REAL_ACQUISITION` source_items=`ml-benchmark-unblock-001,ml-benchmark-unblock-033`
+- kind=`wave1_governed_acquisition` command_available=`True` guard=`TAMANDUA_ALLOW_ML_REAL_ACQUISITION` source_items=`ml-benchmark-unblock-001,ml-benchmark-unblock-036`
   - Run Wave 1 validation-only first. Guarded execute is allowed only in the isolated lab with the real acquisition guard set; post-acquisition refresh and guarded manifest publication remain governed by the Wave 1 operator sequence. Keep TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD unset; VX/InTheWild remains metadata-only holdout_candidate context and must not enter train/validation/test splits.
 
 ```powershell

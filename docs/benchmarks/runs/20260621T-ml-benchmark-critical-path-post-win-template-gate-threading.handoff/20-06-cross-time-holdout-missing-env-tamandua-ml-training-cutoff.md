@@ -4,7 +4,7 @@ Phase: `06-cross-time-holdout`
 Category: `env`
 Target: `missing_env:TAMANDUA_ML_TRAINING_CUTOFF`
 Impacted lanes: `ML-6`
-Pending items: `ml-benchmark-unblock-031`
+Pending items: `ml-benchmark-unblock-034`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Required non-placeholder input for `missing_env:TAMANDUA_ML_TRAINING_CUTOFF` exi
 
 ## Resolution Plan
 
-- kind=`ml6_training_cutoff_env_validation` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-031`
+- kind=`ml6_training_cutoff_env_validation` command_available=`True` guard=`None` source_items=`ml-benchmark-unblock-034`
   - Validate that TAMANDUA_ML_TRAINING_CUTOFF is set out-of-band, non-placeholder, and parseable as an ISO-8601 timestamp before ML-6 holdout.
 
 ```powershell

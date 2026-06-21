@@ -4,7 +4,7 @@ Phase: `04-service-benchmark`
 Category: `dependency`
 Target: `wave2_ml4_readiness_blocked`
 Impacted lanes: `ML-5`
-Pending items: `ml-benchmark-unblock-006`
+Pending items: `ml-benchmark-unblock-009`
 
 ## Claim Boundary
 
@@ -28,7 +28,7 @@ Expected evidence path(s): `docs/benchmarks/runs/20260604T-ml-wave2-ml4-readines
 
 ## Resolution Plan
 
-- kind=`wave2_ml4_service` command_available=`True` guard=`TAMANDUA_ALLOW_ML_SERVICE_BENCH` source_items=`ml-benchmark-unblock-006`
+- kind=`wave2_ml4_service` command_available=`True` guard=`TAMANDUA_ALLOW_ML_SERVICE_BENCH` source_items=`ml-benchmark-unblock-009`
   - Run the wave2_ml4_service launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_SERVICE_BENCH` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml4_readiness_blocked`.
 
 ```powershell

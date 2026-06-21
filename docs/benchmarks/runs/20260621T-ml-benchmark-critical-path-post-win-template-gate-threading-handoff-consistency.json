@@ -2,8 +2,8 @@
   "api_version": "tamandua.io/ml-benchmark-critical-path-handoff-consistency/v1",
   "kind": "MLBenchmarkCriticalPathHandoffConsistency",
   "metadata": {
-    "report_id": "20260621T_ml_benchmark_critical_path_post_win_template_gate_threading_handoff_consistency",
-    "generated_at": "2026-06-21T10:24:38.401609+00:00",
+    "report_id": "20260621T_ml_benchmark_critical_path_post_onnx_runtime_handoff_consistency",
+    "generated_at": "2026-06-21T12:10:59.593960+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path-handoff-consistency",
     "claim_boundary": "No-execution ML benchmark critical path handoff consistency probe only. Does not run launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },
@@ -27,8 +27,8 @@
     "passed_checks": 12,
     "failed_checks": 0,
     "blocker_count": 0,
-    "critical_path_steps": 22,
-    "handoff_files": 22,
+    "critical_path_steps": 23,
+    "handoff_files": 23,
     "source_mismatches": 0,
     "missing_handoffs": 0,
     "stale_handoffs": 0,
@@ -42,7 +42,7 @@
     "critical_path_evidence_usable_for_goal": 0,
     "handoff_evidence_usable_for_goal": 0,
     "pending_by_category": {
-      "dependency": 7,
+      "dependency": 10,
       "artifact": 22,
       "env": 2,
       "other": 9
@@ -58,10 +58,10 @@
     "completion_state": "partial_evidence",
     "goal_missing_requirements": 9,
     "goal_required_evidence_total": 16,
-    "goal_present_required_evidence": 4,
+    "goal_present_required_evidence": 5,
     "goal_usable_required_evidence": 1,
-    "goal_missing_required_evidence": 12,
-    "goal_unusable_present_required_evidence": 3,
+    "goal_missing_required_evidence": 11,
+    "goal_unusable_present_required_evidence": 4,
     "next_unproven_requirement_id": "wave1_governed_acquisition",
     "next_unproven_requirement_phase": "01-wave1-manifest-publication",
     "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
@@ -78,13 +78,13 @@
     ],
     "evidence_status_summary": {
       "total_required_evidence": 16,
-      "present_required_evidence": 4,
+      "present_required_evidence": 5,
       "usable_required_evidence": 1,
-      "missing_required_evidence": 12,
-      "unusable_present_required_evidence": 3,
+      "missing_required_evidence": 11,
+      "unusable_present_required_evidence": 4,
       "by_status": {
-        "blocked_artifact": 3,
-        "missing": 12,
+        "blocked_artifact": 4,
+        "missing": 11,
         "usable": 1
       }
     },
@@ -108,12 +108,12 @@
     }
   },
   "configuration": {
-    "benchmark_critical_path": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
-    "benchmark_critical_path_handoff_bundle": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
+    "benchmark_critical_path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+    "benchmark_critical_path_handoff_bundle": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
   },
   "summary": {
-    "critical_path_steps": 22,
-    "handoff_files": 22,
+    "critical_path_steps": 23,
+    "handoff_files": 23,
     "source_mismatches": 0,
     "missing_handoffs": 0,
     "stale_handoffs": 0,
@@ -127,7 +127,7 @@
     "critical_path_evidence_usable_for_goal": 0,
     "handoff_evidence_usable_for_goal": 0,
     "pending_by_category": {
-      "dependency": 7,
+      "dependency": 10,
       "artifact": 22,
       "env": 2,
       "other": 9
@@ -149,17 +149,17 @@
     {
       "name": "benchmark_critical_path_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "benchmark_critical_path_handoff_bundle_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json (jsonschema+built-in)"
     },
     {
       "name": "bundle_source_matches_critical_path",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
     },
     {
       "name": "all_critical_steps_have_handoffs",
@@ -199,7 +199,7 @@
     {
       "name": "category_rollups_match",
       "passed": true,
-      "detail": "critical_path_pending={'dependency': 7, 'artifact': 22, 'env': 2, 'other': 9} bundle_pending={'dependency': 7, 'artifact': 22, 'env': 2, 'other': 9}"
+      "detail": "critical_path_pending={'dependency': 10, 'artifact': 22, 'env': 2, 'other': 9} bundle_pending={'dependency': 10, 'artifact': 22, 'env': 2, 'other': 9}"
     },
     {
       "name": "upstream_summary_matches",

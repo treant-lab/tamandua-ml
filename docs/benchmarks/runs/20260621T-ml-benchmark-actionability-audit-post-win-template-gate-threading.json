@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkActionabilityAudit",
   "metadata": {
     "report_id": "20260620T2035Z_ml_benchmark_actionability_audit_contract_packets",
-    "generated_at": "2026-06-21T06:41:43.269097+00:00",
+    "generated_at": "2026-06-21T12:10:59.283778+00:00",
     "created_by": "tamandua-ml-benchmark-actionability-audit",
     "claim_boundary": "No-execution actionability audit only. It verifies validation-only command exposure and does not run launchers, set env vars, execute guards, acquire data, train, infer, benchmark, or contact services."
   },
@@ -22,10 +22,10 @@
       "completion_state": "partial_evidence",
       "goal_missing_requirements": 9,
       "goal_required_evidence_total": 16,
-      "goal_present_required_evidence": 4,
+      "goal_present_required_evidence": 5,
       "goal_usable_required_evidence": 1,
-      "goal_missing_required_evidence": 12,
-      "goal_unusable_present_required_evidence": 3,
+      "goal_missing_required_evidence": 11,
+      "goal_unusable_present_required_evidence": 4,
       "next_unproven_requirement_id": "wave1_governed_acquisition",
       "next_unproven_requirement_phase": "01-wave1-manifest-publication",
       "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
@@ -42,13 +42,13 @@
       ],
       "evidence_status_summary": {
         "total_required_evidence": 16,
-        "present_required_evidence": 4,
+        "present_required_evidence": 5,
         "usable_required_evidence": 1,
-        "missing_required_evidence": 12,
-        "unusable_present_required_evidence": 3,
+        "missing_required_evidence": 11,
+        "unusable_present_required_evidence": 4,
         "by_status": {
-          "blocked_artifact": 3,
-          "missing": 12,
+          "blocked_artifact": 4,
+          "missing": 11,
           "usable": 1
         }
       },
@@ -77,17 +77,17 @@
     }
   },
   "summary": {
-    "queue_items": 40,
-    "queue_items_with_resolution_command": 40,
+    "queue_items": 43,
+    "queue_items_with_resolution_command": 43,
     "queue_items_without_resolution_command": 0,
-    "critical_path_steps": 22,
-    "critical_path_steps_with_resolution_command": 22,
+    "critical_path_steps": 23,
+    "critical_path_steps_with_resolution_command": 23,
     "critical_path_steps_without_resolution_command": 0,
-    "handoff_files": 22,
-    "handoff_files_with_resolution_command": 22,
-    "validation_command_count": 22,
+    "handoff_files": 23,
+    "handoff_files_with_resolution_command": 23,
+    "validation_command_count": 23,
     "validation_commands_are_validation_only": true,
-    "guarded_execute_commands_exposed": 16,
+    "guarded_execute_commands_exposed": 17,
     "non_guarded_resolution_commands": 6,
     "env_validation_commands": 2,
     "env_validation_commands_redacted": true,
@@ -112,22 +112,22 @@
     {
       "name": "queue_all_items_have_resolution_command",
       "passed": true,
-      "detail": "40/40 queue items expose commands"
+      "detail": "43/43 queue items expose commands"
     },
     {
       "name": "critical_path_all_steps_have_resolution_command",
       "passed": true,
-      "detail": "22/22 critical steps expose commands"
+      "detail": "23/23 critical steps expose commands"
     },
     {
       "name": "handoff_all_files_have_resolution_command",
       "passed": true,
-      "detail": "22/22 handoff files expose commands"
+      "detail": "23/23 handoff files expose commands"
     },
     {
       "name": "handoff_validation_commands_are_validation_only",
       "passed": true,
-      "detail": "22 validation commands inspected"
+      "detail": "23 validation commands inspected"
     },
     {
       "name": "critical_handoff_consistency_passed",

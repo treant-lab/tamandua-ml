@@ -1,6 +1,6 @@
 # ML Benchmark Critical Path Handoffs
 
-Report: `20260621T_ml_benchmark_critical_path_post_win_template_gate_threading_handoff_bundle`
+Report: `20260620T2015Z_ml_benchmark_critical_path_handoff_bundle_contract_packets`
 Source critical path: `docs/benchmarks/runs/20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json`
 
 This directory is a no-execution coordination bundle. Follow files in numeric order; each one maps a critical-path step to expected evidence and validation-only checks.
@@ -34,3 +34,4 @@ This directory is a no-execution coordination bundle. Follow files in numeric or
 - `20` phase=`06-cross-time-holdout` target=`missing_env:TAMANDUA_ML_TRAINING_CUTOFF` lanes=ML-6 resolution_commands=`1` evidence_usable_for_goal=`0` -> `docs/benchmarks/runs/20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.handoff/20-06-cross-time-holdout-missing-env-tamandua-ml-training-cutoff.md`
 - `21` phase=`06-cross-time-holdout` target=`missing_ml6_holdout_prediction_outcomes` lanes=ML-6 resolution_commands=`1` evidence_usable_for_goal=`0` -> `docs/benchmarks/runs/20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.handoff/21-06-cross-time-holdout-missing-ml6-holdout-prediction-outcomes.md`
 - `22` phase=`06-cross-time-holdout` target=`ml6_cross_time_holdout` lanes=ML-6 resolution_commands=`1` evidence_usable_for_goal=`0` -> `docs/benchmarks/runs/20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.handoff/22-06-cross-time-holdout-ml6-cross-time-holdout.md`
+- `23` phase=`99-manual-review` target=`wave2_ml1_readiness_valid` lanes=ML-2,ML-3,ML-4 resolution_commands=`1` evidence_usable_for_goal=`0` -> `docs/benchmarks/runs/20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.handoff/23-99-manual-review-wave2-ml1-readiness-valid.md`
