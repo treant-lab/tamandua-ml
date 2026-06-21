@@ -29,7 +29,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260604T-ml-wave2-ml1-readiness-probe.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-onnx-runtime.json"
 
 
 def stable_sha256(value: Any) -> str:
