@@ -68,16 +68,16 @@ pip install requests tqdm pefile
 
 ### 3. API Keys
 
-- **MalwareBazaar Auth-Key**: Required for the current launchable governed Wave
-  1 acquisition
-  - Set as `TAMANDUA_MALWAREBAZAAR_AUTH_KEY` in the isolated lab shell
+- **MalwareBazaar Auth-Key**: Historical governed route credential after the
+  latest metadata probe returned HTTP 403
+  - Set as `TAMANDUA_MALWAREBAZAAR_AUTH_KEY` only for legacy MalwareBazaar
+    debugging or if a future source-decision artifact selects MalwareBazaar
+    again
   - Do not pass it on the command line in governed runs
-  - HTTP 401 from MalwareBazaar means this key is missing or invalid
-- **VirusShare API Key**: Conditional fallback credential when a source
-  decision selects the VirusShare fallback route
+- **VirusShare API Key**: Current post-403 fallback credential
   - Set as `VIRUSSHARE_API_KEY` in the isolated lab shell
   - Do not pass it on the command line in governed runs
-  - Placeholder or missing values block the guarded launcher
+  - Placeholder or missing values block readiness and authorization
 - **VirusTotal API Key**: For validation
   - Sign up: https://www.virustotal.com/gui/join-us
   - Free tier: 4 requests/minute, 500/day
@@ -107,15 +107,17 @@ uses `../data/production` or `data/production`, treat it as a historical
 placeholder and replace it with an external isolated lab path; do not commit raw
 sample trees or manifests containing raw storage refs.
 
-Current guarded route:
+Current post-403 guarded route:
 
 ```powershell
-$env:TAMANDUA_ML_DATA_ROOT = "D:\treant\tamandua_ml_lab"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1
+$env:TAMANDUA_ML_DATA_ROOT = "D:\treant\tamandua_ml_lab_data"
+$env:VIRUSSHARE_API_KEY = "<from-lab-secret-store>"
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_readiness_launcher.ps1
 
-$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = "<from-lab-secret-store>"
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = "1"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
+Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue
+Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue
 ```
 
 ### Option 1: Full Automated Pipeline

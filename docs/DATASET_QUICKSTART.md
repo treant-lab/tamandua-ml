@@ -6,12 +6,12 @@ production path is the generated Wave 1 handoff under
 `docs/benchmarks/runs/20260604T-ml-execution-plan.handoff/`.
 
 Do not run raw malware acquisition inside this Git checkout. Use an external
-lab data root such as `D:\treant\tamandua_ml_lab`, run validation-only first,
-and execute only through
-`wave_1_real_acquisition_launcher.ps1 -Execute` with
+lab data root such as `D:\treant\tamandua_ml_lab_data`, run validation-only
+first, and execute only through
+`wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute` with
 `$env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = '1'` and a real
-`$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY`. VirusShare remains a conditional
-fallback route if a later source decision selects it again.
+`$env:VIRUSSHARE_API_KEY`. MalwareBazaar remains historical route evidence
+unless a later source decision selects it again.
 
 ## Prerequisites
 
@@ -21,23 +21,26 @@ pip install -r requirements.txt
 pip install requests tqdm pefile
 ```
 
-## Current Governed Path (Recommended)
+## Current Post-403 VirusShare Fallback Path (Recommended)
 
 From the repository root:
 
 ```powershell
-$env:TAMANDUA_ML_DATA_ROOT = "D:\treant\tamandua_ml_lab"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1
+$env:TAMANDUA_ML_DATA_ROOT = "D:\treant\tamandua_ml_lab_data"
+$env:VIRUSSHARE_API_KEY = "<from-lab-secret-store>"
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_readiness_launcher.ps1
 ```
 
 The command above validates contracts without downloading malware or collecting
 goodware. Real acquisition requires `-Execute`, the explicit guard env, and the
-MalwareBazaar auth key in the isolated lab:
+VirusShare API key in the isolated lab, after readiness is green and refreshed
+authorization selects `launch_package`:
 
 ```powershell
-$env:TAMANDUA_MALWAREBAZAAR_AUTH_KEY = "<from-lab-secret-store>"
 $env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION = "1"
-.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_real_acquisition_launcher.ps1 -Execute
+.\docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_1_virusshare_fallback_acquisition_launcher.ps1 -Execute
+Remove-Item Env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION -ErrorAction SilentlyContinue
+Remove-Item Env:VIRUSSHARE_API_KEY -ErrorAction SilentlyContinue
 ```
 
 After the external manifest exists, use the generated post-acquisition refresh
