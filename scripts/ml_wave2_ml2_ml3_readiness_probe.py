@@ -42,15 +42,15 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_ML1_READINESS = DEFAULT_RUNS / "20260620T2055Z-ml-wave2-ml1-readiness-master-packets.json"
+DEFAULT_ML1_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-onnx-runtime.json"
 DEFAULT_ML1_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml1.json"
 DEFAULT_MODEL_CONTRACT = DEFAULT_RUNS / "ml-prod-candidate-v1-model-contract.json"
 DEFAULT_ONNX_MODEL = DEFAULT_RUNS / "ml-prod-candidate-v1-artifacts/malware_smell.onnx"
 DEFAULT_ONNX_METADATA = DEFAULT_RUNS / "ml-prod-candidate-v1-artifacts/malware_smell.json"
 DEFAULT_LAUNCHER = DEFAULT_HANDOFF / "wave_2_ml2_ml3_parity_launcher.ps1"
 DEFAULT_DATA_ROOT = Path(os.environ.get("TAMANDUA_ML_DATA_ROOT", str(ROOT.parent / "tamandua_ml_lab_data")))
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2105Z-ml-wave2-ml2-ml3-readiness-ml1-packets.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2105Z-ml-wave2-ml2-ml3-readiness-ml1-packets.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-onnx-runtime.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-onnx-runtime.md"
 MIN_RUSTC_FOR_AGENT_ONNX_PARITY = (1, 88, 0)
 MIN_RUSTC_FOR_AGENT_ONNX_PARITY_TEXT = "1.88.0"
 MIN_ONNXRUNTIME_FOR_AGENT_ONNX_PARITY = (1, 23, 0)
@@ -778,7 +778,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
-    parser.add_argument("--report-id", default="20260620T2105Z_ml_wave2_ml2_ml3_readiness_ml1_packets")
+    parser.add_argument("--report-id", default="20260621T_ml_wave2_ml2_ml3_readiness_post_onnx_runtime")
     return parser.parse_args()
 
 
