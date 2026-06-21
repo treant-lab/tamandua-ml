@@ -4,12 +4,18 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = ROOT / "apps" / "tamandua_ml" / "scripts"
+if not SCRIPTS.exists():
+    SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import ml_benchmark_unblock_queue as queue  # noqa: E402
+
+ROOT = queue.ROOT
 
 
 GOAL_SNAPSHOT = {
@@ -159,13 +165,16 @@ def test_build_report_normalizes_lane_blockers(tmp_path: Path, monkeypatch) -> N
 
 def test_build_report_exposes_wave1_resolution_commands_for_canonical_benchmark_queue() -> None:
     runs = ROOT / "docs" / "benchmarks" / "runs"
+    matrix_path = runs / "20260604T-ml-benchmark-execution-matrix.json"
+    if not matrix_path.exists():
+        pytest.skip("canonical benchmark run artifacts are not included in this mirror layout")
 
     report = queue.build_report(
         report_id="test",
-        matrix_path=runs / "20260604T-ml-benchmark-execution-matrix.json",
+        matrix_path=matrix_path,
         bundle_path=runs / "20260604T-ml-benchmark-handoff-bundle.json",
         consistency_path=runs / "20260604T-ml-benchmark-handoff-consistency.json",
-        platform_readiness_path=runs / "20260604T-ml-platform-readiness-audit.json",
+        platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
     )
 
     assert report["summary"]["total_items"] == 40

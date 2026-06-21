@@ -58,7 +58,7 @@ DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET = (
 )
 DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260620T2355Z-ml-next-operator-secret-readiness-packet.json"
 DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO = (
-    DEFAULT_RUNS / "20260620T2115Z-ml-wave2-ml2-ml3-agent-smoke-ml1-packets-go-no-go.json"
+    DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.json"
 )
 
 PLACEHOLDERS = {
@@ -98,6 +98,7 @@ EVIDENCE_TARGETS = {
     "missing_ml3_agent_parity_report": [
         "docs/benchmarks/runs/ml-prod-candidate-v1-ml3-agent-parity.json",
         "docs/benchmarks/runs/20260620T-ml3-agent-parity-with-win-template.json",
+        "docs/benchmarks/runs/20260621T-ml3-agent-parity-with-win-template-local-inference.json",
     ],
     "missing_ml4_service_report": ["docs/benchmarks/runs/ml-prod-candidate-v1-ml4-api.json"],
     "missing_ml5_replay_outcomes": [

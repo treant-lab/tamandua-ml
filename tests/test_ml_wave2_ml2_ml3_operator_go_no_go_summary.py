@@ -43,7 +43,7 @@ def test_build_report_marks_ml2_ml3_parity_go(monkeypatch, tmp_path: Path) -> No
     acceptance_path.write_text("{}", encoding="utf-8")
     readiness_path = tmp_path / "20260604T-ml-wave2-ml2-ml3-readiness-probe.json"
     readiness_path.write_text("{}", encoding="utf-8")
-    agent_smoke_path = tmp_path / "20260620T-ml3-agent-parity-with-win-template.json"
+    agent_smoke_path = tmp_path / "20260621T-ml3-agent-parity-with-win-template-local-inference.json"
     agent_smoke_path.write_text("{}", encoding="utf-8")
 
     validation_command = r"powershell -NoProfile -File docs\benchmarks\runs\20260604T-ml-execution-plan.handoff\wave_2_ml2_ml3_parity_launcher.ps1"
@@ -97,12 +97,24 @@ def test_build_report_marks_ml2_ml3_parity_go(monkeypatch, tmp_path: Path) -> No
         },
         "metrics": {"verdict_agreement": 1.0, "confidence_delta_p95": 0.000027},
         "quality_gate": {"status": "pass"},
-        "artifacts": [{"name": "win_template_ml_probe", "path": "docs/benchmarks/runs/20260619T-win-template-ml-probe.json"}],
+        "artifacts": [{"name": "win_template_ml_probe", "path": "docs/benchmarks/runs/20260621T-win-template-ml-probe-local-inference.json"}],
         "claim_boundary": (
             "ML-3 smoke agent-side evidence with WIN-TEMPLATE context. This proves Rust ONNX parity only "
             "against the frozen synthetic fixture."
         ),
     }
+    agent_smoke["quality_gate"]["checks"] = [
+        {
+            "name": "win_template_ml_probe",
+            "status": "pass",
+            "details": (
+                '{"inference_status": "completed", '
+                '"false_positive_candidate_sample_ids": ["win_template_seeded_high_entropy_control"], '
+                '"malicious_prediction_count_on_safe_fixtures": 1, '
+                '"production_gate_impact": "no_go_for_detection_claims"}'
+            ),
+        }
+    ]
 
     monkeypatch.setattr(summary, "validate_contract", lambda *args: "built-in")
 
@@ -159,6 +171,12 @@ def test_build_report_marks_ml2_ml3_parity_go(monkeypatch, tmp_path: Path) -> No
     assert report["source_status_summary"]["agent_smoke_evidence_win_template_attached"] is True
     assert report["source_status_summary"]["agent_smoke_evidence_unblocks_production"] is False
     assert report["agent_smoke_context"]["sample_count"] == 6
+    assert report["agent_smoke_context"]["win_template_local_inference_status"] == "completed"
+    assert report["agent_smoke_context"]["win_template_false_positive_candidate_count"] == 1
+    assert report["agent_smoke_context"]["win_template_false_positive_candidate_sample_ids"] == [
+        "win_template_seeded_high_entropy_control"
+    ]
+    assert report["agent_smoke_context"]["win_template_production_gate_impact"] == "no_go_for_detection_claims"
     assert report["agent_smoke_context"]["production_boundary_reason"].startswith("Smoke/WIN-TEMPLATE")
     assert next(check for check in report["checks"] if check["name"] == "agent_onnx_toolchain_ready")["passed"] is True
     assert next(check for check in report["checks"] if check["name"] == "operator_sequence_ready")["passed"] is True

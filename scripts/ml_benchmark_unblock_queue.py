@@ -41,7 +41,7 @@ DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MATRIX = DEFAULT_RUNS / "20260604T-ml-benchmark-execution-matrix.json"
 DEFAULT_BUNDLE = DEFAULT_RUNS / "20260604T-ml-benchmark-handoff-bundle.json"
 DEFAULT_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-handoff-consistency.json"
-DEFAULT_PLATFORM_READINESS = DEFAULT_RUNS / "20260604T-ml-platform-readiness-audit.json"
+DEFAULT_PLATFORM_READINESS = DEFAULT_RUNS / "20260621T-ml-platform-readiness-post-onnx-runtime.json"
 
 CATEGORY_PRIORITY = {
     "dependency": 10,
@@ -263,7 +263,8 @@ ARTIFACT_REQUIREMENTS = {
     "missing_ml3_agent_parity_report": (
         "Produce canonical `ml-prod-candidate-v1-ml3-agent-parity.json`; the report must prove production-candidate "
         "fixture consumption, sample_count, verdict agreement, probability delta limits, and Rust agent ONNX parity evidence. "
-        "`20260620T-ml3-agent-parity-with-win-template.json` is useful synthetic agent-side evidence, but it does not satisfy this candidate artifact gate."
+        "`20260621T-ml3-agent-parity-with-win-template-local-inference.json` is useful synthetic agent-side evidence "
+        "and records the current WIN-TEMPLATE false-positive candidate, but it does not satisfy this candidate artifact gate."
     ),
     "missing_ml4_service_report": (
         "Produce `ml-prod-candidate-v1-ml4-api.json` from the guarded FastAPI benchmark with a clean "

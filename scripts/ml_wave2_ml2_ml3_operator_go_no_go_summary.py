@@ -33,10 +33,10 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260620T2105Z-ml-wave2-ml2-ml3-readiness-ml1-packets.json"
-DEFAULT_AGENT_SMOKE_REPORT = DEFAULT_RUNS / "20260620T-ml3-agent-parity-with-win-template.json"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260620T2115Z-ml-wave2-ml2-ml3-agent-smoke-ml1-packets-go-no-go.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260620T2115Z-ml-wave2-ml2-ml3-agent-smoke-ml1-packets-go-no-go.md"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-onnx-runtime.json"
+DEFAULT_AGENT_SMOKE_REPORT = DEFAULT_RUNS / "20260621T-ml3-agent-parity-with-win-template-local-inference.json"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.md"
 
 
 def stable_sha256(value: Any) -> str:
@@ -86,6 +86,7 @@ def _agent_smoke_context(path: Path) -> tuple[dict[str, Any], str, dict[str, Any
     mode = validate_contract(path, BENCHMARK_SCHEMA, validate_benchmark_report)
     report = load_json(path)
     quality_gate = report.get("quality_gate", {})
+    checks = quality_gate.get("checks") if isinstance(quality_gate.get("checks"), list) else []
     artifacts = report.get("artifacts", [])
     artifact_names = {
         str(item.get("name", ""))
@@ -98,6 +99,22 @@ def _agent_smoke_context(path: Path) -> tuple[dict[str, Any], str, dict[str, Any
     is_smoke = "smoke" in model_version or "smoke" in dataset_id or "smoke" in claim_boundary.lower()
     quality_gate_passed = quality_gate.get("status") == "pass"
     win_template_attached = "win_template_ml_probe" in artifact_names or "WIN-TEMPLATE" in json.dumps(report, sort_keys=True)
+    win_template_check = next(
+        (
+            item
+            for item in checks
+            if isinstance(item, dict) and item.get("name") == "win_template_ml_probe"
+        ),
+        {},
+    )
+    win_template_details: dict[str, Any] = {}
+    if isinstance(win_template_check, dict):
+        try:
+            parsed_details = json.loads(str(win_template_check.get("details", "{}")))
+            if isinstance(parsed_details, dict):
+                win_template_details = parsed_details
+        except json.JSONDecodeError:
+            win_template_details = {}
     context = {
         "present": True,
         "validation": mode,
@@ -114,6 +131,16 @@ def _agent_smoke_context(path: Path) -> tuple[dict[str, Any], str, dict[str, Any
         "smoke_agent_side_evidence_quality_gate_passed": quality_gate_passed,
         "smoke_agent_side_evidence_win_template_attached": win_template_attached,
         "smoke_agent_side_evidence_unblocks_production": False,
+        "win_template_local_inference_status": str(win_template_details.get("inference_status", "")),
+        "win_template_false_positive_candidate_count": int(
+            win_template_details.get("malicious_prediction_count_on_safe_fixtures", 0) or 0
+        ),
+        "win_template_false_positive_candidate_sample_ids": list(
+            win_template_details.get("false_positive_candidate_sample_ids", [])
+            if isinstance(win_template_details.get("false_positive_candidate_sample_ids", []), list)
+            else []
+        ),
+        "win_template_production_gate_impact": str(win_template_details.get("production_gate_impact", "")),
         "claim_boundary": claim_boundary,
         "production_boundary_reason": (
             "Smoke/WIN-TEMPLATE ML-3 evidence proves the agent ONNX path only on a frozen synthetic fixture; "
