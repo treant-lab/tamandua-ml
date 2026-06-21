@@ -58,7 +58,7 @@ DEFAULT_NEXT_GATE_AUTHORIZATION_PACKET = (
 )
 DEFAULT_NEXT_OPERATOR_PACKET = DEFAULT_RUNS / "20260621T-ml-next-operator-post-win-template-gate-threading-packet.json"
 DEFAULT_ML2_ML3_AGENT_SMOKE_GO_NO_GO = (
-    DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.json"
+    DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading-go-no-go.json"
 )
 
 PLACEHOLDERS = {

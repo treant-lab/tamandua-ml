@@ -41,7 +41,7 @@ DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_MATRIX = DEFAULT_RUNS / "20260604T-ml-benchmark-execution-matrix.json"
 DEFAULT_BUNDLE = DEFAULT_RUNS / "20260604T-ml-benchmark-handoff-bundle.json"
 DEFAULT_CONSISTENCY = DEFAULT_RUNS / "20260604T-ml-benchmark-handoff-consistency.json"
-DEFAULT_PLATFORM_READINESS = DEFAULT_RUNS / "20260621T-ml-platform-readiness-post-onnx-runtime.json"
+DEFAULT_PLATFORM_READINESS = DEFAULT_RUNS / "20260621T-ml-platform-readiness-post-win-template-gate-threading.json"
 
 CATEGORY_PRIORITY = {
     "dependency": 10,

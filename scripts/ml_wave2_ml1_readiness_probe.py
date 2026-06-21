@@ -47,15 +47,15 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-onnx-runtime.json"
+DEFAULT_MASTER_HANDOFF = DEFAULT_RUNS / "20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json"
 DEFAULT_LOCAL_TRAINING_READINESS = DEFAULT_RUNS / "20260604T-ml-local-training-readiness.json"
 DEFAULT_WAVE1_BRIEF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-launch-brief.json"
 DEFAULT_MANIFEST_PUBLISH_RECEIPT = DEFAULT_RUNS / "20260604T-ml-wave1-manifest-publish-receipt.json"
 DEFAULT_DATASET_MANIFEST = DEFAULT_RUNS / "ml-prod-candidate-v1-dataset-manifest.json"
 DEFAULT_LAUNCHER = DEFAULT_HANDOFF / "wave_2_ml1_candidate_launcher.ps1"
 DEFAULT_DATA_ROOT = Path(os.environ.get("TAMANDUA_ML_DATA_ROOT", str(ROOT.parent / "tamandua_ml_lab_data")))
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-onnx-runtime.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-onnx-runtime.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.md"
 
 
 REQUIRED_INPUTS = [
@@ -539,7 +539,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
-    parser.add_argument("--report-id", default="20260620T2055Z_ml_wave2_ml1_readiness_master_packets")
+    parser.add_argument("--report-id", default="20260621T_ml_wave2_ml1_readiness_post_win_template_gate_threading")
     return parser.parse_args()
 
 

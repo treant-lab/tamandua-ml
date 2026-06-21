@@ -31,7 +31,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-onnx-runtime.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json"
 
 
 def stable_sha256(value: Any) -> str:
@@ -349,9 +349,17 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wave1-acceptance-checklist", type=Path, default=DEFAULT_ACCEPTANCE)
     parser.add_argument("--wave2-ml1-readiness", type=Path, default=DEFAULT_READINESS)
-    parser.add_argument("--output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave2-ml1-operator-go-no-go-summary.json")
-    parser.add_argument("--markdown-output", type=Path, default=DEFAULT_RUNS / "20260604T-ml-wave2-ml1-operator-go-no-go-summary.md")
-    parser.add_argument("--report-id", default="20260604T_ml_wave2_ml1_operator_go_no_go_summary")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading-go-no-go.json",
+    )
+    parser.add_argument(
+        "--markdown-output",
+        type=Path,
+        default=DEFAULT_RUNS / "20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading-go-no-go.md",
+    )
+    parser.add_argument("--report-id", default="20260621T_ml_wave2_ml1_readiness_post_win_template_gate_threading_go_no_go")
     return parser.parse_args()
 
 

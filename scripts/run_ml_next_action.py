@@ -37,7 +37,7 @@ EXECUTABLE_ACTION_TYPES = {"launch_package", "refresh_post_acquisition_receipts"
 NON_EXECUTABLE_ACTION_TYPES = {"set_required_env", "fix_required_env"}
 DEFAULT_SOURCE_DECISION = Path("docs/benchmarks/runs/20260620T-ml-wave1-source-decision-secret-hardened.json")
 DEFAULT_STATUS = Path("docs/benchmarks/runs/20260620T-ml-execution-status-virusshare-source-aware.json")
-DEFAULT_PLATFORM_READINESS = Path("docs/benchmarks/runs/20260621T-ml-platform-readiness-post-onnx-runtime.json")
+DEFAULT_PLATFORM_READINESS = Path("docs/benchmarks/runs/20260621T-ml-platform-readiness-post-win-template-gate-threading.json")
 
 PACKAGE_BY_REQUIREMENT = {
     "wave1_governed_acquisition": "ml_data_governed_acquisition",

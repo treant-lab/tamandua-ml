@@ -33,10 +33,10 @@ from validate_ml_contracts import (  # noqa: E402
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_ACCEPTANCE = DEFAULT_RUNS / "20260604T-ml-wave1-acceptance-checklist.json"
-DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-onnx-runtime.json"
+DEFAULT_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json"
 DEFAULT_AGENT_SMOKE_REPORT = DEFAULT_RUNS / "20260621T-ml3-agent-parity-with-win-template-local-inference.json"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-agent-smoke-local-inference-go-no-go.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading-go-no-go.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading-go-no-go.md"
 
 
 def stable_sha256(value: Any) -> str:
@@ -522,7 +522,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--agent-smoke-report", type=Path, default=DEFAULT_AGENT_SMOKE_REPORT)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
-    parser.add_argument("--report-id", default="20260620T2115Z_ml_wave2_ml2_ml3_agent_smoke_ml1_packets_go_no_go")
+    parser.add_argument("--report-id", default="20260621T_ml_wave2_ml2_ml3_readiness_post_win_template_gate_threading_go_no_go")
     return parser.parse_args()
 
 

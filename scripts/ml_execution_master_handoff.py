@@ -63,7 +63,7 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
 DEFAULT_PARALLEL = DEFAULT_RUNS / "20260604T-ml-parallel-work-packages.json"
-DEFAULT_PLATFORM = DEFAULT_RUNS / "20260621T-ml-platform-readiness-post-onnx-runtime.json"
+DEFAULT_PLATFORM = DEFAULT_RUNS / "20260621T-ml-platform-readiness-post-win-template-gate-threading.json"
 DEFAULT_WAVE1_HANDOFF = DEFAULT_RUNS / "20260604T-ml-wave1-operator-handoff-index.json"
 DEFAULT_CRITICAL_PATH = DEFAULT_RUNS / "20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
 DEFAULT_ACTIONABILITY_AUDIT = DEFAULT_RUNS / "20260621T-ml-benchmark-actionability-audit-post-win-template-gate-threading.json"

@@ -44,8 +44,8 @@ from validate_ml_contracts import (  # noqa: E402
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
 DEFAULT_HANDOFF = DEFAULT_RUNS / "20260604T-ml-execution-plan.handoff"
 DEFAULT_STATUS = DEFAULT_RUNS / "20260604T-ml-execution-status.json"
-DEFAULT_ML2_ML3_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-onnx-runtime.json"
-DEFAULT_ML4_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml4-readiness-post-onnx-runtime.json"
+DEFAULT_ML2_ML3_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json"
+DEFAULT_ML4_READINESS = DEFAULT_RUNS / "20260621T-ml-wave2-ml4-readiness-post-win-template-gate-threading.json"
 DEFAULT_ML1_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml1.json"
 DEFAULT_MODEL_CONTRACT = DEFAULT_RUNS / "ml-prod-candidate-v1-model-contract.json"
 DEFAULT_MODEL_CARD = DEFAULT_RUNS / "ml-prod-candidate-v1-model-card.md"
@@ -54,8 +54,8 @@ DEFAULT_ML3_AGENT_SIDE_EVIDENCE = DEFAULT_RUNS / "20260621T-ml3-agent-parity-wit
 DEFAULT_ML4_REPORT = DEFAULT_RUNS / "ml-prod-candidate-v1-ml4-api.json"
 DEFAULT_REPLAY_OUTCOMES = DEFAULT_RUNS / "ml-prod-candidate-v1-ml5-replay-outcomes.json"
 DEFAULT_LAUNCHER = DEFAULT_HANDOFF / "wave_3_ml5_pipeline_launcher.ps1"
-DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-onnx-runtime.json"
-DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-onnx-runtime.md"
+DEFAULT_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.json"
+DEFAULT_MARKDOWN_OUTPUT = DEFAULT_RUNS / "20260621T-ml-wave3-ml5-readiness-post-win-template-gate-threading.md"
 
 
 REQUIRED_INPUTS = [
@@ -799,7 +799,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--launcher", type=Path, default=DEFAULT_LAUNCHER)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--markdown-output", type=Path, default=DEFAULT_MARKDOWN_OUTPUT)
-    parser.add_argument("--report-id", default="20260621T_ml_wave3_ml5_readiness_post_onnx_runtime")
+    parser.add_argument("--report-id", default="20260621T_ml_wave3_ml5_readiness_post_win_template_gate_threading")
     return parser.parse_args()
 
 

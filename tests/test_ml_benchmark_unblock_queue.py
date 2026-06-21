@@ -174,7 +174,7 @@ def test_build_report_exposes_wave1_resolution_commands_for_canonical_benchmark_
         matrix_path=matrix_path,
         bundle_path=runs / "20260604T-ml-benchmark-handoff-bundle.json",
         consistency_path=runs / "20260604T-ml-benchmark-handoff-consistency.json",
-        platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-onnx-runtime.json",
+        platform_readiness_path=runs / "20260621T-ml-platform-readiness-post-win-template-gate-threading.json",
     )
 
     assert report["summary"]["total_items"] == 40
