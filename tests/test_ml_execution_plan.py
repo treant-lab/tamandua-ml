@@ -517,6 +517,38 @@ def test_execution_plan_validator_rejects_missing_guarded_benchmark_report_valid
         launcher.write_text(original, encoding="utf-8")
 
 
+def test_execution_plan_validator_rejects_wave_preflight_storage_gate_regression(tmp_path: Path) -> None:
+    plan = build_plan(environ={})
+    plan_path = tmp_path / "ml-execution-plan.json"
+    handoff_dir = tmp_path / "ml-execution-plan.json.handoff"
+    write_handoff(plan, handoff_dir)
+    regressions = {
+        "wave_1_preflight.ps1": (
+            "env:TAMANDUA_ML_DATA_ROOT_writable",
+            "env:TAMANDUA_ALLOW_VX_UNDERGROUND_DOWNLOAD_unset",
+            "env:TAMANDUA_ALLOW_ML_REAL_ACQUISITION_ready_for_execute",
+            "$dataRootFreeSpaceGb -ge 50",
+        ),
+        "wave_2_preflight.ps1": (
+            "env:TAMANDUA_ML_DATA_ROOT_writable",
+            "$dataRootFreeSpaceGb -ge 50",
+        ),
+    }
+
+    for preflight_name, required_snippets in regressions.items():
+        preflight = handoff_dir / preflight_name
+        original = preflight.read_text(encoding="utf-8")
+        for required_snippet in required_snippets:
+            preflight.write_text(original.replace(required_snippet, "removed_preflight_gate"), encoding="utf-8")
+            try:
+                validate_execution_plan(plan, plan_path)
+            except ContractError as exc:
+                assert required_snippet in str(exc)
+            else:
+                raise AssertionError(f"expected missing {required_snippet} to fail validation")
+            preflight.write_text(original, encoding="utf-8")
+
+
 def test_dependency_status_blocks_ready_child_until_parent_evidence_exists() -> None:
     packages = apply_dependency_statuses(
         [
