@@ -3,18 +3,18 @@
   "kind": "MLBenchmarkUnblockQueue",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_queue_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T06:08:56.851057+00:00",
+    "generated_at": "2026-06-21T10:59:59.541630+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-queue",
     "claim_boundary": "No-execution ML benchmark unblock queue only. It normalizes blocked benchmark lane inputs and does not execute launchers, acquire samples, train models, run inference, run benchmarks, publish manifests, or contact services."
   },
   "source": {
-    "benchmark_execution_matrix": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-execution-matrix.json",
+    "benchmark_execution_matrix": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-execution-matrix.json",
     "benchmark_execution_matrix_validation": "jsonschema+built-in",
-    "benchmark_handoff_bundle": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-bundle.json",
+    "benchmark_handoff_bundle": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-bundle.json",
     "benchmark_handoff_bundle_validation": "jsonschema+built-in",
-    "benchmark_handoff_consistency": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-consistency.json",
+    "benchmark_handoff_consistency": "docs\\benchmarks\\runs\\20260604T-ml-benchmark-handoff-consistency.json",
     "benchmark_handoff_consistency_validation": "jsonschema+built-in",
-    "ml_platform_readiness_audit": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-platform-readiness-post-win-template-gate-threading.json",
+    "ml_platform_readiness_audit": "docs\\benchmarks\\runs\\20260621T-ml-platform-readiness-post-win-template-gate-threading.json",
     "ml_platform_readiness_audit_validation": "jsonschema+built-in",
     "source_status_summary": {
       "benchmark_execution_matrix_validated": true,
@@ -32,8 +32,8 @@
         "ML-5",
         "ML-6"
       ],
-      "pending_items": 40,
-      "dependency_items": 7,
+      "pending_items": 43,
+      "dependency_items": 10,
       "artifact_items": 22,
       "env_items": 2,
       "other_items": 9,
@@ -41,17 +41,17 @@
       "upstream_ready_validation_only": 1,
       "upstream_blocked": 5,
       "priority_sequence_valid": true,
-      "items_with_resolution_command_exposure": 40,
+      "items_with_resolution_command_exposure": 43,
       "items_without_resolution_command_exposure": 0,
       "goal_complete": false,
       "completion_state": "partial_evidence",
       "goal_snapshot_anchor_check_passed": true,
       "goal_missing_requirements": 9,
       "goal_required_evidence_total": 16,
-      "goal_present_required_evidence": 4,
+      "goal_present_required_evidence": 5,
       "goal_usable_required_evidence": 1,
-      "goal_missing_required_evidence": 12,
-      "goal_unusable_present_required_evidence": 3,
+      "goal_missing_required_evidence": 11,
+      "goal_unusable_present_required_evidence": 4,
       "next_unproven_requirement_id": "wave1_governed_acquisition",
       "next_unproven_requirement_phase": "01-wave1-manifest-publication",
       "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
@@ -68,13 +68,13 @@
       ],
       "evidence_status_summary": {
         "total_required_evidence": 16,
-        "present_required_evidence": 4,
+        "present_required_evidence": 5,
         "usable_required_evidence": 1,
-        "missing_required_evidence": 12,
-        "unusable_present_required_evidence": 3,
+        "missing_required_evidence": 11,
+        "unusable_present_required_evidence": 4,
         "by_status": {
-          "blocked_artifact": 3,
-          "missing": 12,
+          "blocked_artifact": 4,
+          "missing": 11,
           "usable": 1
         }
       },
@@ -99,15 +99,15 @@
     }
   },
   "summary": {
-    "total_items": 40,
-    "dependency": 7,
+    "total_items": 43,
+    "dependency": 10,
     "artifact": 22,
     "env": 2,
     "other": 9,
     "blocked_lanes": 6,
     "upstream_ready_validation_only": 1,
     "upstream_blocked": 5,
-    "items_with_resolution_command_exposure": 40,
+    "items_with_resolution_command_exposure": 43,
     "items_without_resolution_command_exposure": 0,
     "goal_complete": false,
     "completion_state": "partial_evidence",
@@ -163,6 +163,27 @@
     {
       "unblock_id": "ml-benchmark-unblock-003",
       "priority": 3,
+      "lane_id": "ML-2",
+      "scope": "onnx_parity",
+      "parallel_group": "parity",
+      "category": "dependency",
+      "target": "wave2_ml1_readiness_valid",
+      "blocker": "wave2_ml1_readiness_valid",
+      "handoff_ref": "docs/benchmarks/runs/20260604T-ml-benchmark-execution-matrix.handoff/ml-2-pytorch-vs-onnx-parity.md",
+      "description": "Clear upstream dependency blocker `wave2_ml1_readiness_valid` before `ML-2` can proceed.",
+      "resolution_state": "pending",
+      "resolution_plan": {
+        "kind": "wave2_ml1_candidate",
+        "command_available": true,
+        "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+        "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+        "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml1_readiness_valid`."
+      }
+    },
+    {
+      "unblock_id": "ml-benchmark-unblock-004",
+      "priority": 4,
       "lane_id": "ML-3",
       "scope": "agent_local",
       "parallel_group": "parity",
@@ -182,8 +203,29 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-004",
-      "priority": 4,
+      "unblock_id": "ml-benchmark-unblock-005",
+      "priority": 5,
+      "lane_id": "ML-3",
+      "scope": "agent_local",
+      "parallel_group": "parity",
+      "category": "dependency",
+      "target": "wave2_ml1_readiness_valid",
+      "blocker": "wave2_ml1_readiness_valid",
+      "handoff_ref": "docs/benchmarks/runs/20260604T-ml-benchmark-execution-matrix.handoff/ml-3-agent-local-inference.md",
+      "description": "Clear upstream dependency blocker `wave2_ml1_readiness_valid` before `ML-3` can proceed.",
+      "resolution_state": "pending",
+      "resolution_plan": {
+        "kind": "wave2_ml1_candidate",
+        "command_available": true,
+        "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+        "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+        "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml1_readiness_valid`."
+      }
+    },
+    {
+      "unblock_id": "ml-benchmark-unblock-006",
+      "priority": 6,
       "lane_id": "ML-4",
       "scope": "service_api",
       "parallel_group": "service",
@@ -203,8 +245,29 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-005",
-      "priority": 5,
+      "unblock_id": "ml-benchmark-unblock-007",
+      "priority": 7,
+      "lane_id": "ML-4",
+      "scope": "service_api",
+      "parallel_group": "service",
+      "category": "dependency",
+      "target": "wave2_ml1_readiness_valid",
+      "blocker": "wave2_ml1_readiness_valid",
+      "handoff_ref": "docs/benchmarks/runs/20260604T-ml-benchmark-execution-matrix.handoff/ml-4-ml-service-api-integration.md",
+      "description": "Clear upstream dependency blocker `wave2_ml1_readiness_valid` before `ML-4` can proceed.",
+      "resolution_state": "pending",
+      "resolution_plan": {
+        "kind": "wave2_ml1_candidate",
+        "command_available": true,
+        "validation_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1",
+        "execute_command": ".\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml1_candidate_launcher.ps1 -Execute",
+        "execute_guard_env": "TAMANDUA_ALLOW_ML_TRAINING",
+        "operator_note": "Run the wave2_ml1_candidate launcher in validation-only mode first. Guarded execute is allowed only after upstream evidence exists and `TAMANDUA_ALLOW_ML_TRAINING` is set in the isolated lab. Resolve upstream benchmark blocker `wave2_ml1_readiness_valid`."
+      }
+    },
+    {
+      "unblock_id": "ml-benchmark-unblock-008",
+      "priority": 8,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -224,8 +287,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-006",
-      "priority": 6,
+      "unblock_id": "ml-benchmark-unblock-009",
+      "priority": 9,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -245,8 +308,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-007",
-      "priority": 7,
+      "unblock_id": "ml-benchmark-unblock-010",
+      "priority": 10,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",
@@ -266,8 +329,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-008",
-      "priority": 8,
+      "unblock_id": "ml-benchmark-unblock-011",
+      "priority": 11,
       "lane_id": "ML-1",
       "scope": "isolated_model",
       "parallel_group": "model-quality",
@@ -287,8 +350,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-009",
-      "priority": 9,
+      "unblock_id": "ml-benchmark-unblock-012",
+      "priority": 12,
       "lane_id": "ML-2",
       "scope": "onnx_parity",
       "parallel_group": "parity",
@@ -308,8 +371,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-010",
-      "priority": 10,
+      "unblock_id": "ml-benchmark-unblock-013",
+      "priority": 13,
       "lane_id": "ML-2",
       "scope": "onnx_parity",
       "parallel_group": "parity",
@@ -329,8 +392,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-011",
-      "priority": 11,
+      "unblock_id": "ml-benchmark-unblock-014",
+      "priority": 14,
       "lane_id": "ML-2",
       "scope": "onnx_parity",
       "parallel_group": "parity",
@@ -350,8 +413,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-012",
-      "priority": 12,
+      "unblock_id": "ml-benchmark-unblock-015",
+      "priority": 15,
       "lane_id": "ML-2",
       "scope": "onnx_parity",
       "parallel_group": "parity",
@@ -371,8 +434,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-013",
-      "priority": 13,
+      "unblock_id": "ml-benchmark-unblock-016",
+      "priority": 16,
       "lane_id": "ML-3",
       "scope": "agent_local",
       "parallel_group": "parity",
@@ -392,8 +455,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-014",
-      "priority": 14,
+      "unblock_id": "ml-benchmark-unblock-017",
+      "priority": 17,
       "lane_id": "ML-3",
       "scope": "agent_local",
       "parallel_group": "parity",
@@ -413,8 +476,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-015",
-      "priority": 15,
+      "unblock_id": "ml-benchmark-unblock-018",
+      "priority": 18,
       "lane_id": "ML-3",
       "scope": "agent_local",
       "parallel_group": "parity",
@@ -434,8 +497,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-016",
-      "priority": 16,
+      "unblock_id": "ml-benchmark-unblock-019",
+      "priority": 19,
       "lane_id": "ML-3",
       "scope": "agent_local",
       "parallel_group": "parity",
@@ -455,8 +518,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-017",
-      "priority": 17,
+      "unblock_id": "ml-benchmark-unblock-020",
+      "priority": 20,
       "lane_id": "ML-4",
       "scope": "service_api",
       "parallel_group": "service",
@@ -476,8 +539,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-018",
-      "priority": 18,
+      "unblock_id": "ml-benchmark-unblock-021",
+      "priority": 21,
       "lane_id": "ML-4",
       "scope": "service_api",
       "parallel_group": "service",
@@ -497,8 +560,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-019",
-      "priority": 19,
+      "unblock_id": "ml-benchmark-unblock-022",
+      "priority": 22,
       "lane_id": "ML-4",
       "scope": "service_api",
       "parallel_group": "service",
@@ -518,8 +581,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-020",
-      "priority": 20,
+      "unblock_id": "ml-benchmark-unblock-023",
+      "priority": 23,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -539,8 +602,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-021",
-      "priority": 21,
+      "unblock_id": "ml-benchmark-unblock-024",
+      "priority": 24,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -560,8 +623,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-022",
-      "priority": 22,
+      "unblock_id": "ml-benchmark-unblock-025",
+      "priority": 25,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -581,8 +644,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-023",
-      "priority": 23,
+      "unblock_id": "ml-benchmark-unblock-026",
+      "priority": 26,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -602,8 +665,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-024",
-      "priority": 24,
+      "unblock_id": "ml-benchmark-unblock-027",
+      "priority": 27,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -623,8 +686,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-025",
-      "priority": 25,
+      "unblock_id": "ml-benchmark-unblock-028",
+      "priority": 28,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -644,8 +707,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-026",
-      "priority": 26,
+      "unblock_id": "ml-benchmark-unblock-029",
+      "priority": 29,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",
@@ -665,8 +728,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-027",
-      "priority": 27,
+      "unblock_id": "ml-benchmark-unblock-030",
+      "priority": 30,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",
@@ -686,8 +749,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-028",
-      "priority": 28,
+      "unblock_id": "ml-benchmark-unblock-031",
+      "priority": 31,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",
@@ -707,8 +770,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-029",
-      "priority": 29,
+      "unblock_id": "ml-benchmark-unblock-032",
+      "priority": 32,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",
@@ -728,8 +791,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-030",
-      "priority": 30,
+      "unblock_id": "ml-benchmark-unblock-033",
+      "priority": 33,
       "lane_id": "ML-4",
       "scope": "service_api",
       "parallel_group": "service",
@@ -749,8 +812,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-031",
-      "priority": 31,
+      "unblock_id": "ml-benchmark-unblock-034",
+      "priority": 34,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",
@@ -770,8 +833,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-032",
-      "priority": 32,
+      "unblock_id": "ml-benchmark-unblock-035",
+      "priority": 35,
       "lane_id": "ML-1",
       "scope": "isolated_model",
       "parallel_group": "model-quality",
@@ -791,8 +854,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-033",
-      "priority": 33,
+      "unblock_id": "ml-benchmark-unblock-036",
+      "priority": 36,
       "lane_id": "ML-1",
       "scope": "isolated_model",
       "parallel_group": "model-quality",
@@ -812,8 +875,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-034",
-      "priority": 34,
+      "unblock_id": "ml-benchmark-unblock-037",
+      "priority": 37,
       "lane_id": "ML-1",
       "scope": "isolated_model",
       "parallel_group": "model-quality",
@@ -833,8 +896,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-035",
-      "priority": 35,
+      "unblock_id": "ml-benchmark-unblock-038",
+      "priority": 38,
       "lane_id": "ML-2",
       "scope": "onnx_parity",
       "parallel_group": "parity",
@@ -854,8 +917,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-036",
-      "priority": 36,
+      "unblock_id": "ml-benchmark-unblock-039",
+      "priority": 39,
       "lane_id": "ML-3",
       "scope": "agent_local",
       "parallel_group": "parity",
@@ -875,8 +938,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-037",
-      "priority": 37,
+      "unblock_id": "ml-benchmark-unblock-040",
+      "priority": 40,
       "lane_id": "ML-4",
       "scope": "service_api",
       "parallel_group": "service",
@@ -896,8 +959,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-038",
-      "priority": 38,
+      "unblock_id": "ml-benchmark-unblock-041",
+      "priority": 41,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -917,8 +980,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-039",
-      "priority": 39,
+      "unblock_id": "ml-benchmark-unblock-042",
+      "priority": 42,
       "lane_id": "ML-5",
       "scope": "platform_replay",
       "parallel_group": "platform-replay",
@@ -938,8 +1001,8 @@
       }
     },
     {
-      "unblock_id": "ml-benchmark-unblock-040",
-      "priority": 40,
+      "unblock_id": "ml-benchmark-unblock-043",
+      "priority": 43,
       "lane_id": "ML-6",
       "scope": "cross_time_holdout",
       "parallel_group": "holdout",

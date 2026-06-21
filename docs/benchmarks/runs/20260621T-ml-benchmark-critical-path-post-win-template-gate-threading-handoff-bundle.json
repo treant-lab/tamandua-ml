@@ -2,13 +2,13 @@
   "api_version": "tamandua.io/ml-benchmark-critical-path-handoff-bundle/v1",
   "kind": "MLBenchmarkCriticalPathHandoffBundle",
   "metadata": {
-    "report_id": "20260620T2015Z_ml_benchmark_critical_path_handoff_bundle_contract_packets",
-    "generated_at": "2026-06-21T06:41:42.618213+00:00",
+    "report_id": "20260621T_ml_benchmark_critical_path_post_win_template_gate_threading_handoff_bundle",
+    "generated_at": "2026-06-21T10:24:27.572683+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path-handoff-bundle",
     "claim_boundary": "No-execution ML benchmark critical path handoff bundle only. Markdown files coordinate blocker resolution and do not execute launchers, acquisition, publication, training, inference, or benchmarks."
   },
   "source": {
-    "benchmark_critical_path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+    "benchmark_critical_path": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
     "benchmark_critical_path_validation": "jsonschema+built-in",
     "source_critical_path_summary": {
       "benchmark_critical_path_validated": true,
@@ -321,8 +321,8 @@
         },
         {
           "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
-          "present": false,
-          "evidence_status": "missing",
+          "present": true,
+          "evidence_status": "coordination_only",
           "evidence_usable_for_goal": false,
           "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
         },
@@ -441,8 +441,8 @@
         },
         {
           "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
-          "present": false,
-          "evidence_status": "missing",
+          "present": true,
+          "evidence_status": "coordination_only",
           "evidence_usable_for_goal": false,
           "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
         },

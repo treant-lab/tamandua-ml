@@ -3,7 +3,7 @@
   "kind": "MLWave2ML2ML3ReadinessProbe",
   "metadata": {
     "report_id": "20260621T_ml_wave2_ml2_ml3_readiness_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T06:06:33.206977+00:00",
+    "generated_at": "2026-06-21T11:01:58.896923+00:00",
     "created_by": "tamandua-ml-wave2-ml2-ml3-readiness-probe",
     "claim_boundary": "No-execution ML-2/ML-3 readiness probe only. Does not run ONNX parity, build fixtures, run cargo, train models, run inference, or contact live services."
   },
@@ -15,7 +15,7 @@
     "onnx_model": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
     "onnx_metadata": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.json",
     "launcher": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-plan.handoff\\wave_2_ml2_ml3_parity_launcher.ps1",
-    "data_root": "D:\\tamandua_ml_lab"
+    "data_root": "D:\\treant\\tamandua_ml_lab_data"
   },
   "source": {
     "execution_status": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-execution-status.json",
@@ -154,7 +154,7 @@
     {
       "name": "wave2_ml1_readiness_valid",
       "passed": false,
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.configuration.ml_execution_master_handoff_ref: must reference canonical master handoff"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-wave2-ml1-readiness-post-win-template-gate-threading.json.source.source_status_summary.goal_present_required_evidence: must match master handoff"
     },
     {
       "name": "wave2_ml1_ready_for_candidate",
@@ -314,7 +314,7 @@
     {
       "name": "data_root_outside_repo",
       "passed": true,
-      "detail": "D:\\tamandua_ml_lab"
+      "detail": "D:\\treant\\tamandua_ml_lab_data"
     },
     {
       "name": "required_input_exists:apps/tamandua_ml/scripts/onnx_parity.py",
@@ -354,7 +354,7 @@
       "mode": "execute",
       "guard_set_command": "$env:TAMANDUA_ALLOW_ML_PARITY = '1'",
       "required_env": {
-        "TAMANDUA_ML_DATA_ROOT": "D:\\tamandua_ml_lab",
+        "TAMANDUA_ML_DATA_ROOT": "D:\\treant\\tamandua_ml_lab_data",
         "TAMANDUA_ALLOW_ML_PARITY": "1",
         "ORT_DYLIB_PATH": "C:\\Python310\\lib\\site-packages\\onnxruntime\\capi\\onnxruntime.dll"
       },

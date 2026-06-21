@@ -32,7 +32,7 @@ from validate_ml_contracts import (  # noqa: E402
 
 
 DEFAULT_RUNS = ROOT / "docs/benchmarks/runs"
-DEFAULT_GUARDED_RUN_COMMAND_PACKET = DEFAULT_RUNS / "20260604T-ml-wave1-guarded-run-command-packet.json"
+DEFAULT_GUARDED_RUN_COMMAND_PACKET = DEFAULT_RUNS / "20260621T-ml-wave1-guarded-run-command-packet-post-lab-root.json"
 DEFAULT_LAB_RUN_INTAKE = DEFAULT_RUNS / "20260604T-ml-wave1-lab-run-intake.json"
 DEFAULT_ACQUISITION_RECEIPT = DEFAULT_RUNS / "20260604T-ml-wave1-acquisition-receipt.json"
 DEFAULT_MANIFEST_PUBLISH_RECEIPT = DEFAULT_RUNS / "20260604T-ml-wave1-manifest-publish-receipt.json"

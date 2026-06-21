@@ -2,8 +2,8 @@
   "api_version": "tamandua.io/ml-benchmark-critical-path/v1",
   "kind": "MLBenchmarkCriticalPath",
   "metadata": {
-    "report_id": "20260621T_ml_benchmark_critical_path_post_onnx_runtime",
-    "generated_at": "2026-06-21T06:41:42.325435+00:00",
+    "report_id": "20260621T_ml_benchmark_critical_path_post_win_template_gate_threading",
+    "generated_at": "2026-06-21T10:24:17.597361+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path",
     "claim_boundary": "No-execution ML benchmark critical path only. It orders existing blockers without running launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },
@@ -344,8 +344,8 @@
         },
         {
           "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
-          "present": false,
-          "evidence_status": "missing",
+          "present": true,
+          "evidence_status": "coordination_only",
           "evidence_usable_for_goal": false,
           "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
         },
@@ -476,8 +476,8 @@
         },
         {
           "path": "docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json",
-          "present": false,
-          "evidence_status": "missing",
+          "present": true,
+          "evidence_status": "coordination_only",
           "evidence_usable_for_goal": false,
           "claim_boundary": "Critical-path evidence reference only; not sufficient goal proof without governed execution."
         },

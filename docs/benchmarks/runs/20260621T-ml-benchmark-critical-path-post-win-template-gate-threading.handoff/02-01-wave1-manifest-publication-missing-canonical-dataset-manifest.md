@@ -32,7 +32,7 @@ Expected evidence path(s): `docs/benchmarks/runs/20260604T-ml-wave1-acceptance-c
 - `docs/benchmarks/runs/20260604T-ml-wave1-operator-go-no-go-summary.json` present=`True` status=`coordination_only` usable_for_goal=`False`
 - `docs/benchmarks/runs/20260604T-ml-wave1-operator-handoff-index.json` present=`True` status=`coordination_only` usable_for_goal=`False`
 - `docs/benchmarks/runs/20260604T-ml-wave1-pre-execution-checklist.json` present=`True` status=`coordination_only` usable_for_goal=`False`
-- `docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json` present=`False` status=`missing` usable_for_goal=`False`
+- `docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.json` present=`True` status=`coordination_only` usable_for_goal=`False`
 - `docs/benchmarks/runs/20260604T-ml-wave1-real-acquisition-transcript.template.json` present=`True` status=`template_only` usable_for_goal=`False`
 - `docs/benchmarks/runs/ml-prod-candidate-v1-dataset-manifest.json` present=`False` status=`missing` usable_for_goal=`False`
 

@@ -2,8 +2,8 @@
   "api_version": "tamandua.io/ml-benchmark-critical-path-handoff-consistency/v1",
   "kind": "MLBenchmarkCriticalPathHandoffConsistency",
   "metadata": {
-    "report_id": "20260621T_ml_benchmark_critical_path_post_onnx_runtime_handoff_consistency",
-    "generated_at": "2026-06-21T06:41:42.952007+00:00",
+    "report_id": "20260621T_ml_benchmark_critical_path_post_win_template_gate_threading_handoff_consistency",
+    "generated_at": "2026-06-21T10:24:38.401609+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path-handoff-consistency",
     "claim_boundary": "No-execution ML benchmark critical path handoff consistency probe only. Does not run launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },
@@ -108,8 +108,8 @@
     }
   },
   "configuration": {
-    "benchmark_critical_path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
-    "benchmark_critical_path_handoff_bundle": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
+    "benchmark_critical_path": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json",
+    "benchmark_critical_path_handoff_bundle": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json"
   },
   "summary": {
     "critical_path_steps": 22,
@@ -149,17 +149,17 @@
     {
       "name": "benchmark_critical_path_valid",
       "passed": true,
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json (jsonschema+built-in)"
+      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "benchmark_critical_path_handoff_bundle_valid",
       "passed": true,
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json (jsonschema+built-in)"
+      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading-handoff-bundle.json (jsonschema+built-in)"
     },
     {
       "name": "bundle_source_matches_critical_path",
       "passed": true,
-      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
+      "detail": "docs\\benchmarks\\runs\\20260621T-ml-benchmark-critical-path-post-win-template-gate-threading.json"
     },
     {
       "name": "all_critical_steps_have_handoffs",

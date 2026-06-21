@@ -493,14 +493,12 @@ def build_report(
             "capture_helper_requires_vx_download_guard_unset"
         ],
         "transcript_contract_validation_before_run": str(
-            preflight_summary["wave1_pre_execution_transcript_contract_validation_before_run"]
+            preflight_summary["transcript_contract_validation_before_run"]
         ),
         "transcript_contract_valid_before_run": bool(
-            preflight_summary["wave1_pre_execution_transcript_contract_valid_before_run"]
+            preflight_summary["transcript_contract_valid_before_run"]
         ),
-        "transcript_contract_missing_before_run": (
-            preflight_summary["wave1_pre_execution_transcript_contract_missing_before_run"] is True
-        ),
+        "transcript_contract_missing_before_run": preflight_summary["transcript_contract_missing_before_run"] is True,
         "wave1_pre_execution_transcript_contract_validation_before_run": preflight_summary[
             "wave1_pre_execution_transcript_contract_validation_before_run"
         ],

@@ -3,14 +3,14 @@
   "kind": "MLWave2ML2ML3OperatorGoNoGoSummary",
   "metadata": {
     "report_id": "20260621T_ml_wave2_ml2_ml3_readiness_post_win_template_gate_threading_go_no_go",
-    "generated_at": "2026-06-21T07:53:01.806938+00:00",
+    "generated_at": "2026-06-21T11:01:59.202393+00:00",
     "created_by": "tamandua-ml-wave2-ml2-ml3-operator-go-no-go-summary",
     "claim_boundary": "No-execution ML-2/ML-3 operator go/no-go summary only. It consolidates existing parity readiness evidence and does not set guards, train models, export ONNX, run parity, run cargo, run inference, or contact live services."
   },
   "source": {
     "wave1_acceptance_checklist": "docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
     "wave1_acceptance_checklist_validation": "jsonschema+built-in",
-    "wave2_ml2_ml3_readiness": "docs\\benchmarks\\runs\\20260604T-ml-wave2-ml2-ml3-readiness-probe.json",
+    "wave2_ml2_ml3_readiness": "docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json",
     "wave2_ml2_ml3_readiness_validation": "jsonschema+built-in",
     "ml3_agent_smoke_report": "docs\\benchmarks\\runs\\20260621T-ml3-agent-parity-with-win-template-local-inference.json",
     "ml3_agent_smoke_report_validation": "jsonschema+built-in"
@@ -18,11 +18,11 @@
   "source_artifact_hashes": {
     "wave1_acceptance_checklist": {
       "path": "docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
-      "sha256": "f41549e35c1a56bfd11440acbbb29307b559f226ef2cdf32bf11364a9db3d518"
+      "sha256": "7849c50d1173915f4a2dcf6c032eb0c3eb0bbd1d1e3b092cb8dbb90eb784c324"
     },
     "wave2_ml2_ml3_readiness": {
-      "path": "docs\\benchmarks\\runs\\20260604T-ml-wave2-ml2-ml3-readiness-probe.json",
-      "sha256": "e000b9cd6e658b367712a2f2e5470c75b4df00a42adbf6342d6d37a7e277615f"
+      "path": "docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json",
+      "sha256": "7e9915ce84d67336a8ac3d9b340e1e306f6439c65e1c50124f9e92b923050f1f"
     },
     "ml3_agent_smoke_report": {
       "path": "docs\\benchmarks\\runs\\20260621T-ml3-agent-parity-with-win-template-local-inference.json",
@@ -38,7 +38,7 @@
     "ml1_report": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-ml1.json",
     "onnx_model": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\ml-prod-candidate-v1-artifacts\\malware_smell.onnx",
     "data_root": "D:\\treant\\tamandua_ml_lab_data",
-    "authorization_inputs_sha256": "8675a43e3a8135ee649e5712e4347f3476db501e15b49e87f1fcf7bca020d8f9",
+    "authorization_inputs_sha256": "8aad3b91d4d2adcc190827d2463ac6a589d4a9c6dda5e28df7559b88705b661c",
     "no_execution_claim_boundary": "This summary is not ML-2/ML-3 execution evidence. ONNX parity and agent fixture checks start only after the isolated lab sets TAMANDUA_ALLOW_ML_PARITY=1 and runs the guarded parity launcher with -Execute."
   },
   "agent_smoke_context": {
@@ -91,8 +91,9 @@
     "guard_cleanup_command": "Remove-Item Env:TAMANDUA_ALLOW_ML_PARITY -ErrorAction SilentlyContinue",
     "operator_guard_commands_preserved": true,
     "operator_sequence_steps": 2,
-    "blocker_count": 5,
+    "blocker_count": 6,
     "blockers": [
+      "wave2_ml1_readiness_valid",
       "wave2_ml1_readiness_blocked",
       "missing_ml1_benchmark_report",
       "missing_candidate_onnx_model",
@@ -108,22 +109,22 @@
     "completion_state": "partial_evidence",
     "goal_missing_requirements": 9,
     "goal_required_evidence_total": 16,
-    "goal_present_required_evidence": 4,
+    "goal_present_required_evidence": 5,
     "goal_usable_required_evidence": 1,
-    "goal_missing_required_evidence": 12,
-    "goal_unusable_present_required_evidence": 3,
+    "goal_missing_required_evidence": 11,
+    "goal_unusable_present_required_evidence": 4,
     "next_unproven_requirement_id": "wave1_governed_acquisition",
     "next_unproven_requirement_phase": "01-wave1-manifest-publication",
     "next_unproven_execute_guard_env": "TAMANDUA_ALLOW_ML_REAL_ACQUISITION",
     "evidence_status_summary": {
       "total_required_evidence": 16,
-      "present_required_evidence": 4,
+      "present_required_evidence": 5,
       "usable_required_evidence": 1,
-      "missing_required_evidence": 12,
-      "unusable_present_required_evidence": 3,
+      "missing_required_evidence": 11,
+      "unusable_present_required_evidence": 4,
       "by_status": {
-        "blocked_artifact": 3,
-        "missing": 12,
+        "blocked_artifact": 4,
+        "missing": 11,
         "usable": 1
       }
     },
@@ -172,17 +173,17 @@
     {
       "name": "wave1_acceptance_checklist_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json (jsonschema+built-in)"
+      "detail": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json (jsonschema+built-in)"
     },
     {
       "name": "wave2_ml2_ml3_readiness_valid",
       "passed": true,
-      "detail": "docs\\benchmarks\\runs\\20260604T-ml-wave2-ml2-ml3-readiness-probe.json (jsonschema+built-in)"
+      "detail": "docs\\benchmarks\\runs\\20260621T-ml-wave2-ml2-ml3-readiness-post-win-template-gate-threading.json (jsonschema+built-in)"
     },
     {
       "name": "ml2_ml3_readiness_green",
       "passed": false,
-      "detail": "{\"blockers\": [\"wave2_ml1_readiness_blocked\", \"missing_ml1_benchmark_report\", \"missing_candidate_onnx_model\", \"missing_candidate_onnx_metadata\", \"missing_ml1_model_contract\"], \"ready_for_ml2_ml3_parity\": false}"
+      "detail": "{\"blockers\": [\"wave2_ml1_readiness_valid\", \"wave2_ml1_readiness_blocked\", \"missing_ml1_benchmark_report\", \"missing_candidate_onnx_model\", \"missing_candidate_onnx_metadata\", \"missing_ml1_model_contract\"], \"ready_for_ml2_ml3_parity\": false}"
     },
     {
       "name": "ml1_candidate_artifacts_ready",

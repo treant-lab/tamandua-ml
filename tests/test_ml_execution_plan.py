@@ -913,6 +913,10 @@ def test_wave_1_real_acquisition_launcher_is_guarded() -> None:
     assert "Run ml_prelab_validation_launcher.ps1 before guarded real acquisition." in launcher
     assert "--next-action-run docs\\benchmarks\\runs\\20260621T-ml-next-action-post-lab-root-governed.run.json" in launcher
     assert "--wave1-pre-execution-checklist docs\\benchmarks\\runs\\20260621T-ml-wave1-pre-execution-checklist-post-lab-root.json" in launcher
+    assert (
+        "--wave1-execution-environment-preflight "
+        "docs\\benchmarks\\runs\\20260621T-ml-wave1-execution-environment-preflight-post-lab-root-guarded.json"
+    ) in launcher
     assert "20260621T-ml-wave1-operator-go-no-go-summary-post-lab-root.json" in launcher
     assert "if (-not $wave1GoNoGo.operator_decision.ready_for_operator_go_no_go)" in launcher
     assert "Wave 1 operator go/no-go summary is not green; refusing real acquisition." in launcher
