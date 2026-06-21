@@ -3,7 +3,7 @@
   "kind": "MLWave2ML2ML3OperatorGoNoGoSummary",
   "metadata": {
     "report_id": "20260621T_ml_wave2_ml2_ml3_readiness_post_win_template_gate_threading_go_no_go",
-    "generated_at": "2026-06-21T07:28:48.579494+00:00",
+    "generated_at": "2026-06-21T07:53:01.806938+00:00",
     "created_by": "tamandua-ml-wave2-ml2-ml3-operator-go-no-go-summary",
     "claim_boundary": "No-execution ML-2/ML-3 operator go/no-go summary only. It consolidates existing parity readiness evidence and does not set guards, train models, export ONNX, run parity, run cargo, run inference, or contact live services."
   },
@@ -18,11 +18,11 @@
   "source_artifact_hashes": {
     "wave1_acceptance_checklist": {
       "path": "docs\\benchmarks\\runs\\20260604T-ml-wave1-acceptance-checklist.json",
-      "sha256": "ecef172a8611383e1f8c9df68114b23873e5024a0c9ae7885c9491fb81d61048"
+      "sha256": "f41549e35c1a56bfd11440acbbb29307b559f226ef2cdf32bf11364a9db3d518"
     },
     "wave2_ml2_ml3_readiness": {
       "path": "docs\\benchmarks\\runs\\20260604T-ml-wave2-ml2-ml3-readiness-probe.json",
-      "sha256": "8754c4f24498fb0a6b9793df97f301d82f978f6179c3a1191c72cd8e70344336"
+      "sha256": "e000b9cd6e658b367712a2f2e5470c75b4df00a42adbf6342d6d37a7e277615f"
     },
     "ml3_agent_smoke_report": {
       "path": "docs\\benchmarks\\runs\\20260621T-ml3-agent-parity-with-win-template-local-inference.json",

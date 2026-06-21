@@ -3,7 +3,7 @@
   "kind": "MLGoalSnapshot",
   "metadata": {
     "report_id": "20260621T_ml_goal_snapshot_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T07:29:20.873568+00:00",
+    "generated_at": "2026-06-21T07:53:35.894307+00:00",
     "created_by": "tamandua-ml-goal-snapshot",
     "claim_boundary": "No-execution goal audit only. It does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },

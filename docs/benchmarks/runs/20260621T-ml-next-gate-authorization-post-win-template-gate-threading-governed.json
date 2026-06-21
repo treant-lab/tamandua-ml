@@ -3,7 +3,7 @@
   "kind": "MLNextGateAuthorizationPacket",
   "metadata": {
     "report_id": "20260621T_ml_next_gate_authorization_post_win_template_gate_threading_governed",
-    "generated_at": "2026-06-21T07:29:21.177840+00:00",
+    "generated_at": "2026-06-21T07:53:36.251619+00:00",
     "created_by": "tamandua-ml-next-gate-authorization-packet",
     "claim_boundary": "No-execution authorization packet only. It records the next guarded ML gate and does not set guards, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },
@@ -25,11 +25,11 @@
   "source_artifact_hashes": {
     "master_handoff": {
       "path": "docs\\benchmarks\\runs\\20260621T-ml-execution-master-handoff-post-win-template-gate-threading.json",
-      "sha256": "ec12cd1ba11dbbb4ac31173f51e43ad34696ec1a5717219f72e5b72b432f670b"
+      "sha256": "8f602c4099d8f461c814e3317dd0a0d6c8a227b3098661637c9b40200317d535"
     },
     "operator_launch_brief": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-operator-launch-brief.json",
-      "sha256": "3bed71d9993cfd0e62cebc9d85af56ddfd5b589fc380a375769953324d817f73"
+      "sha256": "62f08da9dc7a21ae45260bcd6fb666a5b2db953a8dfcd1f85d8108979cec9a35"
     },
     "next_action_validation_run": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260621T-ml-next-action-post-win-template-gate-threading-governed.run.json",
@@ -37,11 +37,11 @@
     },
     "transcript_template": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\runs\\20260604T-ml-wave1-real-acquisition-transcript.template.json",
-      "sha256": "f2cf98f0cfb7e53aa4dc8a09dd22b92039f772e5e695cf7d89fa0a0c5f5ff69d"
+      "sha256": "ae8d219ac9c998be4202fcc680ccb22b1a64c8441773bc2301232e01eaf229a6"
     },
     "goal_snapshot": {
       "path": "docs\\benchmarks\\runs\\20260621T-ml-goal-snapshot-post-win-template-gate-threading.json",
-      "sha256": "a3068870c40b4b5f2d2c5afe357332a828299a8f0ec75d000dc00de844b2ad40"
+      "sha256": "6bfb847dd38a6e3c377f479c154b5c0f6648b98368ad2c0f82155ba0bbaa0523"
     },
     "operator_roadmap": {
       "path": "D:\\treant\\tamandua\\docs\\benchmarks\\ML_TRAINING_PIPELINE_ROADMAP.md",
