@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkCriticalPathHandoffBundle",
   "metadata": {
     "report_id": "20260620T2015Z_ml_benchmark_critical_path_handoff_bundle_contract_packets",
-    "generated_at": "2026-06-21T06:35:44.627254+00:00",
+    "generated_at": "2026-06-21T06:41:42.618213+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path-handoff-bundle",
     "claim_boundary": "No-execution ML benchmark critical path handoff bundle only. Markdown files coordinate blocker resolution and do not execute launchers, acquisition, publication, training, inference, or benchmarks."
   },

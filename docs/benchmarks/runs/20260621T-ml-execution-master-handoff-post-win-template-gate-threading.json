@@ -3,7 +3,7 @@
   "kind": "MLExecutionMasterHandoff",
   "metadata": {
     "report_id": "20260621T_ml_execution_master_handoff_post_platform_onnx_runtime",
-    "generated_at": "2026-06-21T06:35:45.959103+00:00",
+    "generated_at": "2026-06-21T06:41:43.592579+00:00",
     "created_by": "tamandua-ml-execution-master-handoff",
     "claim_boundary": "No-execution ML execution master handoff only. It summarizes validated coordination artifacts and does not set guards, run launchers, acquire samples, publish manifests, train models, run inference, run benchmarks, or contact live services."
   },

@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkCriticalPathHandoffConsistency",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_critical_path_post_onnx_runtime_handoff_consistency",
-    "generated_at": "2026-06-21T06:35:45.064201+00:00",
+    "generated_at": "2026-06-21T06:41:42.952007+00:00",
     "created_by": "tamandua-ml-benchmark-critical-path-handoff-consistency",
     "claim_boundary": "No-execution ML benchmark critical path handoff consistency probe only. Does not run launchers, acquisition, publication, training, inference, benchmarks, or live services."
   },

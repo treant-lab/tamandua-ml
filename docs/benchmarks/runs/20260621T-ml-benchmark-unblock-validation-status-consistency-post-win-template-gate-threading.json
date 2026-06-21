@@ -3,7 +3,7 @@
   "kind": "MLBenchmarkUnblockValidationStatusConsistency",
   "metadata": {
     "report_id": "20260621T_ml_benchmark_unblock_validation_status_consistency_post_win_template_gate_threading",
-    "generated_at": "2026-06-21T06:35:47.868578+00:00",
+    "generated_at": "2026-06-21T06:41:45.175466+00:00",
     "created_by": "tamandua-ml-benchmark-unblock-validation-status-consistency",
     "claim_boundary": "No-execution ML benchmark unblock validation status consistency probe only. Does not run launchers, commands, acquisition, training, inference, publication, benchmarks, or live services."
   },
