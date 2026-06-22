@@ -43,6 +43,10 @@ def test_win_template_probe_default_is_metadata_only(tmp_path: Path) -> None:
         assert "bytes_data" not in fixture
 
 
+def test_win_template_default_agent_id_tracks_current_lab_record() -> None:
+    assert probe.DEFAULT_AGENT_ID == "fa7d2282-e896-4937-aedf-57b0c7454080"
+
+
 def test_win_template_probe_can_record_mocked_local_predictions(monkeypatch, tmp_path: Path) -> None:
     def fake_inference(model_dir: Path, fixtures: list[probe.ProbeFixture]) -> dict:
         return {

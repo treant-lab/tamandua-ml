@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -26,7 +27,10 @@ ROOT = resolve_root(__file__)
 ML_ROOT = ROOT / "apps" / "tamandua_ml"
 DEFAULT_MODEL_DIR = ML_ROOT / "models"
 DEFAULT_OUTPUT = ROOT / "docs" / "benchmarks" / "runs" / "20260619T-win-template-ml-probe.json"
-DEFAULT_AGENT_ID = "5a2c7e97-cd1c-449f-b85b-8fb1711798b9"
+DEFAULT_AGENT_ID = os.environ.get(
+    "TAMANDUA_WIN_TEMPLATE_AGENT_ID",
+    "fa7d2282-e896-4937-aedf-57b0c7454080",
+)
 DEFAULT_SERVER_HOST = "192.168.12.146"
 
 
