@@ -2,11 +2,12 @@
 Model information and management endpoints.
 """
 
+from typing import Any
+
 from fastapi import APIRouter, Depends
 
 from src.api.auth import verify_api_key
 from src.api.schemas import ModelInfo
-from src.models.malware_smell import MalwareSMELLModel
 
 router = APIRouter()
 
@@ -19,7 +20,7 @@ async def get_model():
 
 @router.get("/info", response_model=ModelInfo, dependencies=[Depends(verify_api_key)])
 async def model_info(
-    model: MalwareSMELLModel = Depends(get_model),
+    model: Any = Depends(get_model),
 ) -> ModelInfo:
     """
     Get information about the loaded model.
@@ -31,15 +32,15 @@ async def model_info(
         similarity_markers=model.num_similarity_markers,
         dissimilarity_markers=model.num_dissimilarity_markers,
         training_samples=model.training_samples,
-        accuracy=model.accuracy,
-        zsl_recall=model.zsl_recall,
+        accuracy=model.accuracy or 0.0,
+        zsl_recall=model.zsl_recall or 0.0,
         device=str(model.device),
     )
 
 
 @router.post("/reload", dependencies=[Depends(verify_api_key)])
 async def reload_model(
-    model: MalwareSMELLModel = Depends(get_model),
+    model: Any = Depends(get_model),
 ):
     """
     Reload the model from disk.

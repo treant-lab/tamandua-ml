@@ -16,6 +16,7 @@ from contextlib import asynccontextmanager
 from typing import Optional
 
 import structlog
+import torch
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
@@ -47,6 +48,27 @@ from src.tracing import init_tracing, shutdown_tracing
 
 logger = structlog.get_logger()
 settings = Settings()
+
+
+def configure_torch_cpu_backend() -> None:
+    """Use conservative CPU kernels for older lab hosts."""
+    try:
+        torch.backends.mkldnn.enabled = False
+    except Exception:
+        pass
+
+    try:
+        torch.backends.nnpack.enabled = False
+    except Exception:
+        pass
+
+    try:
+        torch.set_num_threads(max(1, min(settings.intra_op_threads, 2)))
+    except Exception:
+        pass
+
+
+configure_torch_cpu_backend()
 
 
 # Global model instances

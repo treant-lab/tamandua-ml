@@ -25,9 +25,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 REPO_ROOT = PROJECT_ROOT.parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.preprocessing.binary_to_image import binary_to_image  # noqa: E402
-
-
 LABELS = [
     "benign",
     "trojan",
@@ -83,7 +80,11 @@ def make_samples() -> list[tuple[str, bytes, str]]:
 
 
 def bytes_to_tensor(data: bytes, image_size: int) -> np.ndarray:
-    image = binary_to_image(data, size=image_size)
+    total_pixels = image_size * image_size
+    raw = np.frombuffer(data[:total_pixels], dtype=np.uint8)
+    if raw.size < total_pixels:
+        raw = np.pad(raw, (0, total_pixels - raw.size), mode="constant", constant_values=0)
+    image = raw.reshape((image_size, image_size)).astype(np.float32) / 255.0
     chw = np.repeat(image[None, :, :], 3, axis=0)
     return chw[None, :, :, :].astype(np.float32)
 

@@ -1,0 +1,79 @@
+{
+  "api_version": "tamandua.io/ml-agent-onnx-parity-results/v1",
+  "kind": "MLAgentOnnxParityResults",
+  "fixture_id": "ml3_agent_parity_20260624_service_fix",
+  "sample_count": 6,
+  "verdict_matches": 6,
+  "verdict_agreement": 1.0,
+  "max_abs_probability_delta": 5.9604645e-8,
+  "allowed_max_abs_probability_delta": 0.0001,
+  "passed": true,
+  "samples": [
+    {
+      "sample_id": "empty",
+      "expected_index": 0,
+      "actual_index": 0,
+      "expected_is_malicious": false,
+      "actual_is_malicious": false,
+      "expected_confidence": 0.68832207,
+      "actual_confidence": 0.68832207,
+      "max_abs_probability_delta": 0.0,
+      "verdict_match": true
+    },
+    {
+      "sample_id": "pe_like_4096",
+      "expected_index": 0,
+      "actual_index": 0,
+      "expected_is_malicious": false,
+      "actual_is_malicious": false,
+      "expected_confidence": 0.7034731,
+      "actual_confidence": 0.7034731,
+      "max_abs_probability_delta": 0.0,
+      "verdict_match": true
+    },
+    {
+      "sample_id": "high_entropy_4096",
+      "expected_index": 0,
+      "actual_index": 0,
+      "expected_is_malicious": false,
+      "actual_is_malicious": false,
+      "expected_confidence": 0.7036477,
+      "actual_confidence": 0.7036477,
+      "max_abs_probability_delta": 0.0,
+      "verdict_match": true
+    },
+    {
+      "sample_id": "short_script",
+      "expected_index": 0,
+      "actual_index": 0,
+      "expected_is_malicious": false,
+      "actual_is_malicious": false,
+      "expected_confidence": 0.68701994,
+      "actual_confidence": 0.68701994,
+      "max_abs_probability_delta": 3.7252903e-9,
+      "verdict_match": true
+    },
+    {
+      "sample_id": "alternating_1024",
+      "expected_index": 0,
+      "actual_index": 0,
+      "expected_is_malicious": false,
+      "actual_is_malicious": false,
+      "expected_confidence": 0.6865438,
+      "actual_confidence": 0.68654376,
+      "max_abs_probability_delta": 5.9604645e-8,
+      "verdict_match": true
+    },
+    {
+      "sample_id": "structured_4096",
+      "expected_index": 0,
+      "actual_index": 0,
+      "expected_is_malicious": false,
+      "actual_is_malicious": false,
+      "expected_confidence": 0.7034605,
+      "actual_confidence": 0.70346045,
+      "max_abs_probability_delta": 5.9604645e-8,
+      "verdict_match": true
+    }
+  ]
+}
